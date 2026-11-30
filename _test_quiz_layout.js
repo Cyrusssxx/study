@@ -49,6 +49,15 @@ check('.question-meta 有 min-width: 0（可收缩）', /min-width:\s*0/.test(me
 const btns = ruleBody(CSS, /\.mark-btns\s*\{/);
 check('.mark-btns 换行（5 按钮不再撑破）', /flex-wrap:\s*wrap/.test(btns), true);
 
+// 题头两排：题号/徽章第一排；复制/不熟/不会/疑惑/重练 + 收藏星第二排右对齐
+const actions = ruleBody(CSS, /\.question-header-actions\s*\{/);
+check('.question-header-actions 独占第二排', /flex-basis:\s*100%/.test(actions), true);
+check('.question-header-actions 右对齐', /justify-content:\s*flex-end/.test(actions), true);
+check('quiz 题头包了第二排容器', QUIZ.includes('<div class="question-header-actions">'), true);
+check('第二排容器在 mark-btns 之前', QUIZ.indexOf('question-header-actions') < QUIZ.indexOf('class="mark-btns"'), true);
+check('第二排容器在收藏星之前', QUIZ.indexOf('question-header-actions') < QUIZ.indexOf('class="btn-icon ${isFav'), true);
+check('考试页保持单排紧凑结构', !EXAM.includes('question-header-actions'), true);
+
 console.log('\n--- 二、长内容不撑破 ---');
 const badge = ruleBody(CSS, /\.chapter-badge\s*\{/);
 check('.chapter-badge 超长省略号', /max-width:\s*100%/.test(badge) && /text-overflow:\s*ellipsis/.test(badge), true);

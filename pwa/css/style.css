@@ -609,6 +609,20 @@ body {
     min-width: 0;   /* 允许收缩：配合章节徽标省略号，避免长章节名撑破题头 */
 }
 
+/* 刷题页题头：题号/徽章第一排，复制/不熟/不会/疑惑/重练 + 收藏第二排右对齐。
+   试卷回顾最多 5 个标记按钮，和题号挤一排必然溢出；考试页不用这个结构，保持紧凑。 */
+.question-header-actions {
+    display: flex;
+    align-items: center;
+    justify-content: flex-end;
+    gap: 8px;
+    flex-basis: 100%;
+}
+
+.question-header-actions .mark-btns {
+    margin-right: 0;
+}
+
 .chapter-badge {
     display: inline-block;
     padding: 2px 10px;
@@ -1526,18 +1540,6 @@ body {
 
 .tree-all-link:hover {
     background: #e3eefb;
-}
-
-.tree-section.disabled,
-.tree-chapter-row.disabled {
-    opacity: 0.45;
-    cursor: default;
-}
-
-.tree-section.disabled:hover,
-.tree-chapter-row.disabled:hover {
-    background: transparent;
-    color: var(--text);
 }
 
 /* 当前筛选徽章 */

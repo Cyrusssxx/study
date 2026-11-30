@@ -227,7 +227,6 @@
         initQuizSidebars();
         // 模拟考错题：跨科目也显示章节树，计数只来自模拟考错题池（不混入全库/普通错题）
         if (MODE === 'examwrong') {
-            await loadExamwrongChapterStructure();
             if (!IS_ALL) await loadExamwrongChapterTree();
         } else if (IS_ALL) {
             // 其它跨科目模式没有"单科章节树"，直接隐藏左栏（否则会去请求 /api/chapters/all 而 404）
@@ -544,7 +543,7 @@
             questions = data.questions;
             quizAllQuestions = data.questions;
             // 跨科目模拟考错题：题集本身就是完整池子，直接用它构建章节树，省一次请求
-            if (MODE === 'examwrong' && IS_ALL) renderExamwrongChapterTree(data.questions || [], examwrongStruct);
+            if (MODE === 'examwrong' && IS_ALL) renderExamwrongChapterTree(data.questions || []);
             // 疑惑集合必须先就位：下面的「本次错题」筛选要把它算进去
             examDoubtIds = new Set((data.exam_meta && data.exam_meta.doubt_ids) || []);
             // 试卷回顾：保留整卷题集，按 错题∪疑惑 / 全部 筛选（默认前者）
@@ -714,65 +713,39 @@
         }
     }
 
-    // 模拟考错题模式的章节树：骨架取 /api/chapters（含已清空的章节/小节），
-    // 计数只叠加模拟考错题池（模拟考做错 + 手动加入，做对/掌握移出），
-    // 绝不用全库题数，否则会误以为章节里还有普通错题可刷。
-    let examwrongStruct = null;
-
-    async function loadExamwrongChapterStructure() {
-        try {
-            const resp = await api('/api/chapters');
-            examwrongStruct = await resp.json();
-        } catch (e) {
-            examwrongStruct = {};
-            document.getElementById('chapterTree').innerHTML = '<div class="error">模拟考错题章节加载失败</div>';
-        }
-    }
-
+    // 模拟考错题模式的章节树：直接用池子里的题建树，只有还有题的章/节才出现
+    // （0 题章节隐藏；计数只来自模拟考错题池，不混入全库/普通错题）。
     async function loadExamwrongChapterTree() {
         try {
             const resp = await api('/api/questions/all?mode=examwrong&page=1&per_page=9999');
             const data = await resp.json();
-            renderExamwrongChapterTree(data.questions || [], examwrongStruct);
+            renderExamwrongChapterTree(data.questions || []);
         } catch (e) {
             document.getElementById('chapterTree').innerHTML = '<div class="error">模拟考错题章节加载失败</div>';
         }
     }
 
-    function renderExamwrongChapterTree(pool, structure) {
-        const struct = structure || {};
+    function renderExamwrongChapterTree(pool) {
         const data = {};
-        for (const [key, info] of Object.entries(SUBJECTS)) {
-            const sub = struct[key];
-            data[key] = {
-                name: (sub && sub.name) || info.name, total: 0,
-                chapters: ((sub && sub.chapters) || []).map(ch => ({
-                    name: ch.name, count: 0,
-                    sections: (ch.sections || []).map(s => ({ name: s.name, count: 0 }))
-                }))
-            };
-        }
-        // 四科章名会重，索引必须带科目前缀
-        const idx = {};
-        for (const [k, sub] of Object.entries(data)) for (const ch of sub.chapters) {
-            idx[k + '\u0000' + ch.name] = ch;
-            for (const s of ch.sections) idx[k + '\u0000' + ch.name + '\u0000' + s.name] = s;
-        }
+        for (const [key, info] of Object.entries(SUBJECTS)) data[key] = { name: info.name, total: 0, chapters: [] };
+        const chMap = {};
         for (const q of pool || []) {
             const k = String(q.id || '').split('_')[0];
             if (!data[k]) continue;
             const chName = q.chapter || '未分类', secName = q.section || '';
             const ck = k + '\u0000' + chName;
-            let ch = idx[ck];
-            if (!ch) { ch = { name: chName, count: 0, sections: [] }; data[k].chapters.push(ch); idx[ck] = ch; }
+            if (!chMap[ck]) {
+                chMap[ck] = { name: chName, count: 0, sections: [], smap: {} };
+                data[k].chapters.push(chMap[ck]);
+            }
+            const ch = chMap[ck];
             ch.count++; data[k].total++;
             if (secName) {
-                const sk = ck + '\u0000' + secName;
-                let s = idx[sk];
-                if (!s) { s = { name: secName, count: 0 }; ch.sections.push(s); idx[sk] = s; }
-                s.count++;
+                if (!ch.smap[secName]) { ch.smap[secName] = { name: secName, count: 0 }; ch.sections.push(ch.smap[secName]); }
+                ch.smap[secName].count++;
             }
         }
+        for (const sub of Object.values(data)) for (const ch of sub.chapters) delete ch.smap;
         renderChapterTree(data, { examwrong: true });
     }
 
@@ -801,21 +774,19 @@
                 const chNum = String(numMatch ? numMatch[1] : idx + 1).padStart(2, '0');
                 const chActive = isCur && CHAPTER === ch.name;
                 const escCh = String(ch.name).replace(/"/g, '&quot;');
-                const chEmpty = isExamwrong && ch.count === 0;
-                // 0 题节点灰显且不可点：清完的章节仍可见，但不会跳进空题集
-                const secNode = (name, count, active, secName) => {
-                    const cls = `tree-section ${active ? 'active' : ''} ${count === 0 && isExamwrong ? 'disabled' : ''}`;
-                    const cnt = `<span class="tree-count">${count}题</span>`;
-                    if (count === 0 && isExamwrong) return `<span class="${cls}">${name}${cnt}</span>`;
-                    const escName = String(secName).replace(/"/g, '&quot;');
-                    return `<a class="${cls}" href="${chapterLink(key, ch.name, secName)}"
-                        data-subject="${key}" data-chapter="${escCh}" data-section="${escName}">${name}${cnt}</a>`;
-                };
-                let sectionsHtml = secNode('本章全部', ch.count, chActive && !SECTION, '');
-                for (const s of ch.sections) sectionsHtml += secNode(s.name, s.count, chActive && SECTION === s.name, s.name);
+                const escSec = s => String(s).replace(/"/g, '&quot;');
+                let sectionsHtml = `
+                    <a class="tree-section ${chActive && !SECTION ? 'active' : ''}" href="${chapterLink(key, ch.name, '')}"
+                       data-subject="${key}" data-chapter="${escCh}" data-section="">本章全部<span class="tree-count">${ch.count}题</span></a>`;
+                for (const s of ch.sections) {
+                    const secActive = chActive && SECTION === s.name;
+                    sectionsHtml += `
+                    <a class="tree-section ${secActive ? 'active' : ''}" href="${chapterLink(key, ch.name, s.name)}"
+                       data-subject="${key}" data-chapter="${escCh}" data-section="${escSec(s.name)}">${s.name}<span class="tree-count">${s.count}题</span></a>`;
+                }
                 chaptersHtml += `
-                <div class="tree-chapter ${chActive ? 'open active' : ''} ${chEmpty ? 'disabled' : ''}" data-chapter="${escCh}">
-                    <div class="tree-chapter-row" ${chEmpty ? '' : 'onclick="this.parentElement.classList.toggle(\'open\')"'}>
+                <div class="tree-chapter ${chActive ? 'open active' : ''}" data-chapter="${escCh}">
+                    <div class="tree-chapter-row" onclick="this.parentElement.classList.toggle('open')">
                         <span class="tree-ch-num">${chNum}</span>
                         <span class="tree-ch-name">${ch.name}</span>
                         <span class="tree-count">${ch.count}题</span>
@@ -998,6 +969,7 @@
                             ? `<a class="chapter-badge chapter-badge-link" href="notes.html?subject=${q.id.split('_')[0]}&goto=${encodeURIComponent(q.subsection || q.section)}&q=${encodeURIComponent((q.content||'').slice(0,60))}" target="_blank" rel="noopener noreferrer" title="点击新窗口查看该知识点笔记（已定位到小节）">${q.chapter} · ${q.section} 📖</a>`
                             : `<span class="chapter-badge" title="题目来源章节">${q.chapter}${q.section ? ' · ' + q.section : ''}</span>`) : ''}
                     </div>
+                    <div class="question-header-actions">
                     <span class="mark-btns">
                         <button class="mark-btn" onclick="copyQuestion(this)" title="一键复制：题干+选项+答案+解析">复制</button>
                         ${(MODE === 'exam_review' || MODE === 'exam_wrong') && EXAM_ID ? `<button class="mark-btn ${examDoubtIds.has(q.id) ? 'mark-doubt' : ''}" onclick="toggleDoubtReview('${q.id}')" title="${examDoubtIds.has(q.id) ? '取消本场的「疑惑」标记' : '标记为「疑惑」：题号变黄，可随时取消'}">❓ ${examDoubtIds.has(q.id) ? '已疑惑' : '疑惑'}</button>` : ''}
@@ -1016,6 +988,7 @@
                     <button class="btn-icon ${isFav ? 'favorited' : ''}" onclick="toggleFavorite('${q.id}')" title="${isFav ? '取消收藏' : '收藏'}">
                         ${isFav ? '★' : '☆'}
                     </button>
+                    </div>
                 </div>
                 <div class="question-content">${isMulti ? fmtMultiContent(q, locked) : fmtContent(q.content)}</div>
                 ${isMulti
