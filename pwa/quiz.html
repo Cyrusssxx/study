@@ -975,6 +975,7 @@
                         ${(MODE === 'exam_review' || MODE === 'exam_wrong') && EXAM_ID ? `<button class="mark-btn ${examDoubtIds.has(q.id) ? 'mark-doubt' : ''}" onclick="toggleDoubtReview('${q.id}')" title="${examDoubtIds.has(q.id) ? '取消本场的「疑惑」标记' : '标记为「疑惑」：题号变黄，可随时取消'}">❓ ${examDoubtIds.has(q.id) ? '已疑惑' : '疑惑'}</button>` : ''}
                         <button class="mark-btn ${q.is_unfamiliar ? 'mark-unfamiliar' : ''}" onclick="toggleMark('unfamiliar','${q.id}')" title="${q.is_unfamiliar ? '取消"不熟"标记' : '标记为不熟（黄色）'}">不熟</button>
                         <button class="mark-btn ${q.is_dontknow ? 'mark-dontknow' : ''}" onclick="toggleMark('dontknow','${q.id}')" title="${q.is_dontknow ? '取消"不会"标记' : '标记为不会（红色）'}">不会</button>
+                        ${MODE === 'examwrong' ? `<button class="mark-btn mark-remove" onclick="removeFromExamwrong('${q.id}')" title="从模拟考错题池永久移除这题（不影响错题本、收藏与其它池）；在错题本页可恢复">移出错题池</button>` : ''}
                         ${(MODE === 'exam_review' || MODE === 'exam_wrong') && q.exam_user_answer && q.exam_user_answer === q.answer
                             ? (q.is_mastered
                                 ? `<button class="mark-btn mark-mastered" onclick="toggle${q.mastered_kind === 'guessed' ? 'Guessed' : 'Redo'}('${q.id}')"
@@ -1660,6 +1661,49 @@
             }
         } catch (e) {
             console.error('标记失败:', e);
+        }
+    }
+
+    // 模拟考错题池：手动移出（永久排除名单，历史曾错也不会再进池）。
+    // 二次确认：不可逆操作的第一下可能是手滑，第二下才算数（与考试记录清除同款）。
+    // 只影响模拟考错题池；错题本、收藏池、不熟/不会标记、 exams 成绩单都不动。
+    async function removeFromExamwrong(questionId) {
+        if (!confirm('确定把这题从「模拟考错题池」移出吗？\n\n'
+            + '· 移出后不再出现在 mode=examwrong 的刷题与模拟考组卷里，即使你曾经做错过；\n'
+            + '· 不影响错题本、收藏、不熟/不会标记，也不改模拟考成绩记录；\n'
+            + '· 之后可在「错题本 → 模拟考错题专项 → 已移除」恢复。')) return;
+        if (!confirm('再确认一次：\n\n真的要把这题从模拟考错题池永久移出吗？')) return;
+        try {
+            const resp = await api(`/api/examwrong/remove/${questionId}`, {method: 'POST'});
+            const result = await resp.json();
+            if (result.error) { showTip(result.error); return; }
+            // 从当前题集就地移除（题集本身就是池子），停在同一下标即下一题；
+            // 不重新请求整池，避免章节树/序号重建打断节奏。
+            const idx = questions.findIndex(q => q.id === questionId);
+            if (idx >= 0) {
+                questions.splice(idx, 1);
+                quizAllQuestions = questions;
+                totalQuestions = questions.length;
+                if (currentIndex >= totalQuestions) currentIndex = Math.max(0, totalQuestions - 1);
+                if (MODE === 'examwrong' && IS_ALL) renderExamwrongChapterTree(questions);
+                if (totalQuestions === 0) {
+                    document.getElementById('questionArea').innerHTML = `
+                        <div class="empty-state">
+                            <h3>这里没有模拟考错题</h3>
+                            <p>该章节的模拟考错题已清空，可回到全部继续刷</p>
+                            <a href="quiz.html?subject=all&mode=examwrong" class="btn btn-primary">全部模拟考错题</a>
+                        </div>`;
+                    renderNumberPanel();
+                } else {
+                    renderQuestion();
+                    renderNumberPanel();
+                }
+                showTip('已从模拟考错题池移出 · 可在错题本页恢复');
+            } else {
+                showTip('已从模拟考错题池移出');
+            }
+        } catch (e) {
+            showTip('操作失败：' + e.message);
         }
     }
 

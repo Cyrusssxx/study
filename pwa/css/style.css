@@ -537,6 +537,49 @@ body {
     border-color: #4ade80;
     background: rgba(74, 222, 128, 0.16);
 }
+/* 移出模拟考错题池：灰红细描边，警示但不做大色块 */
+.mark-btn.mark-remove {
+    color: #b91c1c;
+    border-color: #f0a8a8;
+}
+.dark .mark-btn.mark-remove {
+    color: #f87171;
+    border-color: #7f3535;
+}
+
+/* 模拟考错题专项：已移除（可恢复） */
+.removed-pool {
+    margin-top: 10px;
+    font-size: 0.84rem;
+}
+.removed-pool > summary {
+    cursor: pointer;
+    color: var(--text-light);
+    padding: 4px 0;
+}
+.removed-pool-list {
+    margin-top: 6px;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+}
+.removed-pool-item {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 4px 8px;
+    border: 1px solid var(--border);
+    border-radius: 12px;
+}
+.removed-restore {
+    font-size: 0.78rem;
+    padding: 2px 8px;
+    border: 1px solid var(--primary);
+    border-radius: 10px;
+    background: none;
+    color: var(--primary);
+    cursor: pointer;
+}
 
 /* 答题页面 */
 .quiz-container {

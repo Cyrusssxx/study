@@ -67,6 +67,10 @@
                 <span class="special-pool-meta" id="examWrongMeta">读取中…</span>
             </div>
             <div class="special-pool-links" id="examWrongLinks"></div>
+            <details class="removed-pool" id="removedPoolBox" style="display:none">
+                <summary id="removedPoolSummary">已移除 0 题（点此展开 · 可恢复）</summary>
+                <div class="removed-pool-list" id="removedPoolList"></div>
+            </details>
         </div>
 
         <!-- 筛选栏 -->
@@ -212,6 +216,7 @@
             if (!n) {
                 meta.textContent = '池子是空的 · 模拟考做错的题会自动进来';
                 links.innerHTML = '';
+                await loadRemovedPool();   // 池子空也要显示已移除入口，否则无法恢复
                 return;
             }
             meta.textContent = `可抽 ${n} 题`
@@ -227,6 +232,42 @@
         } catch (e) {
             meta.textContent = '读取失败，刷新重试';
             links.innerHTML = '';
+        }
+        await loadRemovedPool();
+    }
+
+    /* 已移除的模拟考错题：可逐题恢复回池（移除只压模拟考错题池，不删历史成绩） */
+    const SUBJ_NAMES = { ds: '数构', co: '组成', os: 'OS', cn: '网络' };
+    async function loadRemovedPool() {
+        const box = document.getElementById('removedPoolBox');
+        const sum = document.getElementById('removedPoolSummary');
+        const list = document.getElementById('removedPoolList');
+        if (!box || !sum || !list) return;
+        try {
+            const d = await (await api('/api/examwrong/removed')).json();
+            const ids = d.removed || [];
+            if (!ids.length) { box.style.display = 'none'; return; }
+            box.style.display = '';
+            sum.textContent = `已移除 ${ids.length} 题（点此展开 · 可恢复）`;
+            list.innerHTML = ids.map(qid => {
+                const subj = String(qid).split('_')[0];
+                return `<div class="removed-pool-item">
+                    <span class="removed-qid">${SUBJ_NAMES[subj] || subj} · ${qid}</span>
+                    <button class="removed-restore" onclick="restoreExamwrong('${qid}')" title="把这题放回模拟考错题池">恢复</button>
+                </div>`;
+            }).join('');
+        } catch (e) { box.style.display = 'none'; }
+    }
+
+    async function restoreExamwrong(qid) {
+        if (!confirm('确定把这题放回「模拟考错题池」吗？')) return;
+        try {
+            await api(`/api/examwrong/restore/${qid}`, {method: 'POST'});
+            await loadRemovedPool();
+            await loadExamWrongSpecial();
+            if (typeof showTip === 'function') showTip('已恢复到模拟考错题池');
+        } catch (e) {
+            if (typeof showTip === 'function') showTip('操作失败：' + e.message);
         }
     }
 

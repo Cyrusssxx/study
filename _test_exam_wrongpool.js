@@ -194,6 +194,7 @@ const sleep = ms => new Promise(r => setTimeout(r, ms));
     const w2 = d2.window;
     w2.eval(
       'const api = () => Promise.resolve({ json: async () => ({ exam_wrong: 7, exam_wrong_by_subject: { os: 4, co: 3 }, marked_mastered: 2 }) });\n' +
+      'const loadRemovedPool = async () => {};  // 已移除入口：本测试只验证专项链接渲染\n' +
       fnSrc + '\nwindow.loadExamWrongSpecial = loadExamWrongSpecial;'
     );
     await w2.loadExamWrongSpecial();

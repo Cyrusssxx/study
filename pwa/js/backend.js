@@ -355,6 +355,23 @@ function collectLocalStorage() {
     return out;
 }
 
+// 「模拟考错题池」手动移除名单（2026-12-01 用户口径）。
+// 池子成员来自 exams.wrong_ids（历史曾错）+ redo 标记，无法靠删单条记录移除；
+// 故用独立排除名单压在所有消费点上。存 localStorage 而非新 IndexedDB store：
+// ①备份 /api/backup/export 自动带走 collectLocalStorage()，换设备不丢；
+// ②不改 DB_VER、不动建库迁移（现有备份本就不含 redo，新 store 同样会丢）。
+// 格式：JSON 数组 [qid, ...]；解析容错，脏数据当空名单。
+const EXAM_REMOVED_KEY = 'examwrong_removed_v1';
+function examRemovedIds() {
+    try {
+        const v = JSON.parse(localStorage.getItem(EXAM_REMOVED_KEY) || '[]');
+        return new Set(Array.isArray(v) ? v.map(String) : []);
+    } catch (e) { return new Set(); }
+}
+function saveExamRemovedIds(set) {
+    try { localStorage.setItem(EXAM_REMOVED_KEY, JSON.stringify([...set])); } catch (e) { }
+}
+
 function now() {
     const d = new Date(), p = n => String(n).padStart(2, '0');
     return `${d.getFullYear()}-${p(d.getMonth() + 1)}-${p(d.getDate())} ${p(d.getHours())}:${p(d.getMinutes())}:${p(d.getSeconds())}`;
@@ -839,6 +856,24 @@ async function api(url, opts = {}) {
             const q = await getQuestionById(qid);
             if (!q) return jsonResp({ error: '题目不存在' }, 404);
             return jsonResp({ question_id: qid, kp_analysis: q.kp_analysis || '' });
+        }
+
+        // ---------- 模拟考错题池：手动移除 / 恢复 ----------
+        // POST /api/examwrong/remove/<qid>  → 加入排除名单（永久不进模拟考错题池）
+        // POST /api/examwrong/restore/<qid> → 从排除名单删除（重新可抽）
+        // GET  /api/examwrong/removed       → 已移除的题号列表（供错题本页恢复入口）
+        // 注意：移除只作用于模拟考错题池，不动 exams 历史、普通错题本、收藏池。
+        if (seg[1] === 'examwrong' && seg[2] === 'removed') {
+            return jsonResp({ removed: [...examRemovedIds()] });
+        }
+        if (seg[1] === 'examwrong' && (seg[2] === 'remove' || seg[2] === 'restore')) {
+            const qid = seg[3];
+            const subject = String(qid || '').split('_')[0];
+            if (!SUBJECTS[subject]) return jsonResp({ error: '无效的题目ID' }, 400);
+            const set = examRemovedIds();
+            if (seg[2] === 'remove') set.add(qid); else set.delete(qid);
+            saveExamRemovedIds(set);
+            return jsonResp({ question_id: qid, removed: seg[2] === 'remove', total: set.size });
         }
 
         // ---------- 不熟/不会 标记切换 ----------
@@ -1575,11 +1610,13 @@ async function examWrongPoolQids(calc) {
     if (backfill.length) {
         for (const row of backfill) await dbPut('redo', row);
     }
-    const pending = new Set(dynamic);
+    const removed = examRemovedIds();   // 用户手动移出模拟考错题池的题（永久排除）
+    const pending = new Set();
     const mastered = new Set();
     const nowMs = Date.now();
+    for (const qid of dynamic) if (!removed.has(qid)) pending.add(qid);
     for (const r of byId.values()) {
-        if (!r || !r.question_id) continue;
+        if (!r || !r.question_id || removed.has(r.question_id)) continue;
         // 「7 天后重练」是时间排期：未到期不进池（否则点了按钮下一场就能抽到，7 天形同虚设）
         if ((r.kind === 'redo' || !r.kind) && !r.mastered && (r.due_at || 0) > nowMs) continue;
         // 2026-12-01 口径：模拟考错题池的成员做对也不移出。
@@ -2033,11 +2070,14 @@ async function examApi(action, body, arg) {
             if (examWrongBySub[k] != null) examWrongBySub[k]++;
         }
         // 「模拟考错题」池 = 历史曾错的题 ∪ 标记题；做对也不移出（2026-12-01 口径）。
-        // mastered 只作统计展示，不再从这个池扣减。
+        // mastered 只作统计展示，不再从这个池扣减；removed 名单是用户手动移除，永久排除。
+        const removedIds = examRemovedIds();
+        examWrongIds = examWrongIds.filter(qid => !removedIds.has(qid));
         let redoPending = 0, redoDue = 0, guessedCnt = 0, markedMastered = 0, examMarked = 0, ztMarked = 0;
         const markedIds = new Set(), masteredIds = new Set(), guessedIds = new Set();
         try {
             for (const r of await dbAll('redo')) {
+                if (removedIds.has(r.question_id)) continue;   // 用户手动移除出模拟考错题池
                 if (r.mastered) { markedMastered++; masteredIds.add(r.question_id); continue; }
                 if (r.kind === 'examwrong') { examMarked++; markedIds.add(r.question_id); continue; }
                 if (r.kind === 'ztwrong') { ztMarked++; markedIds.add(r.question_id); continue; }
