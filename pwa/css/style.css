@@ -1509,6 +1509,37 @@ body {
     font-weight: 600;
 }
 
+/* 模拟考错题章节树：回到全部池子的入口 + 清空的章节灰显不可点 */
+.tree-all-link {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    padding: 10px;
+    margin-bottom: 6px;
+    border-radius: var(--radius);
+    background: #eef5fd;
+    color: var(--primary);
+    font-weight: 600;
+    text-decoration: none;
+}
+
+.tree-all-link:hover {
+    background: #e3eefb;
+}
+
+.tree-section.disabled,
+.tree-chapter-row.disabled {
+    opacity: 0.45;
+    cursor: default;
+}
+
+.tree-section.disabled:hover,
+.tree-chapter-row.disabled:hover {
+    background: transparent;
+    color: var(--text);
+}
+
 /* 当前筛选徽章 */
 .filter-badge {
     display: inline-flex;
@@ -3618,6 +3649,7 @@ a.review-chip-all:hover {
 .dark .chapter-badge,
 .dark .tree-ch-num,
 .dark .tree-section.active,
+.dark .tree-all-link,
 .dark .filter-badge,
 .dark .btn-explanation:hover,
 .dark .btn-explanation.active,
