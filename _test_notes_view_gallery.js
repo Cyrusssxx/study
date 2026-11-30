@@ -23,6 +23,7 @@ function check(name, got, want) {
 const notesHtml = read('pwa/notes.html');
 const figsHtml = read('pwa/figs.html');
 const css = read('pwa/css/style.css');
+const lightboxJs = read('pwa/js/lightbox.js');
 const sw = read('pwa/sw.js');
 const indexHtml = read('pwa/index.html');
 const os = JSON.parse(read('pwa/data/notes/os_notes.json'));
@@ -195,8 +196,11 @@ check('图集页引入 common.js（img.fig-img 委托放大）', figsHtml.includ
 check('图集页引入 lightbox.js（缩放/拖拽）', figsHtml.includes('<script src="js/lightbox.js"></script>'), true);
 check('图集页四科数据都取', figsHtml.includes("fetch('data/notes/' + sub.id + '_notes.json')"), true);
 check('卡片图片带 fig-img 类（交给全站放大委托）', figsHtml.includes('<img class="fig-img" loading="lazy"'), true);
-check('内联结构图转 data SVG', figsHtml.includes('data:image/svg+xml;charset=utf-8,'), true);
-check('内联结构图自带着色样式', figsHtml.includes('.struct-svg rect.node'), true);
+check('内联结构图转 data SVG（序列化器在 lightbox.js）',
+    lightboxJs.includes('data:image/svg+xml;charset=utf-8,'), true);
+check('内联结构图复用 lightbox 的序列化器（不再自写第二份样式清单）',
+    figsHtml.includes('window.inlineFigSvgToSrc(figHtml)') && !figsHtml.includes('const INLINE_CSS'), true);
+check('lightbox 暴露通用 SVG 序列化入口', /window\.inlineFigSvgToSrc\s*=/.test(lightboxJs), true);
 check('图题取紧邻前一段 <p>', figsHtml.includes('function captionBefore'), true);
 check('两类图按 html 出现顺序合并', figsHtml.includes('out.sort((a, b) => a.i - b.i);'), true);
 check('跳回讲义带 subject + goto 编号', /notes\.html\?subject=' \+ s\.subj \+\s*'&goto='/.test(figsHtml), true);
@@ -241,6 +245,12 @@ async function main() {
         url: 'https://x.test/figs.html?subject=os', runScripts: 'outside-only'
     });
     const w = dom.window;
+    // jsdom 不加载外链 CSS/JS：手工注入 style.css 与 lightbox.js，
+    // 让图集页拿到浏览器里同一套内联图序列化规则（含 ev-*）。
+    const styleEl = w.document.createElement('style');
+    styleEl.textContent = css;
+    w.document.head.appendChild(styleEl);
+    w.eval(lightboxJs);
     w.fetch = u => Promise.resolve({
         ok: true, status: 200,
         json: () => Promise.resolve(JSON.parse(read('pwa/' + u)))
@@ -261,6 +271,16 @@ async function main() {
             const s = decodeURIComponent(c.querySelector('img').getAttribute('src').split(',')[1] || '');
             return s.startsWith('<svg') && !s.includes('<figure') && s.includes('</svg>');
         }), true);
+    // 回归：OS 2.1.3/2.1.4 这类 .ev-fig 过去只拿到旧的 .struct-svg 手写清单，
+    // rect 没有 fill → SVG 默认黑底、深灰字，图集页看着像坏图；现在必须带全套 ev-* 规则。
+    const decoded = c => decodeURIComponent(c.querySelector('img').getAttribute('src').split(',')[1] || '');
+    const memFig = inlineCards.find(c => decoded(c).includes('进程的内存映像（从高地址到低地址）'));
+    check('OS 2.1.3 内存映像图带 ev-* 样式（不再黑底）',
+        !!memFig && /rect\.ev-box[^}]*fill:\s*var\(--card-bg\)/.test(decoded(memFig)) &&
+        /:root\{[^}]*--card-bg:#ffffff/.test(decoded(memFig)), true);
+    const stateFig = inlineCards.find(c => decoded(c).includes('进程的五种状态与转换'));
+    check('OS 2.1.4 状态转换图带 ev-* 样式',
+        !!stateFig && /rect\.ev-box2[^}]*stroke:\s*var\(--primary\)/.test(decoded(stateFig)), true);
     check('四个科目分组齐全', [...doc.querySelectorAll('.figs-subj')].map(x => x.dataset.subj).join(','), 'ds,co,os,cn');
     check('每个科目分组有章有节',
         doc.querySelectorAll('.figs-chapter').length > 0 && doc.querySelectorAll('.figs-sec').length > 0, true);

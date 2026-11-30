@@ -134,30 +134,12 @@
                     .replace(/&lt;/g, '<').replace(/&gt;/g, '>')
                     .replace(/&amp;/g, '&').replace(/\s+/g, ' ').trim();
             }
-            // 内联结构图在讲义里靠 style.css 的 .struct-svg 规则着色；转成独立图片时
-            // 必须把这几条规则随 SVG 一起带走，否则会退化成默认黑字黑框。
-            const INLINE_CSS = [
-                '.struct-svg{display:block;width:100%;height:auto}',
-                '.struct-svg rect.node{fill:#fff;stroke:#4a90d9;stroke-width:1.5}',
-                '.struct-svg rect.bar{fill:#fff;stroke:#4a90d9;stroke-width:1.2}',
-                '.struct-svg text{fill:#333;font-size:13px;text-anchor:middle}',
-                '.struct-svg text.lbl{fill:#666;font-size:11.5px}',
-                '.struct-svg line,.struct-svg path{stroke:#4a90d9;stroke-width:1.5;fill:none}',
-                '.struct-svg .arrmarker{fill:#4a90d9}',
-                '.struct-svg .wave-grid{stroke:#e0e0e0;stroke-width:1;stroke-dasharray:3 3}',
-                '.struct-svg .wave-line{stroke:#4a90d9;stroke-width:2.2;fill:none}',
-                '.struct-svg text.wave-title{fill:#333;font-size:13px;font-weight:700}',
-                '.struct-svg text.wave-sub{fill:#666;font-size:10.5px}',
-                '.struct-svg text.wave-bit{fill:#4a90d9;font-size:12.5px;font-weight:700}',
-                '.struct-svg text.boot-key{fill:#4a7ab8;font-size:12px;font-weight:700}'
-            ].join('');
+            // 内联结构图的着色规则随 SVG 一起带走。统一复用 lightbox.js 的序列化器：
+            // 它从页面 styleSheets 实时取 .struct-svg/.ct-*/.boot-*/.wave-*/.ev-* 规则并注亮色变量，
+            // 避免这里维护第二份手写清单（曾漏 .ev-*，导致 OS 2.1.3/2.1.4 等图黑底）。
             function inlineToSrc(figHtml) {
-                // 必须只取 <svg>…</svg>：外面那层 <figure> 是 HTML 标签，塞进 data URL
-                // 会让图片文档的根元素不是 <svg>，浏览器直接判为破图。
-                const sm = /<svg[\s\S]*?<\/svg>/.exec(figHtml);
-                if (!sm) return '';
-                const withCss = sm[0].replace(/<svg[^>]*>/, m => m + '<style>' + INLINE_CSS + '</style>');
-                return 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(withCss);
+                return typeof window.inlineFigSvgToSrc === 'function'
+                    ? window.inlineFigSvgToSrc(figHtml) : '';
             }
             // 图题＝紧邻图片前一段 <p> 的文本；早期批次的图块不带 data-fig 也照样能取到。
             // 只认短标题（或「图X / 图：」开头），否则会把整段正文当图题。

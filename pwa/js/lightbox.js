@@ -350,11 +350,12 @@
     var INLINE_FIG_RULES = [
         /\.struct-svg/, /\.ct-/, /\.boot-/, /\.wave-/, /\.ev-/, /\.fig-img/
     ];
-    function inlineFigureToSrc(fig) {
-        var svg = fig && fig.querySelector && fig.querySelector('svg');
-        if (!svg) return '';
+    /* 把一段 <svg>…</svg> 序列化成自带亮色变量 + 页面样式的 data URL。
+     * figs.html 的图集缩略图也走这个入口，不再自己维护第二份手写样式清单
+     * （历史上漏掉 .ev-*，导致 OS 2.1.3/2.1.4 等图在图集里变黑底）。 */
+    function inlineSvgToSrc(svgMarkup) {
         // 只取 <svg>…</svg>：外面 <figure> 是 HTML 标签，塞进 data URL 会让根元素非法 → 破图
-        var sm = /<svg[\s\S]*?<\/svg>/.exec(svg.outerHTML || '');
+        var sm = /<svg[\s\S]*?<\/svg>/.exec(svgMarkup || '');
         if (!sm) return '';
         var css = '';
         // 1) 固定亮色变量值：放大层图片底色是白的（CSS .fig-lb-stage img 有 background:#fff），
@@ -415,6 +416,16 @@
         });
         return 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(withCss);
     }
+    function inlineFigureToSrc(fig) {
+        var svg = fig && fig.querySelector && fig.querySelector('svg');
+        if (!svg) return '';
+        return inlineSvgToSrc(svg.outerHTML || '');
+    }
+    /** 供图集页复用：传 DOM <figure> 或原始 HTML 片段都返回同一份 data URL。 */
+    window.inlineFigSvgToSrc = function (figOrHtml) {
+        if (typeof figOrHtml === 'string') return inlineSvgToSrc(figOrHtml);
+        return inlineFigureToSrc(figOrHtml);
+    };
 
     /** 点讲义内联结构图放大；返回是否成功接手该点击 */
     window.openInlineFigLightbox = function (fig) {
