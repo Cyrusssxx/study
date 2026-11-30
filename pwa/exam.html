@@ -93,7 +93,7 @@
                     <label>考试模式</label>
                     <select id="examMode" onchange="onModeChange()">
                         <option value="favorites">仅收藏题（默认 · 按真题各科题量抽）</option>
-                        <option value="examwrong">仅模拟考错题（含手动标记 · 做对后留池不抽）</option>
+                        <option value="examwrong">仅模拟考错题（含手动标记 · 做对后仍可抽）</option>
                         <option value="wrong">仅错题（含不熟/不会 · 全部来源）</option>
                         <option value="full">完整 408 模拟（数构11 · 组成11 · OS10 · 网络8）</option>
                         <option value="os">单科：操作系统</option>
@@ -237,7 +237,7 @@
             const HINTS = {
                 favorites: '按真题比例分配 · 新题优先，错题合计 < 1/3 → 没做过的 → 做过的对题 → 错题 · 模拟考答对的题不再抽（可标「猜对了」放回）',
                 unfamiliar: '不熟池已并入错题池，这里只抽标了「不熟/不会」的子集',
-                examwrong: '按真题比例分配 · 模拟考做错的题 + 手动标记题 · 做对一次后仍留在池子里（可回看），只是不再抽',
+                examwrong: '按真题比例分配 · 模拟考做错过的题 + 手动标记题 · 做对后仍留在池子里，照常可抽',
                 wrong: '按真题比例分配，优先抽没做过的题'
             };
             document.getElementById('countHint').textContent = HINTS[mode] || '按真题比例分配';
@@ -398,7 +398,7 @@
                     : mode === 'unfamiliar' ? ((checkData.total || 0) > poolLen
                         ? '标记的题都答对过了，已移出抽题池（标记仍保留在试卷回顾里）。\n想再练：重新标记一次，或做错一次即可恢复。'
                         : '您还没有标记「不熟/不会」的题目。\n在刷题或试卷回顾里点题目右上角的「不熟」按钮即可加入。')
-                        : mode === 'examwrong' ? '池子是空的。\n模拟考做错的题会自动进来；试卷回顾里点「7 天后重练」「猜对了」也会加进来。\n做对一次后仍留在池子里，只是不再抽。'
+                        : mode === 'examwrong' ? '池子是空的。\n模拟考做错过的题会自动进来；试卷回顾里点「7 天后重练」「猜对了」也会加进来。\n做对后仍留在池子里，照常可抽。'
                             : '您还没有错题，无法进行错题考试。');
                 return;
             }
@@ -1056,13 +1056,13 @@
                 + `\n【收藏对账】收藏共 ${d.favorites_total} 题 ＝ 可组卷 ${favDraw} ＋ 不可组卷 ${und}`
                 + `\n  不可组卷 = 真题套卷/模拟卷合成 id、旧代码题、缺陷题（不在四科题库，组不进卷）`
                 + `\n【模拟考 · 全库】${d.exam_sessions} 场，做过 ${d.exam_answered} 题（去重，含没收藏的）`
-                + `｜其中仍错 ${d.exam_wrong}｜到期错题 ${d.due_wrong}`
+                + `｜其中曾做错 ${d.exam_wrong}｜到期错题 ${d.due_wrong}`
                 + `\n【标记 · 全库】不熟 ${d.unfamiliar}（未做 ${d.unfamiliar_undone} · 可抽 ${d.unfamiliar_active != null ? d.unfamiliar_active : d.unfamiliar}）`
                 + `｜不会 ${d.dontknow}（未做 ${d.dontknow_undone} · 可抽 ${d.dontknow_active != null ? d.dontknow_active : d.dontknow}）`
-                + `\n  注：标记永久保留供试卷回顾复盘；答对过的题只是不再被抽到`
+                + `\n  注：标记永久保留供试卷回顾复盘；收藏/不熟池里答对过的题不再抽`
                 + `\n【模拟考错题池】可抽 ${d.exam_pool_total != null ? d.exam_pool_total : d.exam_wrong} 题`
-                + `（模拟考仍错 ${d.exam_wrong} + 标记未掌握 ${d.marked_pending || 0}）`
-                + `\n  已做对、留池不抽 ${d.marked_mastered || 0} 题（做错会重新变回可抽）`
+                + `（曾做错 ${d.exam_wrong} + 标记 ${d.marked_pending || 0}）`
+                + `\n  其中做对过 ${d.marked_mastered || 0} 题：在这池里照常可抽（只有收藏/不熟池做对才退出）`
                 + `\n【7 天后重练】待到期 ${d.redo_pending}｜已到期 ${d.redo_due}｜猜对了 ${d.guessed || 0}`;
         }
     }

@@ -219,10 +219,10 @@ const OS_BANK = {
   check('冷却逻辑：收藏池按 ztwrong.due_at 排除',
     /ztCooling\.has\(q\.id\)/.test(fs.readFileSync(path.join(ROOT, 'pwa/js/backend.js'), 'utf8')), true);
 
-  // 再做对一次 → 留池不抽（mastered）
+  // 再做对一次 → 仍在可抽池，mastered 只作统计
   await w.applyAnswer('os_0001', 'os', 'A', true, null, false);
   const poolAfter = await w.examWrongPoolQids(false);
-  check('做对后退出可抽池', poolAfter.pending.includes('os_0001'), false);
+  check('做对后仍可抽', poolAfter.pending.includes('os_0001'), true);
   check('做对后仍留在池里（mastered）', poolAfter.mastered.includes('os_0001'), true);
 
   // 清掉 mastered 后点按钮移出

@@ -5,7 +5,7 @@
 // 这个池子只认模拟考这一条线。
 //
 // 口径（本测试锁定）：
-//   · 同一题在多场模拟考出现 → 以**最后一场**的作答为准（后来做对了就不算错题）
+//   · 历史曾错即入池：同一题只要任意一场做错过就永久算错题，后来做对也不移出（2026-12-01 口径）
 //   · 未作答也算错（与成绩单口径一致）
 //   · 已废弃（abandoned）的会话不计入
 //
@@ -83,7 +83,7 @@ const sleep = ms => new Promise(r => setTimeout(r, ms));
 
   // 三场模拟考：
   //   e1 (10/20)：cn_0001 答错(B)、cn_0002 答对(A)、cn_0003 未作答
-  //   e2 (10/25)：cn_0001 答对(A)   ← 最后一场做对了 → 不该再算错题
+  //   e2 (10/25)：cn_0001 答对(A)   ← 做对了也不算移出，历史曾错仍在池
   //   e3 (10/26)：cn_0004 答错(C)
   //   e4 (abandoned)：cn_0005 答错 → 不该计入
   const mkExam = (id, sub, answers, qids, status) => ({
@@ -105,13 +105,13 @@ const sleep = ms => new Promise(r => setTimeout(r, ms));
 
   // 补算接口才遍历题库，返回准确结果
   const calc = await w.api('/api/exam/examwrong').then(r => r.json());
-  check('补算后：模拟考错题 2 题（cn_0003 未作答 + cn_0004 答错）', calc.exam_wrong, 2);
-  check('分科统计：网络 2', calc.exam_wrong_by_subject.cn, 2);
+  check('补算后：模拟考错题 3 题（cn_0001 曾错 + cn_0003 未作答 + cn_0004 答错）', calc.exam_wrong, 3);
+  check('分科统计：网络 3', calc.exam_wrong_by_subject.cn, 3);
   check('其它科目为 0', [calc.exam_wrong_by_subject.ds, calc.exam_wrong_by_subject.co, calc.exam_wrong_by_subject.os], [0, 0, 0]);
 
   // 补算会把 wrong_ids 写回会话，之后 pool 直接命中
   const pool1 = await w.api('/api/exam/pool').then(r => r.json());
-  check('写回后 pool 也能拿到准确数字', pool1.exam_wrong, 2);
+  check('写回后 pool 也能拿到准确数字', pool1.exam_wrong, 3);
 
   console.log('\n--- 二、组卷只抽模拟考错题 ---');
   const g = await w.api('/api/exam/generate', {
@@ -120,18 +120,26 @@ const sleep = ms => new Promise(r => setTimeout(r, ms));
   }).then(r => r.json());
   check('组卷成功', !!g.exam_id, true);
   const ids = (g.questions || []).map(q => q.id);
-  check('前 2 题 = 池内两题', ids.slice(0, 2).sort(), ['cn_0003', 'cn_0004']);
+  check('前 3 题 = 池内三题', ids.slice(0, 3).sort(), ['cn_0001', 'cn_0003', 'cn_0004']);
   check('池子不够时从全题库补足到 5', ids.length, 5);
-  check('后做对的 cn_0001 不在池内', ids.slice(0, 2).includes('cn_0001'), false);
-  check('已废弃会话的 cn_0005 不在池内', ids.slice(0, 2).includes('cn_0005'), false);
-  check('答对过的 cn_0002 不在池内', ids.slice(0, 2).includes('cn_0002'), false);
+  check('后做对的 cn_0001 仍在池内（历史曾错）', ids.slice(0, 3).includes('cn_0001'), true);
+  check('已废弃会话的 cn_0005 不在池内', ids.slice(0, 3).includes('cn_0005'), false);
+  check('从没做错、只答对过的 cn_0002 不在池内', ids.slice(0, 3).includes('cn_0002'), false);
   check('组卷结果不含答案', (g.questions || []).every(q => q.answer === undefined), true);
+
+  // 用户报障入口：quiz.html?subject=os&mode=examwrong 走 /api/questions/<sub>?mode=examwrong
+  // 曾错后做对的题必须在这里可见（这是它和「最后一场仍错」口径的唯一差别）
+  const rQuiz = await w.api('/api/questions/cn?mode=examwrong&page=1&per_page=9999').then(r => r.json());
+  const quizIds = (rQuiz.questions || []).map(q => q.id);
+  check('刷题页 examwrong 含曾错后做对的 cn_0001', quizIds.includes('cn_0001'), true);
+  check('刷题页 examwrong 不含从没做错的 cn_0002', quizIds.includes('cn_0002'), false);
+  check('刷题页 examwrong 数量 = 池内 3 题', quizIds.length, 3);
 
   console.log('\n--- 三、错题池（含不熟/标记）与模拟考错题池的关系 ---');
   // 错题本里有 cn_0001（刷题来源错），它进错题池但不进模拟考错题池
   await put('wrong', [{ question_id: 'cn_0001', subject: 'cn', wrong_count: 2, is_resolved: 0, last_wrong_at: '2026-10-19 09:00:00' }]);
   const pool2 = await w.api('/api/exam/pool').then(r => r.json());
-  check('错题本有 1 题，模拟考错题仍是 2 题', pool2.exam_wrong, 2);
+  check('错题本有 1 题，模拟考错题仍是 3 题', pool2.exam_wrong, 3);
   const gw = await w.api('/api/exam/generate', {
     method: 'POST', headers: { 'Content-Type': 'application/json' },
     body: JSON.stringify({ mode: 'wrong', count: 5 })
@@ -142,14 +150,14 @@ const sleep = ms => new Promise(r => setTimeout(r, ms));
   const sel = w.document.getElementById('examMode');
   const opt = [...sel.options].find(o => o.value === 'examwrong');
   check('下拉有 examwrong 选项', !!opt, true);
-  check('选项文案（含手动标记 + 留池规则）', opt ? opt.textContent.trim() : '', '仅模拟考错题（含手动标记 · 做对后留池不抽）');
+  check('选项文案（含手动标记 + 做对仍可抽）', opt ? opt.textContent.trim() : '', '仅模拟考错题（含手动标记 · 做对后仍可抽）');
   check('「仅错题」文案标注了合并后的来源范围',
     /仅错题（含不熟\/不会 · 全部来源）/.test(sel.innerHTML), true);
   check('不熟池入口已从考试模式移除', /<option value="unfamiliar"/.test(EXAM_SRC), false);
   check('MODE_NAMES 有 examwrong', /examwrong: '仅模拟考错题'/.test(EXAM_SRC), true);
   check('getExamTitle 有对应标题', /if \(mode === 'examwrong'\) return '模拟考错题考试';/.test(EXAM_SRC), true);
-  check('空池有引导文案', /模拟考做错的题会自动进来；试卷回顾里点「7 天后重练」「猜对了」也会加进来/.test(EXAM_SRC), true);
-  check('组卷前提示口径（含留池不抽规则）', /模拟考做错的题 \+ 手动标记题 · 做对一次后仍留在池子里/.test(EXAM_SRC), true);
+  check('空池有引导文案', /模拟考做错过的题会自动进来；试卷回顾里点「7 天后重练」「猜对了」也会加进来/.test(EXAM_SRC), true);
+  check('组卷前提示口径（含做对仍可抽）', /模拟考做错过的题 \+ 手动标记题 · 做对后仍留在池子里/.test(EXAM_SRC), true);
 
   console.log('\n--- 五、源码口径 ---');
   check('池子成员身份持久化（kind=examwrong）', /kind: 'examwrong'/.test(BACKEND_SRC), true);
@@ -157,7 +165,7 @@ const sleep = ms => new Promise(r => setTimeout(r, ms));
   check('做错会清掉 mastered（重新可抽）', /rdWrong\.mastered = 0/.test(BACKEND_SRC), true);
   check('backend 有 examWrongQids', /async function examWrongQids\(calc\)/.test(BACKEND_SRC), true);
   check('只取已交卷会话', /filter\(e => e\.status === 'submitted'\)/.test(BACKEND_SRC), true);
-  check('以最后一场为准（latest 覆盖）', /for \(const \[qid, isWrong\] of latest\) if \(isWrong\) out\.push\(qid\);/.test(BACKEND_SRC), true);
+  check('历史曾错即入池（everWrong 并集）', /for \(const qid of e\.wrong_ids\) everWrong\.add\(qid\);/.test(BACKEND_SRC), true);
   check('未作答算错（!ua）', /if \(!ua \|\| ua !== q\.answer\) ids\.push\(qid\);/.test(BACKEND_SRC), true);
   check('交卷时固化 wrong_ids（避免事后遍历题库）',
     /exam\.wrong_ids = details\.filter\(d => !d\.is_correct\)\.map\(d => d\.id\);/.test(BACKEND_SRC), true);
@@ -192,7 +200,7 @@ const sleep = ms => new Promise(r => setTimeout(r, ms));
     const meta = w2.document.getElementById('examWrongMeta');
     const links = w2.document.getElementById('examWrongLinks');
     check('专项显示可抽题数', /可抽 7 题/.test(meta.textContent), true);
-    check('专项显示已掌握数', /已掌握 2/.test(meta.textContent), true);
+    check('专项显示做对过数（仍可抽）', /其中做对过 2（仍可抽）/.test(meta.textContent), true);
     // 入口：全部科目（主）+ 分科目（次）
     const anchors = [...links.querySelectorAll('a')];
     check('入口数 = 全部科目 1 + 分科目 2', anchors.length, 3);

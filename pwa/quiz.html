@@ -978,7 +978,7 @@
                         ${(MODE === 'exam_review' || MODE === 'exam_wrong') && q.exam_user_answer && q.exam_user_answer === q.answer
                             ? (q.is_mastered
                                 ? `<button class="mark-btn mark-mastered" onclick="toggle${q.mastered_kind === 'guessed' ? 'Guessed' : 'Redo'}('${q.id}')"
-                                        title="这题标记过、且已经做对过一次：留在池子里可回看，但不再被抽到。点一下移出池子">✓ 已掌握</button>`
+                                        title="这题做对过：标记保留供试卷回顾；点一下从练习池移出">✓ 已掌握</button>`
                                 : `<button class="mark-btn ${q.is_redo ? 'mark-redo' : ''}" onclick="toggleRedo('${q.id}')"
                                         title="${q.is_redo ? '取消「7 天后重练」' : '这题做对了，但想 7 天后再确认一遍'}">${q.is_redo ? '✓ 已排重练' : '7 天后重练'}</button>
                                    <button class="mark-btn ${q.is_guessed ? 'mark-guessed' : ''}" onclick="toggleGuessed('${q.id}')"

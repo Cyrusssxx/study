@@ -413,7 +413,8 @@ async function applyAnswer(qid, subject, userAnswer, isCorrect, ts, trackWrong =
                 await dbPut('wrong', { question_id: qid, subject, wrong_count: 1, last_wrong_at: ts, is_resolved: 0, correct_streak: 0 });
             }
         }
-        // 池子成员又做错了 → 清掉 mastered，重新变成可抽（不论有没有记进错题本）
+        // 池子成员又做错了 → 清掉 mastered 标记（不论有没有记进错题本）。
+        // 注意：模拟考错题池的成员做对也照样可抽，清 mastered 只影响其它池与「做对过」统计。
         const rdWrong = await dbGet('redo', qid);
         if (rdWrong && rdWrong.mastered) {
             rdWrong.mastered = 0;
@@ -431,9 +432,9 @@ async function applyAnswer(qid, subject, userAnswer, isCorrect, ts, trackWrong =
         // 答对只影响「是否还在抽题池」：activeMarkIds() 比较 progress 与标记 added_at，
         // 标记之后答对过的题不再被抽；再答错或重新标记会自动恢复。
         // 错题本仍按「连对 2 次」置已解决，两者互不影响。
-        // 池子成员（模拟考错题 / 7 天后重练 / 猜对了）：做对一次即置 mastered ——
-        // **记录保留**（还留在「模拟考错题」池里能回看），只是之后不再被抽到。
-        // 与上面两个标记不同：那两个直接删除，这个只改状态。
+        // 池子成员（7 天后重练 / 猜对了 / 模拟考错题）：做对一次即置 mastered，
+        // 用于「不熟/不会等其它池做对即退出」的判定与「做对过」统计。
+        // 模拟考错题池例外：mastered 不影响它，仍然照常可抽（2026-12-01 用户口径）。
         const rd = await dbGet('redo', qid);
         if (rd && !rd.mastered) {
             rd.mastered = 1;
@@ -1511,13 +1512,17 @@ async function gradeExam(exam, answers) {
 // ==================== 模拟考错题池 ====================
 // 「仅模拟考错题」模式的池子：只认**历次模拟考**这一条来源，
 // 与错题本（wrong store，混了刷题/套卷/模拟考所有来源）刻意区分开。
-// 口径：同一题在多场模拟考出现时以**最后一场**的作答为准 —— 后来做对了就不再算错题，
-//       避免把已经掌握的题反复回炉；未作答也算错（与成绩单口径一致）。
+// 口径（2026-12-01）：**历史曾错**即入池，做对也不移出；未作答也算错（与成绩单一致）。
+//       收藏池另有「模拟考答对即排除」规则，走 examCorrectQids，与此互不影响。
 //
 // 性能：交卷时 gradeExam 已把错题 id 落库到 exam.wrong_ids，这里直接读，不再遍历题库。
 // 老会话（升级前交的卷）没有该字段 —— 由 calc=true 时才补算并写回，只发生一次。
 // **首屏统计传 calc=false**：只用已有 wrong_ids，绝不触发 2.9MB 题库加载，
 // 数字可能暂时偏少，前端随后调 /api/exam/examwrong 在后台补算并刷新。
+//
+// 口径（2026-12-01 用户拍板）：**历史曾错**即入池。同一题跨多场模拟考，
+// 只要任意一场做错过就永久算模拟考错题；后来做对也**不移出**这个池。
+// （收藏池另有「模拟考答对即排除」规则，走 examCorrectQids，与此互不影响。）
 async function examWrongQids(calc) {
     const exams = (await dbAll('exams'))
         .filter(e => e.status === 'submitted')
@@ -1536,28 +1541,24 @@ async function examWrongQids(calc) {
             await dbPut('exams', e);   // 写回，下次直接命中
         }
     }
-    const latest = new Map();   // qid -> 最后一场是否算错
+    const everWrong = new Set();
     for (const e of exams) {
         if (!Array.isArray(e.wrong_ids)) continue;   // 未补算的场次先跳过（calc=true 时会补齐）
-        const wrongSet = new Set(e.wrong_ids);
-        for (const qid of e.question_ids || []) latest.set(qid, wrongSet.has(qid));
+        for (const qid of e.wrong_ids) everWrong.add(qid);
     }
-    const out = [];
-    for (const [qid, isWrong] of latest) if (isWrong) out.push(qid);
-    return out;
+    return [...everWrong];
 }
 
-// 「模拟考错题」模式的完整抽题池 = 模拟考仍错的题 ∪ 标记题（7 天后重练 / 猜对了 / 历史模拟考错题）。
+// 「模拟考错题」模式的完整抽题池 = 历史曾错的题 ∪ 标记题（7 天后重练 / 猜对了 / 手动入池）。
 // 池子成员身份**持久化**：一道题只要进过这个池子（模拟考做错过，或手动标记过），
-// 就永久是成员；做对一次置 mastered 后仍留在池子里（可回看），只是不再被抽到。
-// 只有「做错」会清掉 mastered，让它重新可抽。
-// 返回 { pending, mastered }：pending 进抽题池，mastered 只用于统计展示。
+// 就永久是成员；做对一次置 mastered **只用于其它池的统计与展示，不再从这个池移出**。
+// 返回 { pending, mastered }：pending 进抽题池，mastered 仅作「做对过」统计。
 async function examWrongPoolQids(calc) {
     const dynamic = await examWrongQids(calc);
     const rows = await dbAll('redo').catch(() => []);
     const byId = new Map(rows.map(r => [r.question_id, r]));
     // 回填：历史模拟考错题没有持久记录 → 补一条 kind='examwrong'，从此成为永久成员
-    // （老数据也满足「做对一次后留池不抽」，不必等下一次交卷）
+    // （做对也不移出，见上面 examWrongQids 的「历史曾错」口径）
     const backfill = [];
     for (const qid of dynamic) {
         if (byId.has(qid)) continue;
@@ -1581,10 +1582,11 @@ async function examWrongPoolQids(calc) {
         if (!r || !r.question_id) continue;
         // 「7 天后重练」是时间排期：未到期不进池（否则点了按钮下一场就能抽到，7 天形同虚设）
         if ((r.kind === 'redo' || !r.kind) && !r.mastered && (r.due_at || 0) > nowMs) continue;
-        if (r.mastered) { mastered.add(r.question_id); pending.delete(r.question_id); }
-        else pending.add(r.question_id);
+        // 2026-12-01 口径：模拟考错题池的成员做对也不移出。
+        // mastered 只标记「做对过」（供其它池与展示用），本题仍留在 pending 里照常可抽。
+        if (r.mastered) mastered.add(r.question_id);
+        pending.add(r.question_id);
     }
-    for (const qid of mastered) pending.delete(qid);
     return { pending: [...pending], mastered: [...mastered] };
 }
 
@@ -2030,8 +2032,8 @@ async function examApi(action, body, arg) {
             const k = String(qid).split('_')[0];
             if (examWrongBySub[k] != null) examWrongBySub[k]++;
         }
-        // 「模拟考错题」池 = 模拟考仍错的题 ∪ 「7 天后重练 / 猜对了」标记题。
-        // 标记题做对一次置 mastered：**留在池子里**（可回看）但不再抽。
+        // 「模拟考错题」池 = 历史曾错的题 ∪ 标记题；做对也不移出（2026-12-01 口径）。
+        // mastered 只作统计展示，不再从这个池扣减。
         let redoPending = 0, redoDue = 0, guessedCnt = 0, markedMastered = 0, examMarked = 0, ztMarked = 0;
         const markedIds = new Set(), masteredIds = new Set(), guessedIds = new Set();
         try {
@@ -2046,10 +2048,10 @@ async function examApi(action, body, arg) {
                 redoDue++;
             }
         } catch (e) { /* 取不到就报 0 */ }
-        // 池子实际可抽数（去重后）：模拟考仍错 + 标记未掌握
+        // 池子实际可抽数（去重后）：历史曾错 + 标记题 + 做对过的题（做对也不移出此池）
         const examPoolSet = new Set(examWrongIds);
         for (const qid of markedIds) examPoolSet.add(qid);
-        for (const qid of masteredIds) examPoolSet.delete(qid);
+        for (const qid of masteredIds) examPoolSet.add(qid);
         // 收藏池按「模拟考抽过 / 没抽过 × 做对 / 做错」拆分（2026-11-27 用户口径）：
         // 这正是决定「哪些题还能被抽到」的维度 —— 模拟考答对（且没标猜对了）的题排除。
         // 优先级与 splitTiers 完全一致：错题未解决 → 仍在池（模拟考答对也拦不住）；
@@ -2103,10 +2105,10 @@ async function examApi(action, body, arg) {
             dontknow_undone: dkUndone,        // 不会池里还没做过的
             dontknow_active: dkActive,        // 仍在抽题池（标记后没答对过）
             due_wrong: dueWrong,
-            exam_wrong: examWrongIds.length,          // 模拟考仍错的题（动态）
+            exam_wrong: examWrongIds.length,          // 模拟考曾做错的题（历史口径，含后来做对的）
             exam_wrong_by_subject: examWrongBySub,
-            marked_pending: markedIds.size,           // 标记题：还没做对的（会抽）
-            marked_mastered: markedMastered,          // 标记题：已做对的（留池不抽）
+            marked_pending: markedIds.size,           // 标记题：还没做对的
+            marked_mastered: markedMastered,          // 标记题：做对过的（仍在可抽池）
             exam_marked: examMarked,                  // 其中来自「模拟考错题」持久成员的数量
             zt_marked: ztMarked,                      // 其中来自真题套卷手动入池的数量
             exam_pool_total: examPoolSet.size,        // 「模拟考错题」模式实际可抽数
@@ -2120,7 +2122,7 @@ async function examApi(action, body, arg) {
     // 后台补算「模拟考错题」池：老会话没有 wrong_ids，需要遍历题库比对答案。
     // 单独成一个接口，让首屏统计（pool）不必等它，也不会被 2.9MB 题库加载拖住。
     if (action === 'examwrong') {
-        // 池子 = 模拟考仍错的题 ∪ 「7 天后重练 / 猜对了」标记题（标记题做对过只留不抽）
+        // 池子 = 历史曾错的题 ∪ 标记题；做对也不移出
         const pool = await examWrongPoolQids(true);
         const bySub = { ds: 0, co: 0, os: 0, cn: 0 };
         for (const qid of pool.pending) {
@@ -2128,9 +2130,9 @@ async function examApi(action, body, arg) {
             if (bySub[k] != null) bySub[k]++;
         }
         return jsonResp({
-            exam_wrong: pool.pending.length,        // 可抽总数（含标记题）
+            exam_wrong: pool.pending.length,        // 可抽总数（含标记题与做对过的题）
             exam_wrong_by_subject: bySub,
-            marked_mastered: pool.mastered.length   // 已做对、留池不抽的标记题
+            marked_mastered: pool.mastered.length   // 做对过的题（仍在可抽池）
         });
     }
 

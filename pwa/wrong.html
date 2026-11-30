@@ -60,7 +60,7 @@
             <p>记录你答错的题目，反复练习直到掌握</p>
         </div>
 
-        <!-- 专项：模拟考错题池（模拟考做错 ∪ 7天后重练 ∪ 猜对了；做对过留池不抽） -->
+        <!-- 专项：模拟考错题池（曾做错 ∪ 7天后重练 ∪ 猜对了；做对后仍可抽） -->
         <div class="special-pool" id="examWrongSpecial">
             <div class="special-pool-head">
                 <span class="special-pool-title">🎯 模拟考错题专项</span>
@@ -197,7 +197,7 @@
     PS.restoreScroll();
 
     /* ============ 模拟考错题专项：直接跳刷题页大批量练 ============
-       成员 = 模拟考做错 ∪ 「7 天后重练」「猜对了」标记，做对过留池不抽。
+       成员 = 曾做错 ∪ 「7 天后重练」「猜对了」标记，做对后仍留在池里照常可抽。
        刷题页按科目加载，所以这里按科目给出直达链接。 */
     async function loadExamWrongSpecial() {
         const meta = document.getElementById('examWrongMeta');
@@ -215,7 +215,7 @@
                 return;
             }
             meta.textContent = `可抽 ${n} 题`
-                + (d.marked_mastered ? ` · 已掌握 ${d.marked_mastered}（留池不抽）` : '');
+                + (d.marked_mastered ? ` · 其中做对过 ${d.marked_mastered}（仍可抽）` : '');
             // 入口：全部科目（跨科混刷）+ 分科目（单科集中刷），题量不限、不计时、点选即判
             links.innerHTML =
                 `<a class="bulk-practice-link is-primary" href="quiz.html?subject=all&mode=examwrong"

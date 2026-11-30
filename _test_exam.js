@@ -114,7 +114,7 @@ ok('错题预算 = floor(total/3)（严格小于 1/3）',
   /const wrongCap = isExamMode \? Math\.floor\(total \/ 3\) : Infinity;/.test(BACKEND));
 ok('主循环按 fresh → correct → wrong 三档填配额',
   /for \(const tier of \['fresh', 'correct', 'wrong'\]\)/.test(BACKEND));
-ok('错题档受预算截断', /list = list\.slice\(0, Math\.max\(0, wrongCap - wrongUsed\)\)/.test(BACKEND));
+ok('错题档受预算截断（非错题不足以凑满时 wrongLimit 解除）', /list = list\.slice\(0, Math\.max\(0, wrongLimit - wrongUsed\)\)/.test(BACKEND));
 ok('专项池不套预算（Infinity）', /: Infinity;/.test(BACKEND));
 ok('新题按题号稳定排（不随机）', /fresh\.sort\(byId\)/.test(BACKEND));
 ok('做过的按 answered_at 升序 + 题号兜底', /ta !== tb\) return ta < tb \? -1 : 1/.test(BACKEND));

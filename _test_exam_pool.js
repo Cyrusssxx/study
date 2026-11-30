@@ -365,7 +365,7 @@ const DAY = 86400000;
   check('guessed 单独计数', poolG.guessed, 1);
   check('guessed 不计入重练池已到期', poolG.redo_due, 1);   // 仍是最初那条 cn_0005
 
-  console.log('\n--- 十、标记题并入「模拟考错题」池；做对后留池不抽 ---');
+  console.log('\n--- 十、标记题并入「模拟考错题」池；做对后仍可抽 ---');
   // 此时 cn_0002 有 guessed 标记（第九节末），cn_0006 有 fixture 里的 redo 标记（5 天后到期）
   // 注意：用池子函数断言，不用「组卷结果」——池子不足时第三轮会从全库补题，结果带随机性
   let poolFn = await w.examWrongPoolQids(false);
@@ -378,28 +378,28 @@ const DAY = 86400000;
   check('API 可抽数 = 到期的重练 + guessed（cn_0005/0002）', ex.exam_wrong, 2);
   check('API 已掌握 0', ex.marked_mastered, 0);
 
-  // 做对一次 → mastered：留在池子里，但不再抽
+  // 做对一次 → mastered：仍留在可抽池（2026-12-01 口径）
   await w.applyAnswer('cn_0002', 'cn', 'A', true, null, false);
   poolFn = await w.examWrongPoolQids(false);
-  check('做对后退出可抽池', poolFn.pending.includes('cn_0002'), false);
-  check('做对后留在池子（mastered 名单里）', poolFn.mastered.includes('cn_0002'), true);
+  check('做对后仍可抽', poolFn.pending.includes('cn_0002'), true);
+  check('做对后记入 mastered 统计', poolFn.mastered.includes('cn_0002'), true);
   check('其它标记题不受影响', poolFn.pending.includes('cn_0005'), true);
 
   ex = await w.api('/api/exam/examwrong').then(r => r.json());
-  check('API 可抽数剩 1', ex.exam_wrong, 1);
+  check('API 可抽数仍为 2（做对不移出）', ex.exam_wrong, 2);
   check('API 已掌握 1', ex.marked_mastered, 1);
 
   const poolM = await w.api('/api/exam/pool').then(r => r.json());
   check('pool：标记未掌握 1（未到期的重练不计）', poolM.marked_pending, 1);
   check('pool：标记已掌握 1', poolM.marked_mastered, 1);
-  check('pool：池子可抽数', poolM.exam_pool_total, 1);
+  check('pool：池子可抽数', poolM.exam_pool_total, 2);
 
   // 再点一次「已掌握」按钮 → 记录删除、彻底移出池子
   await w.api('/api/mark/guessed/cn_0002', { method: 'POST' }).then(r => r.json());
   const poolR = await w.api('/api/exam/pool').then(r => r.json());
   check('手动移出后已掌握计数归零', poolR.marked_mastered, 0);
 
-  console.log('\n--- 十一、模拟考错题：做对后同样留池不抽，做错再变回可抽 ---');
+  console.log('\n--- 十一、模拟考错题：做对后仍可抽，做错清掉做对标记 ---');
   // 造一场模拟考，cn_0003 答错（正确答案 A，答 B）
   await put('exams', [{
     id: 100, mode: 'full', question_ids: ['cn_0003'], answers: { cn_0003: 'B' },
@@ -411,15 +411,15 @@ const DAY = 86400000;
   const rec = await w.dbGet('redo', 'cn_0003');
   check('池子成员身份已持久化（kind=examwrong）', rec && rec.kind, 'examwrong');
 
-  // 做对一次 → 留在池子里但不再抽
+  // 做对一次 → 仍可抽，mastered 只作统计
   await w.applyAnswer('cn_0003', 'cn', 'A', true, null, false);
   p11 = await w.examWrongPoolQids(false);
-  check('做对后退出可抽池', p11.pending.includes('cn_0003'), false);
-  check('做对后仍在池子里（mastered）', p11.mastered.includes('cn_0003'), true);
+  check('做对后仍可抽', p11.pending.includes('cn_0003'), true);
+  check('做对后记入 mastered 统计', p11.mastered.includes('cn_0003'), true);
   const rec2 = await w.dbGet('redo', 'cn_0003');
   check('记录未被删除（只是置 mastered）', !!(rec2 && rec2.mastered === 1), true);
 
-  // 再做错 → 清掉 mastered，重新可抽
+  // 再做错 → 清掉 mastered 统计标记
   await w.applyAnswer('cn_0003', 'cn', 'B', false, null, false);
   p11 = await w.examWrongPoolQids(false);
   check('做错后重新变回可抽', p11.pending.includes('cn_0003'), true);
