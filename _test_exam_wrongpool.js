@@ -86,6 +86,7 @@ const sleep = ms => new Promise(r => setTimeout(r, ms));
   //   e2 (10/25)：cn_0001 答对(A)   ← 做对了也不算移出，历史曾错仍在池
   //   e3 (10/26)：cn_0004 答错(C)
   //   e4 (abandoned)：cn_0005 答错 → 不该计入
+  //   e5 (10/28)：cn_0004 再错一次 → 用于题号角标的「做错 2 次」分级
   const mkExam = (id, sub, answers, qids, status) => ({
     id, mode: 'full', question_ids: qids, answers,
     total_count: qids.length, correct_count: 0, score: 0, duration_sec: 3600,
@@ -95,7 +96,8 @@ const sleep = ms => new Promise(r => setTimeout(r, ms));
     mkExam(1, '2026-10-20 10:00:00', { cn_0001: 'B', cn_0002: 'A' }, ['cn_0001', 'cn_0002', 'cn_0003']),
     mkExam(2, '2026-10-25 10:00:00', { cn_0001: 'A' }, ['cn_0001']),
     mkExam(3, '2026-10-26 10:00:00', { cn_0004: 'C' }, ['cn_0004']),
-    mkExam(4, '2026-10-27 10:00:00', { cn_0005: 'B' }, ['cn_0005'], 'abandoned')
+    mkExam(4, '2026-10-27 10:00:00', { cn_0005: 'B' }, ['cn_0005'], 'abandoned'),
+    mkExam(5, '2026-10-28 10:00:00', { cn_0004: 'D' }, ['cn_0004'])
   ]);
 
   console.log('--- 一、池子口径 ---');
@@ -134,6 +136,14 @@ const sleep = ms => new Promise(r => setTimeout(r, ms));
   check('刷题页 examwrong 含曾错后做对的 cn_0001', quizIds.includes('cn_0001'), true);
   check('刷题页 examwrong 不含从没做错的 cn_0002', quizIds.includes('cn_0002'), false);
   check('刷题页 examwrong 数量 = 池内 3 题', quizIds.length, 3);
+
+  const qMap = Object.fromEntries((rQuiz.questions || []).map(q => [q.id, q]));
+  check('曾错后做对：exam_last_correct=true', qMap.cn_0001.exam_last_correct, true);
+  check('曾错后做对：仍计 1 次模拟考做错', qMap.cn_0001.exam_wrong_count, 1);
+  check('最近一次仍未作答：exam_last_correct=false', qMap.cn_0003.exam_last_correct, false);
+  check('未作答也计 1 次模拟考做错', qMap.cn_0003.exam_wrong_count, 1);
+  check('跨两场做错累计 2 次', qMap.cn_0004.exam_wrong_count, 2);
+  check('最近一次做错：exam_last_correct=false', qMap.cn_0004.exam_last_correct, false);
 
   console.log('\n--- 三、错题池（含不熟/标记）与模拟考错题池的关系 ---');
   // 错题本里有 cn_0001（刷题来源错），它进错题池但不进模拟考错题池

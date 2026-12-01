@@ -1164,6 +1164,11 @@
         if (st) cls += st.isCorrect === true ? ' correct' : (st.isCorrect === false ? ' wrong' : ' done');
         if (examDoubtIds.has(q.id)) cls += ' doubt';
         if (i === currentIndex) cls += ' current';
+        // 模拟考错题池：最后一次模拟考做对 → 题号整格绿色（曾错记录仍留在池子里）。
+        // 覆盖全局 last_status 带来的红/已做色，真正反映「模拟考最近一次」结果。
+        if (MODE === 'examwrong' && q.exam_last_correct === true) {
+            cls = cls.replace(/\b(?:wrong|done)\b/g, '').trim() + ' exam-last-correct';
+        }
         // 已加入「下次练习池」的题：左上角小圆点（黄=不熟，红=不会），与错题红底不冲突
         if (q.is_unfamiliar) cls += ' unm';
         else if (q.is_dontknow) cls += ' dk';
@@ -1182,10 +1187,26 @@
             optHtml = `<i class="num-opt ${lvl}">${opt}</i>`;
             cls += ' has-opt';
         }
+        // 模拟考错题池：右下角 ×N = 历次模拟考做错次数；1 / 2 / ≥3 三档颜色区分严重程度。
+        let examWrongHtml = '';
+        let examTip = '';
+        if (MODE === 'examwrong') {
+            const cnt = Math.max(0, Number(q.exam_wrong_count) || 0);
+            const last = q.exam_last_correct === true ? '答对' : q.exam_last_correct === false ? '答错/未作答' : '无记录';
+            examTip = ` · 模拟考做错 ${cnt} 次 · 最近一次模拟考${last}`;
+            if (cnt > 0) {
+                const lvl = cnt >= 3 ? 'high' : cnt === 2 ? 'mid' : 'low';
+                cls += ` ew-${lvl}`;
+                examWrongHtml = `<i class="num-exam-wrong ${lvl}">×${cnt}</i>`;
+            }
+        }
         const verdict = !opt ? '未作答'
             : (st && st.isCorrect === true ? '答对' : st && st.isCorrect === false ? '答错' : '');
-        const tip = opt ? ` title="第 ${label} 题 · 本场选了 ${opt}${verdict ? '（' + verdict + '）' : ''}"` : '';
-        return `<button class="${cls}"${tip} onclick="gotoQuestion(${i})">${label}${optHtml}</button>`;
+        const tipText = MODE === 'examwrong'
+            ? `第 ${label} 题${examTip}`
+            : (opt ? `第 ${label} 题 · 本场选了 ${opt}${verdict ? '（' + verdict + '）' : ''}` : '');
+        const tip = tipText ? ` title="${tipText}"` : '';
+        return `<button class="${cls}"${tip} onclick="gotoQuestion(${i})">${label}${optHtml}${examWrongHtml}</button>`;
     }
 
     function renderNumberPanel() {

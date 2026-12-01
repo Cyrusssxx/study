@@ -1377,6 +1377,42 @@ body {
     pointer-events: none;
 }
 
+/* 模拟考错题池：最后一次模拟考做对 → 整格绿色。
+   放在 doubt/current 之后，确保「最近一次做对」优先于旧的红/黄/疑惑配色。 */
+.num-btn.exam-last-correct,
+.num-btn.exam-last-correct.doubt:not(.wrong) {
+    border: 1px solid #9ccc9c;
+    background: #e8f5e9;
+    color: #1b5e20;
+}
+.num-btn.exam-last-correct.current,
+.num-btn.exam-last-correct.current.doubt:not(.wrong) {
+    border: 2px solid var(--primary);
+    color: #1b5e20;
+    font-weight: 700;
+}
+
+/* 右下角 ×N：历次模拟考做错次数。1 浅红 / 2 深红 / ≥3 深红底白字，一眼看出顽固题。 */
+.num-btn .num-exam-wrong {
+    position: absolute;
+    right: 2px;
+    bottom: 1px;
+    font-style: normal;
+    font-weight: 700;
+    font-size: 0.58rem;
+    line-height: 1;
+    pointer-events: none;
+}
+.num-exam-wrong.low { color: #c62828; }
+.num-exam-wrong.mid { color: #9b1c1c; font-size: 0.62rem; }
+.num-exam-wrong.high {
+    color: #fff;
+    background: #9b1c1c;
+    border-radius: 6px;
+    padding: 0 3px;
+    font-size: 0.62rem;
+}
+
 /* 标记类操作的轻提示（底部浮一条，1.8s 自动消失） */
 .quiz-tip {
     position: fixed;
@@ -3682,6 +3718,21 @@ a.review-chip-all:hover {
     border-color: #8a6d1f;
     background: #3b3218;
     color: #f0c75e;
+}
+/* 模拟考错题池角标（暗色） */
+.dark .num-btn.exam-last-correct,
+.dark .num-btn.exam-last-correct.doubt:not(.wrong) {
+    border-color: #3c5c40;
+    background: #1c2f22;
+    color: #81c784;
+}
+.dark .num-btn.exam-last-correct.current,
+.dark .num-btn.exam-last-correct.current.doubt:not(.wrong) { color: #81c784; }
+.dark .num-exam-wrong.low { color: #ff8a80; }
+.dark .num-exam-wrong.mid { color: #ff6b6b; }
+.dark .num-exam-wrong.high {
+    color: #fff;
+    background: #b3261e;
 }
 .dark .mark-btn.mark-doubt,
 .dark .badge-doubt {

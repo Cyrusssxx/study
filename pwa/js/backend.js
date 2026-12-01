@@ -779,12 +779,16 @@ async function api(url, opts = {}) {
                     .map(x => x[1]);
             }
 
+            // 模拟考错题页题角标数据：最后一次模拟考是否答对 + 累计做错次数。
+            // 其他模式不读 exams，避免无谓开销。
+            const examStats = mode === 'examwrong' ? await examWrongHistoryStats() : null;
             const total = qs.length;
             const pageQs = qs.slice((page - 1) * perPage, (page - 1) * perPage + perPage);
             const notes = {};
             for (const n of await dbAll('notes')) if (mixed || !n.subject || n.subject === subject) notes[n.question_id] = n;
             const result = pageQs.map(q => ({
                 ...q,
+                ...(examStats ? (examStats.get(q.id) || { exam_wrong_count: 0, exam_last_correct: null }) : {}),
                 is_favorited: favSet.has(q.id),
                 is_unfamiliar: unfamSet.has(q.id),
                 is_dontknow: dontknowSet.has(q.id),
@@ -1582,6 +1586,29 @@ async function examWrongQids(calc) {
         for (const qid of e.wrong_ids) everWrong.add(qid);
     }
     return [...everWrong];
+}
+
+// 模拟考错题页（quiz.html?...&mode=examwrong）的历史表现角标：
+//   exam_wrong_count  = 历次已交卷模拟考里做错的次数（未作答也算错，与 wrong_ids 同口径）
+//   exam_last_correct = 最后一次模拟考是否答对（曾错后做对 → true → 题号显示绿色）
+// 只扫 exams 的落库字段，不读 2.9MB 题库；调用前 examWrongPoolQids(true) 已补齐老会话的 wrong_ids。
+async function examWrongHistoryStats() {
+    const exams = (await dbAll('exams'))
+        .filter(e => e.status === 'submitted')
+        .sort((a, b) => String(a.submitted_at || '').localeCompare(String(b.submitted_at || ''))
+            || (Number(a.id) || 0) - (Number(b.id) || 0));
+    const stats = new Map();
+    for (const e of exams) {
+        const wrong = new Set(e.wrong_ids || []);
+        for (const qid of new Set(e.question_ids || [])) {
+            const s = stats.get(qid) || { exam_wrong_count: 0, exam_last_correct: null };
+            const isWrong = wrong.has(qid);
+            if (isWrong) s.exam_wrong_count++;
+            s.exam_last_correct = !isWrong;
+            stats.set(qid, s);
+        }
+    }
+    return stats;
 }
 
 // 「模拟考错题」模式的完整抽题池 = 历史曾错的题 ∪ 标记题（7 天后重练 / 猜对了 / 手动入池）。
