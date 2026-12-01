@@ -40,6 +40,24 @@ SUBJ_NAME = {
 }
 SUBJ_ORDER = ['ds', 'co', 'os', 'cn']
 
+# DS 大题分章（2026-12-01）：算法题（代码设计）单列一章；其余真题按
+# zt_bigq_kp.json 的 goto 章号归入教材章，与真题页「知识点跳转」同一口径。
+DS_ALG_CH = '算法题（代码设计）'
+DS_CH_BY_CODE = {
+    '2': '第2章 线性表',
+    '3': '第3章 栈、队列和数组',
+    '4': '第4章 串',
+    '5': '第5章 树与二叉树',
+    '6': '第6章 图',
+    '7': '第7章 查找',
+    '8': '第8章 排序',
+}
+DS_CH_ORDER = ([DS_ALG_CH] + [DS_CH_BY_CODE[c] for c in ('2', '3', '4', '5', '6', '7', '8')]
+               + ['真题综合（未分章）'])
+DS_ALG_SEC_ORDER = ['顺序表', '链表', '栈和队列', '二叉树', '树', '图', '查找', '排序']
+# 2014-42（OSPF 拓扑→图+链式存储）在 zt_bigq_kp 里被误标成 cn/4.4.4，单点纠正
+DS_ZT_CH_FIX = {(2014, 42): '第6章 图'}
+
 
 def read_json(rel):
     with io.open(os.path.join(PWA, rel), 'r', encoding='utf-8') as f:
@@ -188,6 +206,7 @@ def build():
     daka = read_json('data/ds_daka.json')
     code = read_json('data/ds_code.json')
     extra = read_json('data/ds_code_extra.json')
+    bigq_kp = read_json('data/zt_bigq_kp.json')   # 大题知识点→教材章号（DS 分章依据）
 
     # 手工补的 explainHtml（如 co_zt2024_44 的 3 张题目图解）不在上游 zt 数据里。
     # 重建必须从旧产物继承，否则会被静默冲掉。
@@ -263,6 +282,21 @@ def build():
                     break
             if not ch_name:
                 ch_name, sec_name = '真题综合（未分章）', '第 %d 题' % num
+            if sid == 'ds':
+                # 算法题（有完整代码讲义）单独成章，节＝数据结构类型；
+                # 其余真题用知识点映射的章号分章，节保留卷面题号。
+                if variant == 'daka':
+                    ch_name = DS_ALG_CH
+                    sec_name = ((lecture or {}).get('kaodian')
+                                or (card or {}).get('kaodian') or '算法题')
+                else:
+                    kp = (bigq_kp.get(str(y)) or {}).get(str(num)) or {}
+                    if kp.get('sub') == 'ds':
+                        ch_name = DS_CH_BY_CODE.get(
+                            str(kp.get('goto') or '').split('.')[0], '真题综合（未分章）')
+                    else:
+                        ch_name = DS_ZT_CH_FIX.get((y, num), '真题综合（未分章）')
+                    sec_name = '第 %d 题' % num
 
             svgs = sorted(set(re.findall(r'data-svg="([^"]+)"', q_html + a_html)))
             item = {
@@ -289,7 +323,7 @@ def build():
     subjects = []
     for key in SUBJ_ORDER:
         sub_old = next((s for s in old['subjects'] if s['key'] == key), None)
-        ch_order = [c['name'] for c in (sub_old or {}).get('chapters', [])]
+        ch_order = DS_CH_ORDER[:] if key == 'ds' else [c['name'] for c in (sub_old or {}).get('chapters', [])]
         ch_map = {}
         for it in [x for x in items if x['sid'] == key]:
             ch_map.setdefault(it['ch'], {}).setdefault(it['sec'], []).append(it)
@@ -320,7 +354,11 @@ def build():
                         qout['explainHtml'] = x['explainHtml']
                     questions.append(qout)
                 sections.append({'name': sec_name, 'questions': questions})
-            sections.sort(key=lambda s: s['name'])
+            if key == 'ds' and ch_name == DS_ALG_CH:
+                sections.sort(key=lambda s: DS_ALG_SEC_ORDER.index(s['name'])
+                              if s['name'] in DS_ALG_SEC_ORDER else 99)
+            else:
+                sections.sort(key=lambda s: s['name'])
             chapters.append({'name': ch_name, 'sections': sections})
         subjects.append({'key': key, 'name': SUBJ_NAME[key], 'chapters': chapters})
 
