@@ -21,7 +21,7 @@
 
   <rect x="24" y="136" width="360" height="126" rx="6" fill="#fff7ed" stroke="#fdba74" stroke-width="1.4"/>
   <text x="38" y="154" font-size="11" font-weight="700" fill="#9a3412">设备驱动程序的四件事</text>
-  <text x="38" y="172" font-size="9.5" fill="#7c2d12">① 检查请求合法性，查设备当前状态</text>
+  <text x="38" y="172" font-size="9.5" fill="#7c2d12">① 请求可执行性 + 设备状态（非访问权限）</text>
   <text x="38" y="189" font-size="9.5" fill="#7c2d12">② 地址翻译：逻辑盘块号 → 盘面号 / 磁道号 / 扇区号</text>
   <text x="38" y="206" font-size="9.5" fill="#7c2d12">③ 发命令启动设备；设备忙则把 PCB 挂到该设备等待队列</text>
   <text x="38" y="223" font-size="9.5" fill="#7c2d12">④ 响应控制器中断，把状态与结果反馈给上层</text>

@@ -128,7 +128,7 @@ check('CO 虚存图缺页异常标注「内部异常」「重新执行」',
   coVm.includes('缺页异常（内部异常）') && coVm.includes('重新执行发生缺页的那条指令'), true);
 const osIo = flat(read('pwa/img/os_fig_driver_if.svg'));
 check('OS 驱动图四件事齐全（查状态 / 地址翻译 / 启动设备 / 响应中断）',
-  ['检查请求合法性', '逻辑盘块号→盘面号/磁道号/扇区号', '发命令启动设备', '响应控制器中断'].every(t => osIo.includes(t)), true);
+  ['请求可执行性', '设备状态（非访问权限）', '逻辑盘块号→盘面号/磁道号/扇区号', '发命令启动设备', '响应控制器中断'].every(t => osIo.includes(t)), true);
 check('OS 驱动图与 5.1.3 的四层结构图不重复（不复述层次，只讲转换职责）',
   !osIo.includes('用户层I/O软件') && osIo.includes('设备驱动程序的双向转换') === false
     ? !osIo.includes('用户层I/O软件')
