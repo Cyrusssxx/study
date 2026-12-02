@@ -383,6 +383,13 @@ function enhanceExplanation(body) {
             if (_explExpanded.size > EXPL_EXPANDED_MAX) _explExpanded.delete(_explExpanded.values().next().value);
         }
     });
+    // 解析分页（explain_inline.js）：折叠按钮插在文字页后，须继承 pane 标记，
+    // 否则切到图片页时按钮仍显示，点开的是隐藏的文字页。
+    if (body.dataset.explainPane) {
+        btn.dataset.explainId = body.dataset.explainId || '';
+        btn.dataset.explainPane = body.dataset.explainPane;
+        btn.hidden = body.hidden;
+    }
     body.insertAdjacentElement('afterend', btn);
 }
 function explScan(root) {

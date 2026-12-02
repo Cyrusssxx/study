@@ -935,8 +935,9 @@
             </div>`;
         }
         const body = f.an || '<div class="explanation-empty">暂无解析</div>';
-        // CO2024-44 图解：与大题专项页共用 explain_inline.js 的分页控件，不改真题原解析 f.an。
-        if (f.iid === 'co_zt2024_44' && typeof window.explainTabsHtml === 'function') {
+        // 图解页：与大题专项页共用 explain_inline.js 的分页控件，不改真题原解析 f.an。
+        // 有图的题登记在 explain_inline.js 的 FIG_HTML；用 f.iid 查表，不再逐题硬编码。
+        if (window.EXPLAIN_FIGS && window.EXPLAIN_FIGS[f.iid] && typeof window.explainTabsHtml === 'function') {
             return `<div class="explanation-panel">
                 <div class="explanation-title">参考答案与解析</div>
                 ${window.explainTabsHtml(f.iid, body)}

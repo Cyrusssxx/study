@@ -7,6 +7,8 @@
     'use strict';
 
     const FIG_HTML = {
+        co_ztmock1019_43: `
+        <figure class="dati-explain-fig"><figcaption>图 1 · 一页看懂：查询 / 中断 / DMA 三问的时间账与结论</figcaption><img class="fig-img" src="data/zt_svg/zt_mock1019_43_explain_1.svg" alt="图 1 · 查询、中断、DMA 三问的时间账：基准换算、区间夹逼、周期对比与最小块长" loading="lazy" style="display:block;max-width:100%;border:1px solid var(--border);border-radius:6px;cursor:zoom-in"></figure>`,
         co_zt2024_44: `
         <figure class="dati-explain-fig"><figcaption>图 1 · 执行全景：四条指令各在干嘛、寄存器分工、三个易混概念</figcaption><img class="fig-img" src="data/zt_svg/zt_2024_44_explain_1.svg?v=2" alt="图 1 · 执行全景：四条指令各在干嘛、寄存器分工、三个易混概念" loading="lazy" style="display:block;max-width:100%;border:1px solid var(--border);border-radius:6px;cursor:zoom-in"></figure>
         <figure class="dati-explain-fig"><figcaption>图 2 · 数值推演：从 i=5 到地址 / 小端机器数 / sum / 页号 / 跨页</figcaption><img class="fig-img" src="data/zt_svg/zt_2024_44_explain_2.svg?v=2" alt="图 2 · 数值推演：从 i=5 到地址 / 小端机器数 / sum / 页号 / 跨页" loading="lazy" style="display:block;max-width:100%;border:1px solid var(--border);border-radius:6px;cursor:zoom-in"></figure>
