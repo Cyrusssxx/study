@@ -69,8 +69,9 @@ async function run() {
   check('默认白纸：无「做过自动展开」逻辑', !/\(!!st && !state\.examMode\)/.test(js));
   check('本次会话作答机制（sessionAnswered）', /sessionAnswered/.test(js));
   check('做题模式下拦截查看答案（toggleAns）', /做题模式下不显示答案/.test(js));
-  // 2026-11-08：默认取消做题模式（浏览态）；想白纸练手再点顶栏「做题模式」开启
-  check('默认已取消做题模式（examMode 初始 false，无持久化）', /examMode:\s*false/.test(js) && !/localStorage\.getItem\('zhentiMode'\)/.test(js));
+  // 2026-11-08：默认取消做题模式（浏览态）；2026-12-02 起做题模式与暂选跨刷新保留
+  check('本机无存档时默认浏览态（examMode 从 localStorage 读取，缺省 false）',
+    /examMode:\s*localStorage\.getItem\('zhentiExamMode'\) === '1'/.test(js) && /zhentiPending_/.test(js));
   check('取消做题模式先判分（gradePending 共用「对答案」与切换两入口）',
     /async function gradePending/.test(js) && (js.match(/await gradePending\(\)/g) || []).length >= 2);
   check('非做题模式显示历史记录（showHist 门控选项色/预选/结果条）', /const showHist = !state\.examMode/.test(js));

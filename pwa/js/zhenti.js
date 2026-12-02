@@ -25,7 +25,6 @@
         index: null,             // {years, counts, iids, choice_total, big_total}
         papers: {},              // year -> {y,n,items}
         progress: {},            // iid -> {user_answer, is_correct, ...}
-        pending: {},             // 做题模式下的临时选择 iid -> 'A'
         sessionAnswered: new Set(), // 本次会话作答过的题（仅这些显示反馈/展开解析）
         favSet: new Set(),
         unfamSet: new Set(),        // 不熟标记
@@ -40,8 +39,10 @@
         lectureBySource: new Map(), // daka 卡 source -> ds_code/extra 讲义条目
         svgCache: {},            // name -> svg 文本
         year: 0,
-        examMode: false,         // 默认取消做题模式：直接显示历史作答记录、笔记与答案入口；
-                                 // 想白纸练手再点顶栏「做题模式」开启（状态不持久化，每次进页都是浏览态）
+        // 做题模式跨刷新保留：刷新后仍在做题态（白纸），暂选答案按年份从 localStorage 恢复。
+        // 不写 IndexedDB——暂选未判分，不能污染历史作答与错题池。
+        examMode: localStorage.getItem('zhentiExamMode') === '1',
+        pending: {},             // 做题模式下的临时选择 iid -> 'A'（init 里按当前年份恢复）
         showAll: false,
         favOnly: false,
         ansOpen: new Set(JSON.parse(localStorage.getItem('zhentiAnsOpen2') || '[]')),
@@ -53,6 +54,31 @@
         noteTimer: {},
         rendering: false,
     };
+
+    /* ---------------- 做题模式跨刷新保留 ----------------
+     * 只存本机 localStorage，不进后端：暂选未判分，写库会污染历史作答与错题池。
+     * 按年份存，切卷不串；对答案 / 退出做题模式 / 重做本年时立刻清掉。 */
+    const EXAM_MODE_KEY = 'zhentiExamMode';
+    const pendingKey = y => 'zhentiPending_' + y;
+    function saveExamMode() {
+        try {
+            if (state.examMode) localStorage.setItem(EXAM_MODE_KEY, '1');
+            else localStorage.removeItem(EXAM_MODE_KEY);
+        } catch (e) { }
+    }
+    function savePending() {
+        try {
+            const k = pendingKey(state.year);
+            if (Object.keys(state.pending).length) localStorage.setItem(k, JSON.stringify(state.pending));
+            else localStorage.removeItem(k);
+        } catch (e) { }
+    }
+    function loadPending(y) {
+        try {
+            const v = JSON.parse(localStorage.getItem(pendingKey(y)) || 'null');
+            return v && typeof v === 'object' && !Array.isArray(v) ? v : {};
+        } catch (e) { return {}; }
+    }
 
     /* ---------------- 跨页笔记别名 ----------------
      * 同一道大题在三个页面各有各的本地 id：zhenti 用 qid / {sid}_zt{年}_{题号}，
@@ -1076,6 +1102,7 @@
     async function pickOption(iid, key) {
         if (state.examMode) {
             state.pending[iid] = key;
+            savePending();       // 刷新后接着做：暂选先落本机
             refreshCard(iid);
             const n = Object.keys(state.pending).length;
             $('ztProgress').textContent = `已选 ${n}/${state.index.choice_total}`;
@@ -1099,6 +1126,7 @@
         if (!Object.keys(state.pending).length) { alert('还没有选择任何答案'); return; }
         await gradePending();
         state.examMode = false;   // 对答案 = 判分 + 退出做题模式（显示记录与笔记）
+        saveExamMode();           // 暂选已判分，清掉做题态与本机暂选
         renderPaper();
         renderYearList();
     }
@@ -1546,10 +1574,12 @@
             state.sessionAnswered.add(iid);
         }
         state.pending = {};
+        savePending();
         return true;
     }
 
-    // 切换做题模式：默认关闭（浏览态）；进入时切白纸，退出时先把暂选答案判分再显示历史记录与笔记
+    // 切换做题模式：进入时切白纸，退出时先把暂选答案判分再显示历史记录与笔记
+    // 模式本身跨刷新保留；只有退出 / 对答案才清掉。
     async function toggleExamMode() {
         flushNote();
         if (state.examMode) {
@@ -1558,6 +1588,7 @@
         } else {
             state.examMode = true;
         }
+        saveExamMode();
         renderPaper();
         renderYearList();
     }
@@ -1583,6 +1614,7 @@
         }
         for (const id of ids) delete state.progress[id];
         state.pending = {};
+        savePending();
         renderPaper();
         renderYearList();
     }
@@ -1593,7 +1625,7 @@
         closePaperNote();                  // 弹窗开着切年份：直接收起，避免写到新年份上
         if (state.ansPopOpen) toggleAnsPop();   // 关闭答案速查
         state.year = y;
-        state.pending = {};                     // 未判分的本次暂选不跨年
+        state.pending = loadPending(y);         // 暂选按年份单独存，切卷不丢；对答案只判当前卷
         localStorage.setItem('zhentiYear', String(y));
         state.ansOpen = new Set();
         renderYearList();
@@ -1848,6 +1880,7 @@
             const known = state.index.years.includes(remembered)
                 || (state.index.mocks || []).some(m => m.y === remembered);
             state.year = known ? remembered : state.index.years[state.index.years.length - 1];
+            state.pending = loadPending(state.year);   // 做题模式刷新后恢复本卷暂选
             if (state.navCollapsed) $('ztNav').classList.add('collapsed');
             if (typeof syncTocBodyClass === 'function') syncTocBodyClass(state.navCollapsed);
             renderYearList();
