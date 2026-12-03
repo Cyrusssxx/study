@@ -7,6 +7,12 @@
     'use strict';
 
     const FIG_HTML = {
+        ds_zt2026_42: `
+        <figure class="dati-explain-fig"><figcaption>图 1 · 出栈序列判定与卡特兰递推：模拟栈对照、312 模式、首项计数</figcaption><img class="fig-img" src="data/zt_svg/zt_2026_42_explain_1.svg" alt="图 1 · 两个序列的 push/pop 时间线对照、312 模式判据与卡特兰递推" loading="lazy" style="display:block;max-width:100%;border:1px solid var(--border);border-radius:6px;cursor:zoom-in"></figure>`,
+        os_zt2026_45: `
+        <figure class="dati-explain-fig"><figcaption>图 1 · 优先级 + 时间片混合调度甘特图：七段调度与中断/调度次数</figcaption><img class="fig-img" src="data/zt_svg/zt_2026_45_explain_1.svg" alt="图 1 · 混合调度甘特图、首次调度时刻、参数变化结论与抢占时点" loading="lazy" style="display:block;max-width:100%;border:1px solid var(--border);border-radius:6px;cursor:zoom-in"></figure>`,
+        os_zt2026_46: `
+        <figure class="dati-explain-fig"><figcaption>图 1 · inode 定位与访盘：三步计算与删除目录的元数据操作</figcaption><img class="fig-img" src="data/zt_svg/zt_2026_46_explain_1.svg" alt="图 1 · inode 号转盘块号、偏移转访盘次数、文件上限与删除目录六步" loading="lazy" style="display:block;max-width:100%;border:1px solid var(--border);border-radius:6px;cursor:zoom-in"></figure>`,
         co_ztmock1019_43: `
         <figure class="dati-explain-fig"><figcaption>图 1 · 一页看懂：查询 / 中断 / DMA 三问的时间账与结论</figcaption><img class="fig-img" src="data/zt_svg/zt_mock1019_43_explain_1.svg" alt="图 1 · 查询、中断、DMA 三问的时间账：基准换算、区间夹逼、周期对比与最小块长" loading="lazy" style="display:block;max-width:100%;border:1px solid var(--border);border-radius:6px;cursor:zoom-in"></figure>`,
         co_zt2024_44: `

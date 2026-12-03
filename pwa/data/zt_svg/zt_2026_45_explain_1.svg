@@ -1,0 +1,51 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 720 534" width="720" height="534">
+<title>第45题 优先级加时间片轮转混合调度甘特图</title>
+<desc>七个调度区间按 10 到 225 毫秒的真实比例绘制，标出时钟中断、首次调度时刻与抢占规则陷阱</desc>
+<rect x="0" y="0" width="720" height="534" fill="#ffffff"/>
+<g font-family="Arial,'Microsoft YaHei',sans-serif">
+<text x="24" y="32" font-size="18" font-weight="700" fill="#1f2937">第45题 · 优先级 + 时间片混合调度</text>
+<text x="24" y="56" font-size="12.5" fill="#6b7280">优先级越大越高；仅时钟中断触发抢占，间隔 10ms；时间片 50ms</text>
+<line x1="24" y1="72" x2="696" y2="72" stroke="#4a7ab8" stroke-width="1"/>
+<text x="24" y="92" font-size="11.5" fill="#6b7280">10</text>
+<text x="207" y="92" font-size="11.5" fill="#6b7280" text-anchor="middle">70</text>
+<text x="263" y="92" font-size="11.5" fill="#6b7280" text-anchor="middle">90</text>
+<text x="403" y="92" font-size="11.5" fill="#6b7280" text-anchor="middle">140</text>
+<text x="515" y="92" font-size="11.5" fill="#6b7280" text-anchor="middle">180</text>
+<text x="696" y="92" font-size="11.5" fill="#6b7280" text-anchor="end">225</text>
+
+<rect x="24" y="104" width="28" height="40" fill="#eff6ff" stroke="#4a7ab8" stroke-width="1"/>
+<text x="38" y="130" font-size="11.5" font-weight="700" fill="#1f2937" text-anchor="middle">P2</text>
+<rect x="52" y="104" width="138" height="40" fill="#eff6ff" stroke="#4a7ab8" stroke-width="1"/>
+<text x="121" y="130" font-size="12.5" font-weight="700" fill="#1f2937" text-anchor="middle">P4 片尽降优</text>
+<rect x="190" y="104" width="28" height="40" fill="#eff6ff" stroke="#4a7ab8" stroke-width="1"/>
+<text x="204" y="130" font-size="11.5" font-weight="700" fill="#1f2937" text-anchor="middle">P2</text>
+<rect x="218" y="104" width="28" height="40" fill="#eff6ff" stroke="#4a7ab8" stroke-width="1"/>
+<text x="232" y="130" font-size="11.5" font-weight="700" fill="#1f2937" text-anchor="middle">P4</text>
+<rect x="246" y="104" width="139" height="40" fill="#f0fdf4" stroke="#2e7d32" stroke-width="1"/>
+<text x="315" y="130" font-size="12.5" font-weight="700" fill="#1f2937" text-anchor="middle">P1 片尽降优</text>
+<rect x="385" y="104" width="111" height="40" fill="#f0fdf4" stroke="#2e7d32" stroke-width="1"/>
+<text x="440" y="130" font-size="12.5" font-weight="700" fill="#1f2937" text-anchor="middle">P3</text>
+<rect x="496" y="104" width="124" height="40" fill="#f0fdf4" stroke="#2e7d32" stroke-width="1"/>
+<text x="558" y="130" font-size="12.5" font-weight="700" fill="#1f2937" text-anchor="middle">P1</text>
+
+<text x="24" y="164" font-size="11.5" fill="#6b7280">↑首次 P2</text>
+<text x="52" y="182" font-size="11.5" fill="#6b7280">↑首次 P4：20ms 抢占</text>
+<text x="246" y="164" font-size="11.5" fill="#6b7280">↑首次 P1</text>
+<text x="385" y="164" font-size="11.5" fill="#6b7280">↑首次 P3</text>
+
+<rect x="24" y="198" width="672" height="88" rx="8" fill="#ffffff" stroke="#4a7ab8" stroke-width="1"/>
+<text x="36" y="222" font-size="13" fill="#1f2937">时钟中断：10,20,…,220ms → 共 22 次；CPU 调度：10,20,70,80,90,140,180ms → 7 次</text>
+<text x="36" y="246" font-size="13" fill="#1f2937">首次调度：P1=90　P2=10　P3=140　P4=20</text>
+<text x="36" y="272" font-size="13" font-weight="700" fill="#dc2626">规则陷阱：时间片用完才降优先级；被抢占返回队列优先级不变</text>
+
+<rect x="24" y="298" width="672" height="72" rx="8" fill="#fef2f2" stroke="#dc2626" stroke-width="1"/>
+<text x="36" y="324" font-size="13" font-weight="700" fill="#991b1b">时间片 50 → 100ms：时间片用完次数减少 → CPU 调度次数减少</text>
+<text x="36" y="354" font-size="13" font-weight="700" fill="#991b1b">中断间隔 10 → 1ms：中断处理更频繁 → 系统开销增大</text>
+
+<text x="24" y="402" font-size="14" font-weight="700" fill="#1f2937">为什么 P4 先在 20ms 抢走 CPU</text>
+<rect x="24" y="416" width="672" height="102" rx="8" fill="#ffffff" stroke="#4a7ab8" stroke-width="1"/>
+<text x="36" y="442" font-size="13" fill="#1f2937">P4 在 14ms 到达、优先级 5，高于正在运行的 P2（优先级 4）</text>
+<text x="36" y="468" font-size="13" fill="#1f2937">但只在时钟中断时刻检查抢占 → 20ms 才切换，不是 14ms</text>
+<text x="36" y="498" font-size="13" font-weight="700" fill="#dc2626">易错：抢占发生在中断点，不是到达点</text>
+</g>
+</svg>
