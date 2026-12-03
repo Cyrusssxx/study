@@ -4,10 +4,10 @@
  *   又提出「有时候只想看图」。本轮做法：
  *   1) 给 OS 12 个长文字大节加 summary 字段（新增字段，不碰任何已有 <p> 正文）；
  *   2) notes.html 上给 #notesContent 挂 data-view，纯 CSS 过滤，DOM 不动 => 行级批注零漂移；
- *   3) figs.html 聚合四科 272 张图（235 独立 SVG + 1 张 jpg 教材图 + 36 内联结构图），点标题跳回讲义。
+ *   3) figs.html 聚合四科 273 张图（236 独立 SVG + 1 张 jpg 教材图 + 36 内联结构图），点标题跳回讲义。
  *
  * 硬指标：OS jsdom .anno-line = 3409（本轮不改 html，由其它测试锁）；
- *   图集页卡片精确 272 张，OS 97 → 103（新增 4.2.6 六张图：五张分配方式 + 查找inode全链路），其余科目不变。
+ *   图集页卡片精确 273 张，OS 97 → 104（新增 4.2.6 七张图：五张分配方式 + 查找inode全链路 + 查找索引节点流程），其余科目不变。
  */
 const fs = require('fs');
 const path = require('path');
@@ -100,6 +100,34 @@ check('全链路图进了 OS 流程图第 6 组并跳回 4.2.6', (() => {
         it.order.includes('目录项') && it.order.includes('FAT');
 })(), true);
 check('全链路图进了 SW 预缓存（离线可用）', sw.includes("'" + LOOK_FIG + "'"), true);
+
+// ---------- 0d. 查找索引节点流程图：讲义 / 图集 / 流程图 / SW 四处同步 ----------
+const FLOW_FIG = 'img/os_fig_inode_flow.svg';
+check('4.2.6 讲义含查找索引节点流程图块且带 data-fig',
+    (mixSub.html.match(/<p class="paragraph" data-fig="1">[\s\S]{0,200}?os_fig_inode_flow\.svg/g) || []).length, 1);
+check('流程图图题 ≤46 字（figs.html 用短标题）',
+    /图：查找索引节点流程[^<]{0,40}<\/b>/.test(mixSub.html), true);
+check('流程图是合法自绘 SVG（680×412 / 无脚本 / 无 HTML 标签）', (() => {
+    const s = read('pwa/' + FLOW_FIG);
+    return s.startsWith('<svg') && s.includes('viewBox="0 0 680 412"') &&
+        !/<script|<foreignObject|<!DOCTYPE|<div|<span/i.test(s) && s.trimEnd().endsWith('</svg>');
+})(), true);
+check('流程图含访存/访盘分界关键词', (() => {
+    const s = read('pwa/' + FLOW_FIG);
+    return ['内存侧', '磁盘侧', 'inode 号 ≠ inode 本体', '第 1 次读盘', '第 2 次读盘', '按名匹配']
+        .every(k => s.includes(k));
+})(), true);
+check('流程图进了 OS 流程图第 6 组并跳回 4.2.6', (() => {
+    const g = osFlow.groups.find(g => g.name.includes('文件与 I/O'));
+    const it = g.items.find(x => x.src === FLOW_FIG);
+    return !!it && it.sec === '4.2.6' && it.n.includes('查找索引节点') && it.order.includes('访存');
+})(), true);
+check('流程图进了 SW 预缓存（离线可用）', sw.includes("'" + FLOW_FIG + "'"), true);
+check('4.2.6「★ 高频真题考点与陷阱」h4 标签配对正确（无被吞开的标签）', (() => {
+    const h = mixSub.html;
+    return (h.match(/<h4>★ 高频真题考点与陷阱<\/h4>/g) || []).length === 1 &&
+        !/<h4>\s*<ul>/.test(h);
+})(), true);
 
 // ---------- 1. OS 节级速览 ----------
 const summaries = [];
@@ -335,8 +363,8 @@ async function main() {
     check('四科 JSON 加载完成并渲染出卡片', ready, true);
     const doc = w.document;
     const cards = [...doc.querySelectorAll('.figs-card')];
-    check('卡片精确 272 张（235 独立 SVG + 1 张 jpg 教材图 + 36 内联结构图）', cards.length, 272);
-    check('独立图 236 张（含 1 张 jpg）', cards.filter(c => /^img\//.test(c.querySelector('img').getAttribute('src'))).length, 236);
+    check('卡片精确 273 张（236 独立 SVG + 1 张 jpg 教材图 + 36 内联结构图）', cards.length, 273);
+    check('独立图 237 张（含 1 张 jpg）', cards.filter(c => /^img\//.test(c.querySelector('img').getAttribute('src'))).length, 237);
     const inlineCards = cards.filter(c => c.querySelector('img').getAttribute('src').startsWith('data:image/svg+xml'));
     check('内联结构图 36 张（data: SVG，含 boot/ctxsw/数据通路/新考点多类 figure）', inlineCards.length, 36);
     check('内联 data URL 解码后根元素是 <svg>（不能带 <figure> 外壳，否则破图）',
@@ -377,9 +405,9 @@ async function main() {
                 c.querySelector('figcaption').textContent.length), true);
     check('初始 ?subject=os 只显示 OS 一组',
         [...doc.querySelectorAll('.figs-subj')].filter(x => !x.hidden).map(x => x.dataset.subj).join(','), 'os');
-    check('统计文案带总数', doc.getElementById('figsStat').textContent.includes('272'), true);
-    check('筛选 OS 时「当前显示」只数可见卡片（103，不是全库 272）',
-        /当前显示 103 \/ 272 张/.test(doc.getElementById('figsStat').textContent), true);
+    check('统计文案带总数', doc.getElementById('figsStat').textContent.includes('273'), true);
+    check('筛选 OS 时「当前显示」只数可见卡片（104，不是全库 273）',
+        /当前显示 104 \/ 273 张/.test(doc.getElementById('figsStat').textContent), true);
 
     // 切到「全部」
     doc.querySelector('button[data-subj="all"]').click();
@@ -402,7 +430,7 @@ async function main() {
     search.value = '';
     search.dispatchEvent(new w.Event('input', { bubbles: true }));
     check('清空搜索后提示移除', doc.querySelectorAll('#figsNoHit').length, 0);
-    check('清空搜索后 272 张全回来', doc.querySelectorAll('.figs-card:not([hidden])').length, 272);
+    check('清空搜索后 273 张全回来', doc.querySelectorAll('.figs-card:not([hidden])').length, 273);
 
     console.log((fail ? 'RED' : 'GREEN') + ' _test_notes_view_gallery: ' + pass + ' pass, ' + fail + ' fail');
     process.exit(fail ? 1 : 0);

@@ -58,6 +58,7 @@ GROUPS = [
     ("6 · 文件与 I/O", [
         ("img/os_fig_fcb_inode.svg", "FCB 与索引节点", "目录项=文件名+inode号；inode 存元数据+数据块地址（加快目录检索）", "4.2.2"),
         ("img/os_fig_inode_lookup.svg", "查找 inode 全链路（五个细节合并）", "查找文件=查找目录项=查找FCB；目录项得inode号→读inode→地址项得盘块号→读数据块；地址项位数由磁盘总块数定；索引块≈页表；FAT目录项只存起始块号", "4.2.6"),
+        ("img/os_fig_inode_flow.svg", "查找索引节点流程图（访存/访盘分界）", "查目录项得inode号是访存(0次读盘)；读inode本体是第1次读盘，地址项给盘块号；读数据块是第2次读盘。inode号≠inode本体，course在内存只省掉读目录块", "4.2.6"),
         ("img/os_fig_contig_alloc.svg", "连续分配", "目录项=起始块 b + 长度 n；第 i 块=b+i−1，1 次访盘；快但外部碎片 + 须预知长度", "4.2.6"),
         ("img/os_fig_implicit_link.svg", "隐式链接", "目录项=首块+末块；指针藏在盘块尾部，第 i 块要 i 次访盘；无外部碎片但只能顺序访问", "4.2.6"),
         ("img/os_fig_fat_alloc.svg", "显式链接 FAT", "目录项只给起始块；指针集中在内存 FAT，第 i 块内存循链 + 1 次读盘；FAT 大小=簇数×表项字节", "4.2.6"),

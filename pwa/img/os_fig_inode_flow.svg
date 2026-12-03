@@ -1,0 +1,46 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 680 412" width="680" height="412" font-family="-apple-system,BlinkMacSystemFont,'Segoe UI','Microsoft YaHei',sans-serif">
+  <rect x="0" y="0" width="680" height="412" fill="#ffffff"/>
+  <text x="20" y="26" font-size="15" font-weight="700" fill="#1e40af">查找索引节点流程：访存取号 → 访盘取 inode 与数据块</text>
+  <text x="20" y="46" font-size="10.5" fill="#64748b">查找文件 = 查找目录项 = 查找 FCB · course 目录已在内存，只省掉读目录块</text>
+
+  <text x="40" y="76" font-size="11" font-weight="700" fill="#1e40af">内存侧 · 访存（0 次读盘）</text>
+  <text x="390" y="76" font-size="11" font-weight="700" fill="#b91c1c">磁盘侧 · 访盘</text>
+
+  <defs>
+    <marker id="arrB" markerWidth="9" markerHeight="9" refX="7" refY="4.5" orient="auto"><path d="M0,0 L8,4.5 L0,9 Z" fill="#4a7ab8"/></marker>
+    <marker id="arrR" markerWidth="9" markerHeight="9" refX="7" refY="4.5" orient="auto"><path d="M0,0 L8,4.5 L0,9 Z" fill="#b91c1c"/></marker>
+  </defs>
+
+  <rect x="40" y="92" width="230" height="64" rx="8" fill="#eff6ff" stroke="#93c5fd" stroke-width="1.2"/>
+  <text x="155" y="116" font-size="12" font-weight="700" fill="#1e40af" text-anchor="middle">① 查目录项</text>
+  <text x="155" y="139" font-size="10" fill="#475569" text-anchor="middle">course 已在内存，按名匹配</text>
+
+  <rect x="40" y="198" width="230" height="64" rx="8" fill="#eff6ff" stroke="#93c5fd" stroke-width="1.2"/>
+  <text x="155" y="222" font-size="12" font-weight="700" fill="#1e40af" text-anchor="middle">② 得 inode 号 10</text>
+  <text x="155" y="245" font-size="10" fill="#475569" text-anchor="middle">目录项只有「名 + inode 号」</text>
+
+  <rect x="390" y="92" width="250" height="64" rx="8" fill="#fef2f2" stroke="#fca5a5" stroke-width="1.2"/>
+  <text x="515" y="116" font-size="12" font-weight="700" fill="#991b1b" text-anchor="middle">③ 读磁盘 inode 区</text>
+  <text x="515" y="139" font-size="10" fill="#475569" text-anchor="middle">第 1 次读盘 · 取 13 个地址项</text>
+
+  <rect x="390" y="198" width="250" height="64" rx="8" fill="#fef2f2" stroke="#fca5a5" stroke-width="1.2"/>
+  <text x="515" y="222" font-size="12" font-weight="700" fill="#991b1b" text-anchor="middle">④ 地址项给盘块号 30</text>
+  <text x="515" y="245" font-size="10" fill="#475569" text-anchor="middle">10 直接 + 一/二/三级间址</text>
+
+  <rect x="390" y="296" width="250" height="56" rx="8" fill="#fef2f2" stroke="#fca5a5" stroke-width="1.2"/>
+  <text x="515" y="317" font-size="12" font-weight="700" fill="#991b1b" text-anchor="middle">⑤ 读数据块 30</text>
+  <text x="515" y="338" font-size="10" fill="#475569" text-anchor="middle">第 2 次读盘 · 文件实体进内存</text>
+
+  <path d="M155 156 V194" fill="none" stroke="#4a7ab8" stroke-width="1.5" marker-end="url(#arrB)"/>
+  <path d="M270 230 L386 128" fill="none" stroke="#4a7ab8" stroke-width="1.5" marker-end="url(#arrB)"/>
+  <text x="284" y="170" font-size="10" font-weight="700" fill="#4a7ab8">inode 号</text>
+  <path d="M515 156 V194" fill="none" stroke="#b91c1c" stroke-width="1.5" marker-end="url(#arrR)"/>
+  <path d="M515 262 V292" fill="none" stroke="#b91c1c" stroke-width="1.5" marker-end="url(#arrR)"/>
+  <path d="M386 324 H274" fill="none" stroke="#4a7ab8" stroke-width="1.5" marker-end="url(#arrB)"/>
+
+  <text x="155" y="316" font-size="12" font-weight="700" fill="#1e40af" text-anchor="middle">course1 内容进内存</text>
+  <text x="155" y="338" font-size="10" fill="#475569" text-anchor="middle">合计 2 次读盘</text>
+
+  <rect x="40" y="366" width="600" height="28" rx="6" fill="#fef2f2" stroke="#b91c1c" stroke-width="1"/>
+  <text x="52" y="384" font-size="10.5" font-weight="700" fill="#b91c1c">inode 号 ≠ inode 本体：拿到号是访存，读 inode 本体必须访盘（缓存命中除外）。course 在内存只省掉读目录块。</text>
+</svg>
