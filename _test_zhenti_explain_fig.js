@@ -79,5 +79,25 @@ for (const b of bigq) {
   check(`zt2026-${n} 原解析未被写回图引用`, /fig-img|<img/.test(q.an || ''), false);
 }
 
+console.log('--- 六、2026 批次2/3 三道大题图解 ---');
+const bigq2 = [
+  { iid: 'co_zt2026_43', svg: 'zt_2026_43_explain_1.svg', keys: ['9BCEH', '①=1110', '②=0000 0100', '③=1111 1011', '④=0000 0000 0010'], num: 43 },
+  { iid: 'co_zt2026_44', svg: 'zt_2026_44_explain_1.svg', keys: ['多路选择器', '至少 2 位', 'MARsrc = 0', 'ALUAsrc = 0', 'ALUBsrc = 01', 'RegWr = 0', 'ALUBsrc = 10', 'RegWsrc = 1', 'RegDst = 1', 'RegWr = 1', 'ExtOp 可以与 M 型相同'], num: 44 },
+  { iid: 'cn_zt2026_47', svg: 'zt_2026_47_explain_1.svg', keys: ['1001', '1500B', '1000B', '3002', '20ms', '0ms', '5ms', '10ms', '15ms'], num: 47 }
+];
+for (const b of bigq2) {
+  const seg = inline.slice(inline.indexOf(b.iid), inline.indexOf(b.iid) + 500);
+  check(`${b.iid} 已登记`, /:\s*`/ .test(seg), true);
+  check(`${b.iid} 指向外置 SVG`, inline.includes('data/zt_svg/' + b.svg), true);
+  check(`${b.iid} 用 fig-img 放大类`, /class="fig-img"/.test(seg), true);
+  const s = fs.readFileSync(path.join(ROOT, 'pwa/data/zt_svg/' + b.svg), 'utf8');
+  check(`${b.svg} 720 宽白底`, s.includes('viewBox="0 0 720 ') && s.includes('fill="#ffffff"'), true);
+  check(`${b.svg} 关键点齐全`, b.keys.every(k => s.includes(k)), true);
+  check(`${b.svg} 无 HTML 标签混入`, /<(div|p|span|br|style)\b/i.test(s), false);
+  check(`${b.svg} 无外链脚本`, /<script/i.test(s), false);
+  const q = vol26.items.find(x => x.i === b.num);
+  check(`zt2026-${b.num} 原解析未被写回图引用`, /fig-img|<img/.test(q.an || ''), false);
+}
+
 console.log(`\n合计 ${pass} 通过 / ${fail} 失败`);
 process.exit(fail ? 1 : 0);
