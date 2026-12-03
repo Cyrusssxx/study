@@ -107,9 +107,10 @@ const sleep = ms => new Promise(r => setTimeout(r, ms));
 
   // 补算接口才遍历题库，返回准确结果
   const calc = await w.api('/api/exam/examwrong').then(r => r.json());
-  check('补算后：模拟考错题 3 题（cn_0001 曾错 + cn_0003 未作答 + cn_0004 答错）', calc.exam_wrong, 3);
+  // 2026-12-03 起 os_0653（FAT 表容量题）作为手动种子永久进池，故总数 +1、os=1
+  check('补算后：模拟考错题 4 题（cn 3 题 + 种子 os_0653）', calc.exam_wrong, 4);
   check('分科统计：网络 3', calc.exam_wrong_by_subject.cn, 3);
-  check('其它科目为 0', [calc.exam_wrong_by_subject.ds, calc.exam_wrong_by_subject.co, calc.exam_wrong_by_subject.os], [0, 0, 0]);
+  check('种子题计入 os 科', [calc.exam_wrong_by_subject.ds, calc.exam_wrong_by_subject.co, calc.exam_wrong_by_subject.os], [0, 0, 1]);
 
   // 补算会把 wrong_ids 写回会话，之后 pool 直接命中
   const pool1 = await w.api('/api/exam/pool').then(r => r.json());

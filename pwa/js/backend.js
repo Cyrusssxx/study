@@ -362,6 +362,12 @@ function collectLocalStorage() {
 // ②不改 DB_VER、不动建库迁移（现有备份本就不含 redo，新 store 同样会丢）。
 // 格式：JSON 数组 [qid, ...]；解析容错，脏数据当空名单。
 const EXAM_REMOVED_KEY = 'examwrong_removed_v1';
+
+// 手动指定进「模拟考错题池」的题（2026-12-03 用户要求：FAT 表容量题 os_0653）。
+// 这类题是题库新增、从未在模拟考做错过，不可能产生 exams.wrong_ids；
+// 故用种子在 examWrongPoolQids 里一次性回填 redo(kind='examwrong', due_at=0)，
+// 之后按正常池成员对待：做对不移出、可用「移出错题池」按钮排除。
+const EXAMWRONG_SEED_QIDS = ['os_0653'];
 function examRemovedIds() {
     try {
         const v = JSON.parse(localStorage.getItem(EXAM_REMOVED_KEY) || '[]');
@@ -1622,7 +1628,10 @@ async function examWrongPoolQids(calc) {
     // 回填：历史模拟考错题没有持久记录 → 补一条 kind='examwrong'，从此成为永久成员
     // （做对也不移出，见上面 examWrongQids 的「历史曾错」口径）
     const backfill = [];
-    for (const qid of dynamic) {
+    const removed = examRemovedIds();   // 用户手动移出模拟考错题池的题（永久排除）
+    // 手动种子题并入回填集合（幂等：已有 redo 记录就跳过；用户已手动移出的不回填）。
+    const seedQids = EXAMWRONG_SEED_QIDS.filter(qid => !removed.has(qid));
+    for (const qid of [...dynamic, ...seedQids]) {
         if (byId.has(qid)) continue;
         const row = {
             question_id: qid,
@@ -1637,7 +1646,6 @@ async function examWrongPoolQids(calc) {
     if (backfill.length) {
         for (const row of backfill) await dbPut('redo', row);
     }
-    const removed = examRemovedIds();   // 用户手动移出模拟考错题池的题（永久排除）
     const pending = new Set();
     const mastered = new Set();
     const nowMs = Date.now();

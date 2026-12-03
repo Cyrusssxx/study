@@ -1,7 +1,7 @@
 {
   "subject": "操作系统",
   "subject_key": "os",
-  "total": 651,
+  "total": 653,
   "questions": [
     {
       "id": "os_0001",
@@ -10758,6 +10758,23 @@
       "chapter": "第1章 计算机系统概述",
       "section": "1.3 操作系统的运行环境",
       "subsection": "1.3.3 中断和异常的概念"
+    },
+    {
+      "id": "os_0653",
+      "number": 653,
+      "content": "某文件系统使用FAT方式组织文件。若块大小为4KB，FAT表项长度为32位，其中用1位表示已占用，1位表示损坏，其余用于表示块号，则分区的最大长度为( )，4GB大小分区的FAT表长度为( )。",
+      "options": {
+        "A": "8TB，4KB",
+        "B": "4TB，4KB",
+        "C": "8TB，4MB",
+        "D": "4TB，4MB"
+      },
+      "answer": "D",
+      "explanation": "<p>① 分区最大长度：FAT表项32位中，1位表示已占用、1位表示损坏，剩下<b>30位表示块号</b>，故最多可表示 2<sup>30</sup> 个块。每块4KB，分区最大长度 = 2<sup>30</sup> × 4KB = 2<sup>30</sup> × 2<sup>12</sup>B = 2<sup>42</sup>B = <b>4TB</b>。</p><p>② FAT表长度：4GB分区的块数 = 4GB ÷ 4KB = 2<sup>32</sup> ÷ 2<sup>12</sup> = 2<sup>20</sup> 块，故FAT表有 2<sup>20</sup> 个表项；每项32位 = 4B，FAT表长度 = 2<sup>20</sup> × 4B = 2<sup>22</sup>B = <b>4MB</b>。</p><p>故选 D。</p>",
+      "chapter": "第4章 文件管理",
+      "section": "4.2 目录与文件",
+      "subsection": "4.2.6 文件的物理结构",
+      "kp_analysis": "<div class=\"kp-sec\"><b>考点</b>显式链接（FAT）的两条容量账：分区最大长度 = 可表示块号数 × 块大小；FAT表长度 = 块数 × 表项字节数。32位表项扣掉2个标志位只剩30位块号 → 2<sup>30</sup>×4KB = 4TB；4GB÷4KB = 2<sup>20</sup> 块 → ×4B = 4MB。答案 D。</div><div class=\"kp-sec\"><b>易错点</b><span class=\"kp-trap\">①把32位全当块号得 2<sup>32</sup>×4KB=16TB，或只扣1位得 8TB（误选C），漏掉「1位损坏」也是标志位；②算FAT表长度时用表项位数而不是字节数，得 2<sup>20</sup>×32bit=4MB 恰好对，但写成 4KB（误选B）是把32位当成4位或漏乘字节换算；③混淆「分区最大长度」（由块号位数决定）与「给定分区的FAT长度」（由实际块数决定），前者的上限与后者的实际大小不是一回事。</span></div>"
     }
   ]
 }

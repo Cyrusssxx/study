@@ -36,6 +36,14 @@ const FIXTURE = {
     chapter: '第1章 概述', section: '1.1 概念'
   }))
 };
+// 2026-12-03 起后端把 os_0653 作为模拟考错题池种子永久回填，fixture 需有对应题，
+// 否则池统计含种子、刷题页按 os 题库取不到会假不一致。
+const OS_FIXTURE = {
+  subject: 'os', title: '操作系统', source: 'test', total: 1,
+  questions: [{ id: 'os_0653', number: 653, content: 'FAT 表容量题',
+    options: { A: '甲', B: '乙', C: '丙', D: '丁' }, answer: 'D', explanation: '',
+    chapter: '第4章 文件管理', section: '4.2 目录与文件', subsection: '4.2.6 文件的物理结构' }]
+};
 
 let pass = 0, fail = 0;
 function check(name, got, want) {
@@ -73,6 +81,7 @@ const DAY = 86400000;
         let obj;
         if (u.includes('data/notes/') || u.includes('_map.json') || u.includes('algo_notes')) obj = { chapters: [], sections: [] };
         else if (/data\/cn\.json/.test(u)) obj = JSON.parse(JSON.stringify(FIXTURE));
+        else if (/data\/os\.json/.test(u)) obj = JSON.parse(JSON.stringify(OS_FIXTURE));
         // meta.json 带 excluded_ids（真实数据里是 ['ds_0633']），用 cn_0009 模拟缺陷题：
         // id 是题库题号（正则能过），但进了缺陷名单 → 组不进卷、不进第 1 格
         else if (u.includes('data/meta.json')) obj = { subjects: {}, ds_daka: 0, excluded_ids: ['cn_0009'] };
@@ -375,7 +384,7 @@ const DAY = 86400000;
 
   let ex = await w.api('/api/exam/examwrong').then(r => r.json());
   // fixture 里 cn_0005 也有 redo 标记（已到期）→ 池子共 3 题
-  check('API 可抽数 = 到期的重练 + guessed（cn_0005/0002）', ex.exam_wrong, 2);
+  check('API 可抽数 = 到期的重练 + guessed + 种子（cn_0005/0002 + os_0653）', ex.exam_wrong, 3);
   check('API 已掌握 0', ex.marked_mastered, 0);
 
   // 做对一次 → mastered：仍留在可抽池（2026-12-01 口径）
@@ -386,13 +395,13 @@ const DAY = 86400000;
   check('其它标记题不受影响', poolFn.pending.includes('cn_0005'), true);
 
   ex = await w.api('/api/exam/examwrong').then(r => r.json());
-  check('API 可抽数仍为 2（做对不移出）', ex.exam_wrong, 2);
+  check('API 可抽数仍为 3（做对不移出，含种子）', ex.exam_wrong, 3);
   check('API 已掌握 1', ex.marked_mastered, 1);
 
   const poolM = await w.api('/api/exam/pool').then(r => r.json());
-  check('pool：标记未掌握 1（未到期的重练不计）', poolM.marked_pending, 1);
+  check('pool：标记未掌握 2（未到期的重练不计；种子 os_0653 也是池成员）', poolM.marked_pending, 2);
   check('pool：标记已掌握 1', poolM.marked_mastered, 1);
-  check('pool：池子可抽数', poolM.exam_pool_total, 2);
+  check('pool：池子可抽数（含种子 os_0653）', poolM.exam_pool_total, 3);
 
   // 再点一次「已掌握」按钮 → 记录删除、彻底移出池子
   await w.api('/api/mark/guessed/cn_0002', { method: 'POST' }).then(r => r.json());
@@ -431,7 +440,8 @@ const DAY = 86400000;
   const rEx = await w.api('/api/questions/cn?mode=examwrong&page=1&per_page=9999').then(r => r.json());
   const exIds = (rEx.questions || []).map(q => q.id);
   check('刷题 examwrong 只出池内题', exIds.every(id => poolNow.pending.includes(id)), true);
-  check('刷题 examwrong 数量与池一致', exIds.length, poolNow.pending.length);
+  // 池含跨科种子 os_0653，本页只取 cn 题库 → 只比对本科池成员数
+  check('刷题 examwrong 数量与本科池成员一致', exIds.length, poolNow.pending.filter(id => id.startsWith('cn_')).length);
 
   // 跨科目入口：subject=all 只服务 examwrong（错题本「全部科目」按钮用它）
   const poolTrue = await w.examWrongPoolQids(true);
@@ -475,11 +485,11 @@ const DAY = 86400000;
   check('冷却期内收藏池组卷不含该题', (gCool.questions || []).map(q => q.id).includes('cn_0003'), false);
   check('其余收藏题照常抽出', (gCool.questions || []).length, 6);
   // 2026-11-27 用户要求：池子抽空、常规题也补不满时，才把冷却中的题算上。
-  // 把题量提到 7（题库只有 8 道，其中 cn_0009 是 excluded 缺陷题、cn_0003 冷却），
-  // 常规候选 6 道 < 7 → 冷却题兜底进卷。
-  const gDry = await gen('favorites', 7);
+  // 把题量提到 8（题库 9 道：cn 8 + 种子 os_0653，其中 cn_0009 是 excluded 缺陷题、cn_0003 冷却），
+  // 常规候选 7 道 < 8 → 冷却题兜底进卷。
+  const gDry = await gen('favorites', 8);
   check('抽空兜底：冷却题被算上', (gDry.questions || []).map(q => q.id).includes('cn_0003'), true);
-  check('抽空兜底：组满请求题量', (gDry.questions || []).length, 7);
+  check('抽空兜底：组满请求题量', (gDry.questions || []).length, 8);
   // 兜底不得把「模拟考答对过」的题也放回来 —— 冷却放宽 ≠ 答对题回锅
   check('兜底仍排除缺陷题 cn_0009', (gDry.questions || []).map(q => q.id).includes('cn_0009'), false);
 

@@ -29,6 +29,13 @@ const FIXTURE = {
     chapter: '第1章 概述', section: '1.1 概念'
   }))
 };
+// 2026-12-03 起 os_0653 是模拟考错题池种子，fixture 需有对应题
+const OS_FIXTURE = {
+  subject: 'os', title: '操作系统', source: 'test', total: 1,
+  questions: [{ id: 'os_0653', number: 653, content: 'FAT 表容量题',
+    options: { A: '甲', B: '乙', C: '丙', D: '丁' }, answer: 'D', explanation: '',
+    chapter: '第4章 文件管理', section: '4.2 目录与文件', subsection: '4.2.6 文件的物理结构' }]
+};
 let pass = 0, fail = 0;
 function check(name, got, want) {
   const ok = JSON.stringify(got) === JSON.stringify(want);
@@ -52,6 +59,7 @@ const sleep = ms => new Promise(r => setTimeout(r, ms));
       w.fetch = async (url) => {
         const u = String(url); let obj;
         if (/data\/cn\.json/.test(u)) obj = JSON.parse(JSON.stringify(FIXTURE));
+        else if (/data\/os\.json/.test(u)) obj = JSON.parse(JSON.stringify(OS_FIXTURE));
         else if (/data\/[a-z_0-9]+\.json/.test(u)) obj = { subject: 'x', questions: [] };
         else obj = { questions: [], chapters: [], sections: [], subjects: {}, total: 0 };
         return { ok: true, status: 200, json: async () => obj };
@@ -81,21 +89,21 @@ const sleep = ms => new Promise(r => setTimeout(r, ms));
 
   console.log('--- 一、基线：历史曾错全进池 ---');
   let pool = await w.examWrongPoolQids(false);
-  check('池内 2 题（曾错 + 后来做对）', pool.pending.slice().sort(), ['cn_0001', 'cn_0002']);
+  check('池内 3 题（曾错 + 后来做对 + 种子）', pool.pending.slice().sort(), ['cn_0001', 'cn_0002', 'os_0653']);
   let stats = await w.api('/api/exam/pool').then(r => r.json());
-  check('pool 统计可抽 2', stats.exam_pool_total, 2);
+  check('pool 统计可抽 3（含种子）', stats.exam_pool_total, 3);
 
   console.log('--- 二、移除：cn_0001 从池永久排除 ---');
   const rm = await w.api('/api/examwrong/remove/cn_0001', {method: 'POST'}).then(r => r.json());
   check('API 返回已移除', [rm.question_id, rm.removed, rm.total], ['cn_0001', true, 1]);
   check('localStorage 写入排除名单', JSON.parse(w.localStorage.getItem('examwrong_removed_v1')), ['cn_0001']);
   pool = await w.examWrongPoolQids(false);
-  check('池内剩 cn_0002（曾错做对的题被排除）', pool.pending, ['cn_0002']);
+  check('池内剩 cn_0002 + 种子（曾错做对的题被排除）', pool.pending.slice().sort(), ['cn_0002', 'os_0653']);
   stats = await w.api('/api/exam/pool').then(r => r.json());
-  check('pool 统计同步降到 1', stats.exam_pool_total, 1);
+  check('pool 统计同步降到 2（含种子）', stats.exam_pool_total, 2);
   check('exam_wrong 统计也降到 1', stats.exam_wrong, 1);
   const examStats = await w.api('/api/exam/examwrong').then(r => r.json());
-  check('后台补算也降到 1', examStats.exam_wrong, 1);
+  check('后台补算也降到 2（含种子）', examStats.exam_wrong, 2);
   const quizList = await w.api('/api/questions/cn?mode=examwrong&page=1&per_page=9999').then(r => r.json());
   check('刷题页只出 cn_0002', quizList.questions.map(q => q.id), ['cn_0002']);
   // 其它池不受影响
@@ -113,9 +121,9 @@ const sleep = ms => new Promise(r => setTimeout(r, ms));
   const rs = await w.api('/api/examwrong/restore/cn_0001', {method: 'POST'}).then(r => r.json());
   check('API 返回已恢复', [rs.question_id, rs.removed, rs.total], ['cn_0001', false, 0]);
   pool = await w.examWrongPoolQids(false);
-  check('池内恢复 2 题', pool.pending.slice().sort(), ['cn_0001', 'cn_0002']);
+  check('池内恢复 3 题（含种子）', pool.pending.slice().sort(), ['cn_0001', 'cn_0002', 'os_0653']);
   stats = await w.api('/api/exam/pool').then(r => r.json());
-  check('pool 统计回到 2', stats.exam_pool_total, 2);
+  check('pool 统计回到 3（含种子）', stats.exam_pool_total, 3);
 
   console.log('--- 五、源码口径守卫 ---');
   check('排除名单用 localStorage（备份自动带走）', /EXAM_REMOVED_KEY = 'examwrong_removed_v1'/.test(BACKEND_SRC), true);
