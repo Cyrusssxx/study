@@ -4,10 +4,10 @@
  *   又提出「有时候只想看图」。本轮做法：
  *   1) 给 OS 12 个长文字大节加 summary 字段（新增字段，不碰任何已有 <p> 正文）；
  *   2) notes.html 上给 #notesContent 挂 data-view，纯 CSS 过滤，DOM 不动 => 行级批注零漂移；
- *   3) figs.html 聚合四科 266 张图（230 独立 SVG + 36 内联结构图），点标题跳回讲义。
+ *   3) figs.html 聚合四科 267 张图（230 独立 SVG + 1 张 jpg 教材图 + 36 内联结构图），点标题跳回讲义。
  *
  * 硬指标：OS jsdom .anno-line = 3409（本轮不改 html，由其它测试锁）；
- *   图集页卡片精确 261 张，四科各 60 / 76 / 51 / 42 + 内联 2 / 21 / 12 / 0（CO 2 张数据通路、OS 含 boot/ctxsw/新考点多类 figure）。
+ *   图集页卡片精确 267 张，OS 97 → 98（新增 4.2.6 混合索引教材图），其余科目不变。
  */
 const fs = require('fs');
 const path = require('path');
@@ -27,6 +27,27 @@ const lightboxJs = read('pwa/js/lightbox.js');
 const sw = read('pwa/sw.js');
 const indexHtml = read('pwa/index.html');
 const os = JSON.parse(read('pwa/data/notes/os_notes.json'));
+const osFlow = JSON.parse(read('pwa/data/os_flow.json'));
+
+// ---------- 0. 混合索引教材图：4.2.6 讲义 + 图集 + OS 流程图三处同步 ----------
+const MIX_FIG = 'img/os_fig_mixed_index.jpg';
+const mixSub = os.chapters.find(c => c.chapter.includes('第4章'))
+    .sections.find(s => s.section.startsWith('4.2'))
+    .subsections.find(s => s.section.startsWith('4.2.6'));
+check('4.2.6 讲义含混合索引图块', mixSub.html.includes(MIX_FIG), true);
+check('图题与图片都带 data-fig（不占批注行号）',
+    (mixSub.html.match(/<p class="paragraph" data-fig="1">[\s\S]{0,200}?os_fig_mixed_index\.jpg/g) || []).length, 1);
+check('图块图题 ≤46 字（figs.html 能当短标题，不退化为小节名）',
+    /图：混合索引分配[^<]{0,40}<\/b>/.test(mixSub.html), true);
+check('图片文件存在且是 JPEG', (() => {
+    const b = fs.readFileSync(path.join(ROOT, 'pwa', MIX_FIG));
+    return b.length > 10000 && b[0] === 0xff && b[1] === 0xd8 && b[2] === 0xff;
+})(), true);
+check('OS 流程图含混合索引条目并跳回 4.2.6', (() => {
+    const it = osFlow.groups.flatMap(g => g.items).find(x => x.src === MIX_FIG);
+    return !!it && it.sec === '4.2.6' && it.n.includes('混合索引') && it.order.includes('访盘');
+})(), true);
+check('混合索引图进了 SW 预缓存（离线可用）', sw.includes("'" + MIX_FIG + "'"), true);
 
 // ---------- 1. OS 节级速览 ----------
 const summaries = [];
@@ -262,8 +283,8 @@ async function main() {
     check('四科 JSON 加载完成并渲染出卡片', ready, true);
     const doc = w.document;
     const cards = [...doc.querySelectorAll('.figs-card')];
-    check('卡片精确 266 张（230 独立 SVG + 36 内联结构图）', cards.length, 266);
-    check('独立 SVG 230 张', cards.filter(c => /^img\//.test(c.querySelector('img').getAttribute('src'))).length, 230);
+    check('卡片精确 267 张（230 独立 SVG + 1 张 jpg 教材图 + 36 内联结构图）', cards.length, 267);
+    check('独立图 231 张（含 1 张 jpg）', cards.filter(c => /^img\//.test(c.querySelector('img').getAttribute('src'))).length, 231);
     const inlineCards = cards.filter(c => c.querySelector('img').getAttribute('src').startsWith('data:image/svg+xml'));
     check('内联结构图 36 张（data: SVG，含 boot/ctxsw/数据通路/新考点多类 figure）', inlineCards.length, 36);
     check('内联 data URL 解码后根元素是 <svg>（不能带 <figure> 外壳，否则破图）',
@@ -304,9 +325,9 @@ async function main() {
                 c.querySelector('figcaption').textContent.length), true);
     check('初始 ?subject=os 只显示 OS 一组',
         [...doc.querySelectorAll('.figs-subj')].filter(x => !x.hidden).map(x => x.dataset.subj).join(','), 'os');
-    check('统计文案带总数', doc.getElementById('figsStat').textContent.includes('266'), true);
-    check('筛选 OS 时「当前显示」只数可见卡片（97，不是全库 266）',
-        /当前显示 97 \/ 266 张/.test(doc.getElementById('figsStat').textContent), true);
+    check('统计文案带总数', doc.getElementById('figsStat').textContent.includes('267'), true);
+    check('筛选 OS 时「当前显示」只数可见卡片（98，不是全库 267）',
+        /当前显示 98 \/ 267 张/.test(doc.getElementById('figsStat').textContent), true);
 
     // 切到「全部」
     doc.querySelector('button[data-subj="all"]').click();
@@ -329,7 +350,7 @@ async function main() {
     search.value = '';
     search.dispatchEvent(new w.Event('input', { bubbles: true }));
     check('清空搜索后提示移除', doc.querySelectorAll('#figsNoHit').length, 0);
-    check('清空搜索后 266 张全回来', doc.querySelectorAll('.figs-card:not([hidden])').length, 266);
+    check('清空搜索后 267 张全回来', doc.querySelectorAll('.figs-card:not([hidden])').length, 267);
 
     console.log((fail ? 'RED' : 'GREEN') + ' _test_notes_view_gallery: ' + pass + ' pass, ' + fail + ' fail');
     process.exit(fail ? 1 : 0);
