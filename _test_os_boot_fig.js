@@ -77,7 +77,7 @@ check('boot 系列样式里没有写死颜色',
   /\.boot-fig[\s\S]{0,700}#[0-9a-fA-F]{3,6}/.test(CSS), false);
 
 // ---------- 5. 精确总量 ----------
-const FIG_N = { co: 61, os: 77, cn: 51, ds: 39 };
+const FIG_N = { co: 61, os: 81, cn: 51, ds: 39 };
 for (const s of SUBS)
   check(s + ' 配图 ' + FIG_N[s] + ' 张（fig-img 未变）', (RAW[s].match(/fig-img/g) || []).length, FIG_N[s]);
 const STRUCT = { co: 2, ds: 0, cn: 13, os: 21 };
@@ -155,7 +155,7 @@ if (!JSDOM || !IDBFactory) {
     }
     const a = await render(RAW.os);
     check('真实渲染 .anno-line = 3409（OS 基线，图块未计入）', a.lines.length, 3409);
-    check('真实渲染 fig-img 77 张（含混合索引教材图）', a.figs, 77);
+    check('真实渲染 fig-img 81 张（含 4 张分配方式图 + 混合索引教材图）', a.figs, 81);
     check('真实渲染 boot-fig 1 张', a.bootFigs, 1);
     check('图块被误标行号 = 0', a.misLabeled, 0);
     check('图块没落进 p/li', a.inP, 0);
