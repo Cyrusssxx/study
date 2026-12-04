@@ -107,8 +107,9 @@ check('高亮照搬笔记页四色 + 文本偏移自愈，不存行号',
   && js.includes("['yellow', 'green', 'blue', 'pink']")
   && js.includes("'note-hl note-hl-'") && js.includes('offsetInRoot')
   && !/hl_\w*line|lineNo|startLine/.test(js), true);
-check('页面提供四色工具条样式与清除按钮，已删旧高亮按钮',
-  html.includes('id="cmpHlClear"') && !html.includes('id="cmpHlBtn"')
+check('页面提供四色工具条样式；无「清除本科目高亮」按钮',
+  !html.includes('id="cmpHlClear"') && !html.includes('清除本科目高亮')
+  && !html.includes('id="cmpHlBtn"') && !js.includes('cmpHlClear')
   && /\.hl-toolbar\s*\{/.test(style) && /\.note-hl-yellow\s*\{/.test(style), true);
 
 console.log('--- 二、表格卡家底 ---');
@@ -136,6 +137,11 @@ check('目录悬浮半透明且让开顶栏', /\.cmp-toc\s*\{[^}]*position: fixe
 check('目录随滚动自动展开并高亮小节', js.includes('syncTocFollow')
   && js.includes('cmp-toc-ch') && js.includes('cmp-toc-sub')
   && html.includes('cmp-toc-arrow'), true);
+check('单一固定收起按钮，不随滚动跳动、不用细轨+×',
+  /\.cmp-toc-toggle\s*\{[^}]*position: fixed[^}]*top: 50%/.test(html)
+  && html.includes('id="cmpTocToggle"') && !html.includes('cmp-toc-rail')
+  && !html.includes('cmp-toc-close'), true);
+check('目录标签去重函数存在', /function tocLabel\s*\(/.test(js), true);
 
 console.log('--- 四、jsdom 渲染 ---');
 (async () => {
@@ -168,6 +174,18 @@ console.log('--- 四、jsdom 渲染 ---');
   check('目录大章数 = 分组数', d.querySelectorAll('.cmp-toc-ch').length, d.querySelectorAll('.cmp-group').length);
   check('目录小节指向存在的表', Array.from(d.querySelectorAll('.cmp-toc-sub'))
     .every(b => !!d.getElementById(b.dataset.goto)), true);
+  check('目录标签不重复叠字', Array.from(d.querySelectorAll('.cmp-toc-sub, .cmp-toc-ch'))
+    .every(b => { const t = b.textContent.trim(); return !/(.+?)\s*·\s*\1/.test(t); }), true);
+  check('大章标题不重复显示数量', Array.from(d.querySelectorAll('.cmp-toc-ch'))
+    .every(b => !/\(\d+\)\s*\d+$/.test(b.textContent.trim())), true);
+  check('收起按钮初始为展开态 «', d.getElementById('cmpTocToggle').textContent, '«');
+  d.getElementById('cmpTocToggle').click();
+  check('点收起按钮后目录关闭、箭头变 »',
+    !d.getElementById('cmpToc').classList.contains('open')
+    && d.getElementById('cmpTocToggle').textContent === '»', true);
+  d.getElementById('cmpTocToggle').click();
+  check('再点展开回 «', d.getElementById('cmpToc').classList.contains('open')
+    && d.getElementById('cmpTocToggle').textContent === '«', true);
   check('无表格章节不生成空分组', Array.from(d.querySelectorAll('.cmp-group')).every(g => g.querySelectorAll('.cmp-item').length > 0), true);
   check('不渲染 0 张表的卡片', !/0 张表/.test(d.getElementById('cmpBody').textContent), true);
   check('重点词已加粗', d.querySelectorAll('.cmp-featured .cmp-key').length > 0, true);
