@@ -34,7 +34,19 @@ check('DS 易错表齐全', ['ds_list_bounds', 'ds_stack_queue', 'ds_tree_traps'
 check('CN 易错表齐全', ['cn_layer_device', 'cn_gbn_sr', 'cn_tcp_cc', 'cn_ipv4_traps', 'cn_calc_traps'].every(id => ids.includes(id)), true);
 check('每张表头/行列数一致', extra.tables.every(t => t.rows.every(r =>
   Array.isArray(r) && r.length === t.headers.length)), true);
-check('OS inode 表 8 行四字格', extra.tables.find(t => t.id === 'os_inode_vs_pagetable').rows.length, 8);
+const inodeTbl = extra.tables.find(t => t.id === 'os_inode_vs_pagetable');
+check('OS inode 表 8 行四字格', inodeTbl.rows.length, 8);
+check('inode 对比表英文缩写转中文（无 VPN/PFN/PTE 裸缩写）',
+  !/VPN|PFN|PTE/.test(JSON.stringify({ rows: inodeTbl.rows, note: inodeTbl.note })), true);
+check('inode 对比表有「页表项（4B）」与 inode 解释',
+  inodeTbl.rows.some(r => r[0] === '页表项（4B）') && inodeTbl.note.includes('inode（索引节点）'), true);
+check('inode 对比表带三组结构（页表项 / inode / TLB）', inodeTbl.structs.length, 3);
+check('TLB 结构写明页号 → tag + 组号', JSON.stringify(inodeTbl.structs).includes('tag + 组号'), true);
+check('compare_extra.json 保持 indent2 + LF + 尾换行', (() => {
+  const b = fs.readFileSync(path.join(ROOT, 'pwa/data/compare_extra.json'));
+  return b.includes(Buffer.from('\r\n')) === false && b[b.length - 1] === 0x0a
+    && read('pwa/data/compare_extra.json').includes('  "tables": [');
+})(), true);
 const cnText = JSON.stringify(extra.tables.filter(t => t.subject === 'cn'));
 check('CN 缩写大写（GBN/SR/ACK/TCP/UDP/MAC/IP）', /GBN|SR|ACK|TCP|UDP|MAC|IP/.test(cnText), true);
 check('CN 无小写 tcp/udp/ack/mac', /\b(tcp|udp|ack|mac)\b/.test(cnText), false);
@@ -272,6 +284,10 @@ console.log('--- 四、jsdom 渲染 ---');
   d.querySelector('#cmpTabs button[data-subj="os"]').click();
   await new Promise(r => setTimeout(r, 20));
   check('切到 OS 后专题表 26 张', d.querySelectorAll('.cmp-featured').length, 26);
+  check('inode 表结构块渲染为三组', d.querySelectorAll('[data-cmp-id="os_inode_vs_pagetable"] .cmp-struct').length, 3);
+  check('TLB 映射结构含 tag/组号两行',
+    Array.from(d.querySelectorAll('[data-cmp-id="os_inode_vs_pagetable"] .cmp-struct'))
+      .some(s => s.textContent.includes('tag + 组号') && s.textContent.includes('组号选组')), true);
   check('切科后 URL 同步', w.location.search, '?subject=os');
   d.querySelector('#cmpTabs button[data-subj="ds"]').click();
   await new Promise(r => setTimeout(r, 20));

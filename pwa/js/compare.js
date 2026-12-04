@@ -90,12 +90,28 @@
         return esc(parts.filter(Boolean).join(' ').toLowerCase());
     }
 
+    /* 结构小表：表下补充「字段 → 含义」，用键值两列，不套大色块。 */
+    function structHtml(list) {
+        if (!list || !list.length) return '';
+        return list.map(function (st) {
+            return '<div class="cmp-struct"><div class="cmp-struct-title">' + esc(st.title) + '</div>'
+                + (st.rows || []).map(function (r) {
+                    return '<div class="cmp-struct-row"><span>' + esc(r[0]) + '</span><span>' + esc(r[1]) + '</span></div>';
+                }).join('') + '</div>';
+        }).join('');
+    }
+
     function extraHtml(t, domId) {
         var head = '<thead><tr>' + t.headers.map(function (h) { return '<th>' + esc(h) + '</th>'; }).join('') + '</tr></thead>';
         var body = '<tbody>' + t.rows.map(function (r) {
             return '<tr>' + r.map(function (c) { return '<td>' + cellHtml(c, t.emphasis || [], t.warn || []) + '</td>'; }).join('') + '</tr>';
         }).join('') + '</tbody>';
-        var hay = searchText([t.chapter, t.title, t.subtitle, t.tag, t.note].concat(t.headers, [].concat.apply([], t.rows)));
+        var searchParts = [t.chapter, t.title, t.subtitle, t.tag, t.note].concat(t.headers, [].concat.apply([], t.rows));
+        (t.structs || []).forEach(function (st) {
+            searchParts.push(st.title);
+            (st.rows || []).forEach(function (r) { searchParts.push(r[0], r[1]); });
+        });
+        var hay = searchText(searchParts);
         return '<details class="cmp-item cmp-featured" open id="' + esc(domId) + '" data-cmp-id="' + esc(t.id) + '" data-search="' + hay + '">'
             + '<summary><span class="cmp-tag">' + esc(t.tag || '专题') + '</span>'
             + '<span class="cmp-item-title">' + esc(t.title) + '</span>'
@@ -104,6 +120,7 @@
             + (t.subtitle ? '<p class="cmp-subtitle">' + esc(t.subtitle) + '</p>' : '')
             + '<div class="cmp-table"><table><colgroup>' + t.headers.map(function () { return '<col>'; }).join('') + '</colgroup>'
             + head + body + '</table></div>'
+            + structHtml(t.structs)
             + (t.note ? '<div class="cmp-note">' + esc(t.note) + '</div>' : '')
             + '</div></details>';
     }

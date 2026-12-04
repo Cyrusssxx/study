@@ -129,6 +129,15 @@
         /* 冒险表关键格：与讲义同款淡绿底，标出冲突写点与错开后读/取位置 */
         .cmp-table td.tcell-hl { background: rgba(16, 185, 129, .15); color: inherit; font-weight: 700; }
         .dark .cmp-table td.tcell-hl { background: rgba(52, 211, 153, .2); }
+        .cmp-struct { margin-top: 10px; border: 1px solid var(--border); border-radius: 8px;
+                      overflow: hidden; background: rgba(128, 128, 128, .04); }
+        .cmp-struct-title { font-size: .78rem; font-weight: 700; color: var(--primary-dark);
+                            padding: 6px 10px; border-bottom: 1px solid var(--border); }
+        .cmp-struct-row { display: grid; grid-template-columns: minmax(120px, 34%) 1fr;
+                          font-size: .78rem; line-height: 1.6; }
+        .cmp-struct-row > span { padding: 5px 10px; border-bottom: 1px solid var(--border); }
+        .cmp-struct-row > span:first-child { font-weight: 700; color: var(--primary); }
+        .cmp-struct-row:last-child > span { border-bottom: 0; }
         .cmp-note { margin-top: 10px; padding: 9px 11px; font-size: .8rem; line-height: 1.7;
                     border: 1px solid var(--border); border-radius: 8px;
                     background: rgba(128, 128, 128, .06); color: var(--text); }
