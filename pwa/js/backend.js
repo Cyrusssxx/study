@@ -804,6 +804,15 @@ async function api(url, opts = {}) {
                 } else {
                     qs = qs.filter(q => set.has(q.id));
                 }
+                // 真题合成 id（os_zt2026_15 等）不在四科题库里，上面两路都取不到 → 走反查通道补进列表。
+                // 否则「做错照常进模拟考错题池」只在抽题侧成立，examwrong 刷题页却看不到这些题。
+                // 单科模式只补本科，避免跨科串题；真题 JSON 没缓存时反查返回 null，自动跳过。
+                const listed = new Set(qs.map(q => q.id));
+                for (const id of set) {
+                    if (listed.has(id) || (!isAll && !id.startsWith(subject + '_'))) continue;
+                    const q = await getQuestionById(id);
+                    if (q) { qs.push(q); listed.add(id); }
+                }
             } else if (mode === 'favorite') {
                 qs = qs.filter(q => favSet.has(q.id));
             } else if (mode === 'unfamiliar' || mode === 'dontknow') {

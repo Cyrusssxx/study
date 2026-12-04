@@ -160,6 +160,58 @@ const DAY = 86400000;
   ids = (g.questions || []).map(x => x.id);
   check('刚收藏的题库题立即可抽（无冷静期）', ids.includes('os_0001'), true);
 
+  console.log('\n--- 六、模拟考错题机制照常（合成 id 做错进池） ---');
+  const db3 = await w.openDB();
+  const clear = store => new Promise((res, rej) => {
+    const tx = db3.transaction(store, 'readwrite');
+    tx.objectStore(store).clear();
+    tx.oncomplete = res; tx.onerror = () => rej(tx.error);
+  });
+  await clear('exams'); await clear('redo');
+  const examBase = {
+    subject: 'all', status: 'submitted',
+    question_ids: ['os_zt2026_15', 'os_0001'],
+    submitted_at: fmt(Date.now() - 2 * DAY), id: 9001
+  };
+  // 第一场：真题合成 id 做错（正确答案 B，填 A）
+  await put('exams', [{
+    ...examBase,
+    answers: { os_zt2026_15: 'A', os_0001: 'A' },
+    wrong_ids: ['os_zt2026_15'], right_ids: ['os_0001']
+  }]);
+  const ewIds = await w.examWrongQids(false);
+  check('合成 id 做错进 examwrong 历史池', ewIds.includes('os_zt2026_15'), true);
+  const ewPool = await w.examWrongPoolQids(false);
+  check('合成 id 进 examwrong 抽题池', ewPool.pending.includes('os_zt2026_15'), true);
+  let stats = await w.examWrongHistoryStats();
+  check('模拟考错次 =1', stats.get('os_zt2026_15') && stats.get('os_zt2026_15').exam_wrong_count, 1);
+  check('最后一次模拟考做错 → 题号非绿', stats.get('os_zt2026_15') && stats.get('os_zt2026_15').exam_last_correct, false);
+  // 第二场：同一题做对 → 历史曾错永久留池，角标翻绿，错次不清零
+  await put('exams', [{
+    ...examBase, id: 9002,
+    submitted_at: fmt(Date.now() - 1 * DAY),
+    answers: { os_zt2026_15: 'B', os_0001: 'A' },
+    wrong_ids: [], right_ids: ['os_zt2026_15', 'os_0001']
+  }]);
+  const ewPool2 = await w.examWrongPoolQids(false);
+  check('做对也不移出（历史曾错永久留池）', ewPool2.pending.includes('os_zt2026_15'), true);
+  stats = await w.examWrongHistoryStats();
+  check('最后一次做对 → 题号翻绿', stats.get('os_zt2026_15').exam_last_correct, true);
+  check('错次仍累计为 1', stats.get('os_zt2026_15').exam_wrong_count, 1);
+  // 列表接口：池里有但刷题页看不到 = 白做。must 走反查补进 qs。
+  const listAll = await w.api('/api/questions/all?mode=examwrong&page=1&per_page=9999')
+    .then(r => r.json());
+  check('examwrong 列表（全部科目）能看到合成 id',
+    (listAll.questions || []).some(x => x.id === 'os_zt2026_15'), true);
+  const listOs = await w.api('/api/questions/os?mode=examwrong&page=1&per_page=9999')
+    .then(r => r.json());
+  check('examwrong 列表（单科 os）能看到合成 id',
+    (listOs.questions || []).some(x => x.id === 'os_zt2026_15'), true);
+  const listCo = await w.api('/api/questions/co?mode=examwrong&page=1&per_page=9999')
+    .then(r => r.json());
+  check('单科 co 不串进 os 的合成题',
+    (listCo.questions || []).some(x => x.id === 'os_zt2026_15'), false);
+
   console.log('\n--- 五、源码护栏 ---');
   check('真题反查正则覆盖年份与 mock',
     BACKEND_SRC.includes('mock[\\w-]+') && BACKEND_SRC.includes('const ZT_ID_RE ='), true);
