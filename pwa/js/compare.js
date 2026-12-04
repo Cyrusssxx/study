@@ -57,13 +57,13 @@
         return esc(parts.filter(Boolean).join(' ').toLowerCase());
     }
 
-    function extraHtml(t) {
+    function extraHtml(t, domId) {
         var head = '<thead><tr>' + t.headers.map(function (h) { return '<th>' + esc(h) + '</th>'; }).join('') + '</tr></thead>';
         var body = '<tbody>' + t.rows.map(function (r) {
             return '<tr>' + r.map(function (c) { return '<td>' + cellHtml(c, t.emphasis || []) + '</td>'; }).join('') + '</tr>';
         }).join('') + '</tbody>';
         var hay = searchText([t.chapter, t.title, t.subtitle, t.tag, t.note].concat(t.headers, [].concat.apply([], t.rows)));
-        return '<details class="cmp-item cmp-featured" open data-cmp-id="' + esc(t.id) + '" data-search="' + hay + '">'
+        return '<details class="cmp-item cmp-featured" open id="' + esc(domId) + '" data-cmp-id="' + esc(t.id) + '" data-search="' + hay + '">'
             + '<summary><span class="cmp-tag">' + esc(t.tag || '专题') + '</span>'
             + '<span class="cmp-item-title">' + esc(t.title) + '</span>'
             + '<span class="cmp-item-sub">' + esc(t.chapter) + '</span></summary>'
@@ -75,14 +75,14 @@
             + '</div></details>';
     }
 
-    function cardHtml(c) {
+    function cardHtml(c, domId) {
         var tables = c.tables || [];
         var sub = tables.map(function (t) {
             return '<div class="cmp-sub">' + esc(t.sub || '重点表格') + '</div>'
                 + '<div class="cmp-table">' + (t.html || '') + '</div>';
         }).join('');
         var hay = searchText([c.chapter, c.section, c.title].concat(tables.map(function (t) { return t.sub + ' ' + plain(t.html); })));
-        return '<details class="cmp-item" data-cmp-id="' + esc(c.id) + '" data-search="' + hay + '">'
+        return '<details class="cmp-item" open id="' + esc(domId) + '" data-cmp-id="' + esc(c.id) + '" data-search="' + hay + '">'
             + '<summary><span class="cmp-item-title">' + esc(c.section || c.chapter || '') + ' · ' + esc(c.title.replace(/^表格\s*·\s*/, '')) + '</span>'
             + '<span class="cmp-count">' + tables.length + ' 张表</span></summary>'
             + '<div class="cmp-item-body">' + sub + '</div></details>';
@@ -95,28 +95,98 @@
             + items.join('') + '</section>';
     }
 
+    /* 两级目录：大章（可折叠）+ 该章下每张表的小节。滚动时自动展开当前章并高亮小节。 */
+    var tocPauseUntil = 0, tocTicking = false;
     function renderToc(entries) {
         var list = $('cmpTocList');
         if (!list) return;
         list.innerHTML = entries.map(function (e) {
-            return '<button type="button" data-goto="' + esc(e.id) + '">' + esc(e.title) + '</button>';
+            return '<div class="cmp-toc-group">'
+                + '<button type="button" class="cmp-toc-ch" data-goto="' + esc(e.id) + '">'
+                + '<span class="cmp-toc-arrow" title="展开/收起本节小节">▾</span>'
+                + esc(e.title) + '<span class="toc-count">' + e.children.length + '</span></button>'
+                + '<div class="cmp-toc-subs">' + e.children.map(function (c) {
+                    return '<button type="button" class="cmp-toc-sub" data-goto="' + esc(c.id)
+                        + '" title="' + esc(c.title) + '">' + esc(c.title) + '</button>';
+                }).join('') + '</div></div>';
         }).join('');
-        list.querySelectorAll('button').forEach(function (b) {
-            b.addEventListener('click', function () {
-                var target = $(b.dataset.goto);
-                if (target && target.scrollIntoView) target.scrollIntoView({ behavior: 'smooth', block: 'start' });
-                list.querySelectorAll('button').forEach(function (x) { x.classList.toggle('active', x === b); });
-                $('cmpToc').classList.remove('open');
-            });
-        });
+    }
+    function gotoId(id) {
+        var target = $(id);
+        if (target && target.scrollIntoView) target.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    }
+    function setActiveToc(ch, sub) {
+        var list = $('cmpTocList');
+        if (!list) return;
+        list.querySelectorAll('button').forEach(function (b) { b.classList.remove('active'); });
+        if (ch) ch.classList.add('active');
+        if (sub) sub.classList.add('active');
+    }
+    /* 目录跟随正文滚动：当前表所在大章自动展开，小节高亮并带进目录可视区。
+     * 用户手动滚/拖目录时暂停 2.5s，避免抢滚动条（与笔记页同口径）。 */
+    function syncTocFollow() {
+        var list = $('cmpTocList'), body = $('cmpBody');
+        if (!list || !body) return;
+        var items = [].slice.call(body.querySelectorAll('.cmp-item:not([hidden])'));
+        if (!items.length) return;
+        var current = null;
+        items.forEach(function (el) { if (el.getBoundingClientRect().top <= 90) current = el; });
+        if (!current) current = items[0];
+        var sub = list.querySelector('.cmp-toc-sub[data-goto="' + current.id + '"]');
+        if (!sub) return;
+        var ch = sub.closest('.cmp-toc-group') && sub.closest('.cmp-toc-group').querySelector('.cmp-toc-ch');
+        if (ch) ch.classList.remove('collapsed');
+        setActiveToc(ch, sub);
+        if (Date.now() < tocPauseUntil) return;
+        var tr = list.getBoundingClientRect(), lr = sub.getBoundingClientRect();
+        if (!tr.height || !lr.height) return;
+        var pad = 18;
+        if (lr.top < tr.top + pad || lr.bottom > tr.bottom - pad) {
+            list.scrollTop += lr.top - tr.top - (tr.height - lr.height) / 2;
+        }
     }
     function initToc() {
-        if (!$('cmpTocRail')) return;
-        $('cmpTocRail').addEventListener('click', function () { $('cmpToc').classList.toggle('open'); });
-        $('cmpTocClose').addEventListener('click', function () { $('cmpToc').classList.remove('open'); });
+        var rail = $('cmpTocRail'), toc = $('cmpToc'), list = $('cmpTocList');
+        if (!rail || !toc || !list) return;
+        rail.addEventListener('click', function () { toc.classList.toggle('open'); });
+        $('cmpTocClose').addEventListener('click', function () { toc.classList.remove('open'); });
         document.addEventListener('keydown', function (e) {
-            if (e.key === 'Escape') $('cmpToc').classList.remove('open');
+            if (e.key === 'Escape') toc.classList.remove('open');
         });
+        /* 事件委托：render 重绘目录后无需重复绑定。 */
+        list.addEventListener('click', function (e) {
+            var arrow = e.target.closest && e.target.closest('.cmp-toc-arrow');
+            if (arrow) {
+                e.stopPropagation();
+                var ch0 = arrow.closest('.cmp-toc-ch');
+                if (ch0) ch0.classList.toggle('collapsed');
+                return;
+            }
+            var ch = e.target.closest && e.target.closest('.cmp-toc-ch');
+            if (ch) {
+                ch.classList.remove('collapsed');
+                gotoId(ch.dataset.goto);
+                setActiveToc(ch, null);
+                return;
+            }
+            var sub = e.target.closest && e.target.closest('.cmp-toc-sub');
+            if (sub) {
+                var group = sub.closest('.cmp-toc-group');
+                var ch2 = group && group.querySelector('.cmp-toc-ch');
+                if (ch2) ch2.classList.remove('collapsed');
+                gotoId(sub.dataset.goto);
+                setActiveToc(ch2, sub);
+                toc.classList.remove('open');
+            }
+        });
+        ['wheel', 'touchmove', 'pointerdown'].forEach(function (ev) {
+            list.addEventListener(ev, function () { tocPauseUntil = Date.now() + 2500; }, { passive: true });
+        });
+        window.addEventListener('scroll', function () {
+            if (tocTicking) return;
+            tocTicking = true;
+            requestAnimationFrame(function () { tocTicking = false; syncTocFollow(); });
+        }, { passive: true });
     }
 
     function render() {
@@ -127,25 +197,37 @@
         var name = SUBJECTS.filter(function (s) { return s.key === subject; })[0].name;
         document.title = name + ' · 知识对比表 - 408刷题';
         $('cmpTitle').textContent = name + ' · 知识对比表';
-        var toc = [{ id: 'cmp-g-featured', title: '专题对比表 (' + extras.length + ')' }];
-        var html = groupHtml('专题对比表', extras.map(extraHtml), extras.length + ' 张', 'cmp-g-featured');
+        var toc = [], html = '', seq = 0;
+        /* 每张表都给稳定 DOM id，目录小节点击可精准定位；专题表先入目录。 */
+        var featEntries = extras.map(function (t) {
+            var did = 'cmp-it-' + (seq++);
+            return { id: did, html: extraHtml(t, did), title: t.title };
+        });
+        toc.push({ id: 'cmp-g-featured', title: '专题对比表 (' + extras.length + ')',
+                   children: featEntries.map(function (e) { return { id: e.id, title: e.title }; }) });
+        html += groupHtml('专题对比表', featEntries.map(function (e) { return e.html; }),
+                          extras.length + ' 张', 'cmp-g-featured');
         /* 同章节卡片合并到一个章节分组，不再重复标题。 */
         var groups = {}, order = [];
         cards.forEach(function (c) {
             var ch = c.chapter || '其它章节';
             if (!groups[ch]) { groups[ch] = []; order.push(ch); }
-            groups[ch].push(cardHtml(c));
+            var did = 'cmp-it-' + (seq++);
+            groups[ch].push({ id: did, html: cardHtml(c, did),
+                              title: (c.section || c.chapter || '') + ' · ' + c.title.replace(/^表格\s*·\s*/, '') });
         });
         order.forEach(function (ch, i) {
             var n = groups[ch].length;
             var gid = 'cmp-g-ch' + i;
-            toc.push({ id: gid, title: ch + ' (' + n + ')' });
-            html += groupHtml(ch, groups[ch], n + ' 组 · '
+            toc.push({ id: gid, title: ch + ' (' + n + ')',
+                       children: groups[ch].map(function (e) { return { id: e.id, title: e.title }; }) });
+            html += groupHtml(ch, groups[ch].map(function (e) { return e.html; }), n + ' 组 · '
                 + cards.filter(function (c) { return (c.chapter || '其它章节') === ch; })
                     .reduce(function (a, c) { return a + c.tables.length; }, 0) + ' 张表', gid);
         });
         $('cmpBody').innerHTML = html || '<div class="cmp-empty">本科目暂无对比表</div>';
         renderToc(toc);
+        syncTocFollow();
         $('cmpStat').textContent = '共 ' + order.length + ' 个章节 · ' + cards.length + ' 组表格卡 · '
             + tableCount + ' 张表（含 ' + extras.length + ' 张专题表）';
         applyFilter();

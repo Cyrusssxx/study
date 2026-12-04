@@ -41,8 +41,8 @@
                         background: rgba(var(--card-rgb), .9); color: var(--text-light); cursor: pointer; }
         .cmp-hl-clear:hover { color: var(--primary); border-color: var(--primary); }
 
-        /* 左侧半透明目录：fixed 覆盖，不占正文宽度；点细轨展开 */
-        .cmp-toc-rail { position: fixed; left: 0; top: 0; bottom: 0; width: 14px; z-index: 30;
+        /* 左侧半透明目录：fixed 覆盖，不占正文宽度；点细轨展开。top 让开 sticky 顶栏 */
+        .cmp-toc-rail { position: fixed; left: 0; top: 60px; bottom: 0; width: 14px; z-index: 30;
                         background: rgba(var(--primary-rgb, 74,122,184), .18);
                         border-right: 1px solid var(--border); cursor: pointer; }
         .cmp-toc-rail::after { content: '目 录'; position: absolute; top: 50%; left: 0;
@@ -50,7 +50,7 @@
                                font-size: .7rem; letter-spacing: 2px; color: var(--primary-dark);
                                padding: 10px 1px; }
         .cmp-toc-rail:hover { background: rgba(var(--primary-rgb, 74,122,184), .32); }
-        .cmp-toc { position: fixed; left: 0; top: 0; bottom: 0; width: 244px; z-index: 31;
+        .cmp-toc { position: fixed; left: 0; top: 60px; bottom: 0; width: 244px; z-index: 31;
                    transform: translateX(-100%); transition: transform .18s ease;
                    background: rgba(var(--card-rgb, 255,255,255), .82);
                    -webkit-backdrop-filter: blur(10px); backdrop-filter: blur(10px);
@@ -68,8 +68,19 @@
                                border: 0; border-radius: 7px; background: transparent; color: var(--text-light); }
         .cmp-toc-list button:hover { background: rgba(128,128,128,.1); color: var(--primary); }
         .cmp-toc-list button.active { background: var(--primary); color: #fff; font-weight: 700; }
-        .cmp-toc-list button.sub { padding-left: 20px; font-size: .74rem; }
+        /* 两级目录：大章（可折叠）+ 小节（该章每张表）。滚动时自动展开当前章并高亮小节 */
+        .cmp-toc-ch { display: flex; align-items: center; gap: 4px; }
+        .cmp-toc-arrow { display: inline-block; width: 12px; flex: 0 0 12px; text-align: center;
+                         font-size: .6rem; color: var(--text-light); transition: transform .15s; }
+        .cmp-toc-ch.collapsed .cmp-toc-arrow { transform: rotate(-90deg); }
+        .cmp-toc-ch .toc-count { margin-left: auto; font-size: .7rem; font-weight: 400; opacity: .8; }
+        .cmp-toc-subs { margin: 1px 0 5px; padding-left: 12px; border-left: 1px solid var(--border); }
+        .cmp-toc-ch.collapsed + .cmp-toc-subs { display: none; }
+        .cmp-toc-list button.cmp-toc-sub { padding: 4px 8px; font-size: .73rem; margin: 1px 0;
+                                            line-height: 1.35; }
 
+        /* 锚点跳转让开 sticky 顶栏（60px） */
+        .cmp-wrap [id] { scroll-margin-top: 72px; }
         .cmp-group { margin-top: 24px; }
         .cmp-group-title { font-size: 1rem; font-weight: 700; color: var(--primary-dark);
                            padding-bottom: 6px; margin-bottom: 8px;
@@ -111,6 +122,39 @@
     </style>
 </head>
 <body>
+    <nav class="navbar">
+        <div class="nav-container">
+            <a href="index.html" class="nav-brand">408刷题</a>
+            <details class="nav-dd">
+                <summary class="nav-link nav-dd-sum" title="知识点笔记：下拉选择科目，直达该科考点">知识点 <span class="nav-dd-arrow">▾</span></summary>
+                <div class="nav-dd-menu">
+                    <a href="notes.html?subject=ds">数据结构</a>
+                    <a href="notes.html?subject=co">计算机组成原理</a>
+                    <a href="notes.html?subject=os">操作系统</a>
+                    <a href="notes.html?subject=cn">计算机网络</a>
+                </div>
+            </details>
+            <div class="nav-links">
+                <a href="quiz.html" class="nav-link">刷题</a>
+                <a href="zhenti.html" class="nav-link">真题套卷</a>
+                <a href="daily.html" class="nav-link">每日一题</a>
+                <a href="cards.html" class="nav-link">记忆卡</a>
+                <a href="daka.html" class="nav-link">打卡表</a>
+                <a href="dati.html" class="nav-link">大题专项</a>
+                <a href="algo.html" class="nav-link">算法讲义</a>
+                <a href="wrong.html" class="nav-link">错题本</a>
+                <a href="favorites.html" class="nav-link">收藏夹</a>
+                <a href="exam.html" class="nav-link">模拟考试</a>
+                <a href="stats.html" class="nav-link">学习统计</a>
+                <a href="search.html" class="nav-link">搜题</a>
+            </div>
+            <div class="nav-tools">
+                <button class="nav-switch" id="darkSwitch" onclick="toggleDark()" title="夜间模式：深色主题护眼">
+                    夜间 <span class="switch-state" id="darkState">关</span>
+                </button>
+            </div>
+        </div>
+    </nav>
     <main class="cmp-wrap">
         <div class="cmp-top">
             <div class="cmp-topbar">
@@ -130,6 +174,7 @@
         <div class="cmp-toc-head"><span>📑 目录</span><button class="cmp-toc-close" id="cmpTocClose" type="button" title="收起">×</button></div>
         <nav class="cmp-toc-list" id="cmpTocList"></nav>
     </aside>
+    <script src="js/common.js"></script>
     <script src="js/compare.js"></script>
 </body>
 </html>

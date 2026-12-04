@@ -128,6 +128,14 @@ check('SW 预缓存 js/compare.js', app.includes("'js/compare.js'"), true);
 check('SW 预缓存 data/compare_extra.json', data.includes("'data/compare_extra.json'"), true);
 check('页面加载 compare.js', html.includes('src="js/compare.js"'), true);
 check('脚本读取两个真源', js.includes("data/cards.json") && js.includes("data/compare_extra.json"), true);
+check('对比表有复用顶栏（navbar + 夜间开关 + common.js）',
+  /<nav class="navbar">/.test(html) && html.includes('id="darkSwitch"')
+  && html.includes('src="js/common.js"'), true);
+check('目录悬浮半透明且让开顶栏', /\.cmp-toc\s*\{[^}]*position: fixed[^}]*top: 60px/.test(html)
+  && /backdrop-filter: blur/.test(html), true);
+check('目录随滚动自动展开并高亮小节', js.includes('syncTocFollow')
+  && js.includes('cmp-toc-ch') && js.includes('cmp-toc-sub')
+  && html.includes('cmp-toc-arrow'), true);
 
 console.log('--- 四、jsdom 渲染 ---');
 (async () => {
@@ -153,6 +161,13 @@ console.log('--- 四、jsdom 渲染 ---');
   check('四问表已渲染并默认展开', d.querySelector('.cmp-featured details, .cmp-featured')?.open, true);
   check('四问表 4 行', d.querySelector('.cmp-featured tbody').children.length, 4);
   check('表格卡组已渲染', d.querySelectorAll('.cmp-item').length > 20, true);
+  check('所有表默认展开', Array.from(d.querySelectorAll('.cmp-item')).every(x => x.hasAttribute('open')), true);
+  check('每张表都有目录锚点 id', Array.from(d.querySelectorAll('.cmp-item')).every(x => /^cmp-it-\d+$/.test(x.id)), true);
+  check('目录含所有表的小节入口', d.querySelectorAll('.cmp-toc-sub').length,
+    d.querySelectorAll('.cmp-item').length);
+  check('目录大章数 = 分组数', d.querySelectorAll('.cmp-toc-ch').length, d.querySelectorAll('.cmp-group').length);
+  check('目录小节指向存在的表', Array.from(d.querySelectorAll('.cmp-toc-sub'))
+    .every(b => !!d.getElementById(b.dataset.goto)), true);
   check('无表格章节不生成空分组', Array.from(d.querySelectorAll('.cmp-group')).every(g => g.querySelectorAll('.cmp-item').length > 0), true);
   check('不渲染 0 张表的卡片', !/0 张表/.test(d.getElementById('cmpBody').textContent), true);
   check('重点词已加粗', d.querySelectorAll('.cmp-featured .cmp-key').length > 0, true);
