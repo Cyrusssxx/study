@@ -19,13 +19,13 @@ const html = read('pwa/compare.html');
 const js = read('pwa/js/compare.js');
 
 console.log('--- 一、专题表数据 ---');
-check('专题表 64 张', extra.tables.length, 64);
+check('专题表 66 张', extra.tables.length, 66);
 check('四科都有专题或表格卡', ['os', 'co', 'ds', 'cn'].every(s =>
   extra.tables.some(t => t.subject === s) || (cards.cards[s] || []).some(c => c.tables && c.tables.length)), true);
 const ids = extra.tables.map(t => t.id);
 check('表 id 唯一', new Set(ids).size, ids.length);
-check('四科专题表数 CO15/OS14/DS10/CN25',
-  ['co', 'os', 'ds', 'cn'].map(s => extra.tables.filter(t => t.subject === s).length), [15, 14, 10, 25]);
+check('四科专题表数 CO15/OS16/DS10/CN25',
+  ['co', 'os', 'ds', 'cn'].map(s => extra.tables.filter(t => t.subject === s).length), [15, 16, 10, 25]);
 check('微程序四问表存在', ids.includes('co_microprogram_4q'), true);
 check('inode 对比记忆表存在', ids.includes('os_inode_vs_pagetable'), true);
 check('DS 易错表齐全', ['ds_list_bounds', 'ds_stack_queue', 'ds_tree_traps', 'ds_graph_traps', 'ds_sort_traps'].every(id => ids.includes(id)), true);
@@ -63,6 +63,11 @@ check('用户关键等式已落表', ['地址项 = 盘块号 = 磁盘地址位�
   '查找文件 = 查找目录项 = 查找 FCB', '页表起始地址 + 页号 × 页表项大小']
   .every(k => allText.includes(k)), true);
 check('CSMA 时间计算已补', ids.includes('cn_csma_timing') && allText.includes('2τ'), true);
+check('OS 进程线程 / 作业进程关系表已补',
+  ['os_process_vs_thread', 'os_job_vs_process'].every(id => ids.includes(id)), true);
+check('关系表关键口径落表', ['资源分配的基本单位', 'CPU 调度的基本单位', 'TCB',
+  '后备队列', '作业调度', '进程调度', 'PCB'].every(k => allText.includes(k)), true);
+
 check('DS 五大疑问点已补', ['ds_adjacency_compare', 'ds_loser_tree', 'ds_union_find',
   'ds_bplus_role', 'ds_redblack_tree'].every(id => ids.includes(id)), true);
 
@@ -170,7 +175,7 @@ console.log('--- 四、jsdom 渲染 ---');
   search.dispatchEvent(new w.Event('input', { bubbles: true }));
   d.querySelector('#cmpTabs button[data-subj="os"]').click();
   await new Promise(r => setTimeout(r, 20));
-  check('切到 OS 后专题表 14 张', d.querySelectorAll('.cmp-featured').length, 14);
+  check('切到 OS 后专题表 16 张', d.querySelectorAll('.cmp-featured').length, 16);
   check('切科后 URL 同步', w.location.search, '?subject=os');
   d.querySelector('#cmpTabs button[data-subj="ds"]').click();
   await new Promise(r => setTimeout(r, 20));
