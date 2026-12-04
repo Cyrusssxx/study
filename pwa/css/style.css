@@ -373,6 +373,17 @@ body {
     color: #fff;
 }
 
+/* 关系图直达：跳到配图图集指定锚点 */
+.btn-rel {
+    background: #b45309;
+    color: #fff;
+}
+
+.btn-rel:hover {
+    background: #92400e;
+    color: #fff;
+}
+
 /* 按钮 */
 .btn {
     display: inline-block;

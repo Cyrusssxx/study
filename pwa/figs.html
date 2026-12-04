@@ -57,6 +57,9 @@
                      grid-template-columns: repeat(auto-fit, minmax(190px, 1fr)); }
         .figs-card { margin: 0; background: rgba(var(--card-rgb), 1);
                      border: 1px solid var(--border); border-radius: var(--radius); overflow: hidden; }
+        /* 深链定位：从首页等处带 #fig-<科目>-<节号>-<序号> 打开时高亮目标图 */
+        .figs-card.figs-target { outline: 2px solid var(--primary);
+                                 outline-offset: 2px; box-shadow: 0 0 0 4px rgba(74,144,217,.22); }
         /* 高度随图片比例走：宽图不再被塞进固定 176px 的方框里上下留白，方图也不会撑爆卡片。 */
         .figs-thumb { min-height: 148px; display: flex; align-items: center; justify-content: center;
                       background: #ffffff; padding: 8px; overflow: hidden; }
@@ -217,7 +220,10 @@
                                 const cap = labelOf(it, s.name, idx);
                                 // 搜索用完整图题 + 节名 + 章名 + 文件名，长图题后半段也能搜到
                                 const hay = ((it.cap || cap) + ' ' + s.name + ' ' + c.chapter + ' ' + it.src).toLowerCase();
-                                return '<figure class="figs-card" data-search="' + esc(hay) + '">' +
+                                // 稳定锚点：节号 + 节内图序号，讲义不改节号就不漂移。
+                                // 首页等处可用 figs.html?subject=co#fig-co-1.2.2-1 直接定位。
+                                const fid = 'fig-' + s.subj + '-' + s.num + '-' + (idx + 1);
+                                return '<figure class="figs-card" id="' + esc(fid) + '" data-search="' + esc(hay) + '">' +
                                     '<div class="figs-thumb"><img class="fig-img" loading="lazy" src="' + esc(it.src) +
                                     '" alt="' + esc(cap) + '"></div>' +
                                     '<figcaption title="' + esc(it.cap || cap) + '">' + esc(cap) + '</figcaption></figure>';
@@ -287,10 +293,32 @@
                 applyFilter();
             });
             search.addEventListener('input', applyFilter);
+            window.addEventListener('hashchange', focusHash);
+
+            // 深链：#fig-<subj>-<节号>-<序号>。带 hash 打开时自动切到对应科目、
+            // 展开该章、滚动到目标图并短暂高亮；hash 不存在或失效则静默忽略。
+            function focusHash() {
+                const id = decodeURIComponent((location.hash || '').replace(/^#/, ''));
+                if (!/^fig-/.test(id)) return;
+                const card = document.getElementById(id);
+                if (!card) return;
+                const sj = card.closest('.figs-subj');
+                if (sj && sj.dataset.subj) { ACTIVE = sj.dataset.subj; search.value = ''; }
+                const ch = card.closest('.figs-chapter');
+                if (ch) ch.open = true;
+                applyFilter();
+                document.querySelectorAll('.figs-card.figs-target').forEach(c => c.classList.remove('figs-target'));
+                card.classList.add('figs-target');
+                requestAnimationFrame(() => {
+                    card.scrollIntoView({ behavior: 'smooth', block: 'center' });
+                    card.querySelector('img') && (card.querySelector('img').style.cursor = 'zoom-in');
+                });
+            }
 
             loadGroups().then(groups => {
                 TOTAL = render(groups);
                 applyFilter();
+                focusHash();
             }).catch(err => {
                 stat.textContent = '加载失败：' + err.message;
                 document.getElementById('figsBody').innerHTML =
