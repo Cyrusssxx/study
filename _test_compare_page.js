@@ -124,6 +124,13 @@ check('冒险表 6 张绿底重点格已保留（每张 2 处，共 12）',
   }, 0), 12);
 check('对比表页定义绿底重点格样式（含深色态）',
   /\.cmp-table td\.tcell-hl\s*\{/.test(html) && /\.dark \.cmp-table td\.tcell-hl\s*\{/.test(html), true);
+const vmem = extra.tables.find(x => x.id === 'os_vmem_responsibility');
+check('虚实分工表扩充为 8 行 4 列', vmem.rows.length === 8
+  && vmem.headers.length === 4 && vmem.rows.every(r => r.length === 4), true);
+check('分工表含页表管理 / 权限检查 / TLB 三行',
+  ['页表管理', '权限检查', 'TLB 查询'].every(k => vmem.rows.some(r => r[0] === k)), true);
+check('专题表按「易错优先」排序（JS 含排序逻辑）',
+  /(a|b)\.tag === '易错'/.test(js) && /\.sort\(function \(a, b\)/.test(js), true);
 
 console.log('--- 三、首页入口 / 样式 / SW ---');
 check('首页每科动态生成 compare 链接', index.includes('href="compare.html?subject=${key}"'), true);

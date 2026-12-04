@@ -207,7 +207,10 @@
     function render() {
         /* 没有表格的卡片/章节整个隐藏，不产生空标题。 */
         var cards = (ALL.cards.cards[subject] || []).filter(function (c) { return (c.tables || []).length; });
-        var extras = ALL.extra.tables.filter(function (t) { return t.subject === subject; });
+        /* 易错表置顶：tag=易错 排在最前，组内维持数据原顺序；高亮按业务 id 存，不受影响。 */
+        var extras = ALL.extra.tables.filter(function (t) { return t.subject === subject; }).sort(function (a, b) {
+            return (a.tag === '易错' ? 0 : 1) - (b.tag === '易错' ? 0 : 1);
+        });
         var tableCount = extras.length + cards.reduce(function (n, c) { return n + (c.tables || []).length; }, 0);
         var name = SUBJECTS.filter(function (s) { return s.key === subject; })[0].name;
         document.title = name + ' · 知识对比表 - 408刷题';
