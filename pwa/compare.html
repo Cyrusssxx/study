@@ -1,0 +1,95 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>408 知识对比表</title>
+    <link rel="manifest" href="manifest.webmanifest">
+    <meta name="theme-color" content="#4f46e5">
+    <link rel="icon" type="image/png" href="icons/icon-192.png">
+    <link rel="apple-touch-icon" href="icons/icon-192.png">
+    <script>if (localStorage.getItem('darkMode') === '1') document.documentElement.classList.add('dark');</script>
+    <link rel="stylesheet" href="css/style.css">
+    <style>
+        /* 对比表页专属版式，全部限定在 .cmp-* 内，不污染其它页面 */
+        .cmp-wrap { max-width: 1180px; margin: 0 auto; padding: 16px 16px 64px; }
+        .cmp-top { background: rgba(var(--card-rgb), 1); border: 1px solid var(--border);
+                   border-radius: var(--radius); padding: 16px 18px; }
+        .cmp-topbar { display: flex; justify-content: space-between; align-items: center;
+                      gap: 10px; flex-wrap: wrap; }
+        .cmp-top h1 { font-size: 1.2rem; font-weight: 700; }
+        .cmp-top a { font-size: .82rem; color: var(--primary); text-decoration: none; }
+        .cmp-top a:hover { text-decoration: underline; }
+        .cmp-desc { font-size: .82rem; color: var(--text-light); margin: 6px 0 12px; line-height: 1.65; }
+        .cmp-tabs { display: flex; gap: 6px; flex-wrap: wrap; align-items: center; }
+        .cmp-tabs button { font: inherit; font-size: .82rem; padding: 5px 13px; cursor: pointer;
+                           border: 1px solid var(--border); border-radius: 15px;
+                           background: rgba(var(--card-rgb), .9); color: var(--text-light); }
+        .cmp-tabs button:hover { color: var(--primary); border-color: var(--primary); }
+        .cmp-tabs button.active { background: var(--primary); border-color: var(--primary);
+                                  color: #fff; font-weight: 700; }
+        .cmp-search { margin-left: auto; min-width: 190px; flex: 0 1 260px;
+                      font: inherit; font-size: .82rem; padding: 6px 11px;
+                      border: 1px solid var(--border); border-radius: 15px;
+                      background: rgba(var(--card-rgb), .9); color: var(--text); }
+        .cmp-stat { font-size: .78rem; color: var(--text-light); margin-top: 10px; }
+        #cmpFilterStat { color: var(--primary); font-weight: 700; }
+        [hidden] { display: none !important; }
+
+        .cmp-group { margin-top: 24px; }
+        .cmp-group-title { font-size: 1rem; font-weight: 700; color: var(--primary-dark);
+                           padding-bottom: 6px; margin-bottom: 8px;
+                           border-bottom: 1px solid var(--border); }
+        .cmp-group-title span { font-size: .76rem; font-weight: 400; color: var(--text-light); margin-left: 8px; }
+        .cmp-item { border: 1px solid var(--border); border-radius: var(--radius);
+                    background: rgba(var(--card-rgb), 1); margin: 8px 0; overflow: hidden; }
+        .cmp-item > summary { cursor: pointer; padding: 9px 13px; font-size: .86rem;
+                              display: flex; align-items: center; gap: 8px; flex-wrap: wrap;
+                              list-style: none; }
+        .cmp-item > summary::-webkit-details-marker { display: none; }
+        .cmp-item > summary::before { content: '▸'; color: var(--text-light); font-size: .8rem; }
+        .cmp-item[open] > summary::before { content: '▾'; }
+        .cmp-item-title { font-weight: 700; color: var(--text); }
+        .cmp-item-sub { font-size: .75rem; color: var(--text-light); }
+        .cmp-count { margin-left: auto; font-size: .74rem; color: var(--text-light); }
+        .cmp-tag { font-size: .7rem; font-weight: 700; padding: 2px 7px; border-radius: 10px;
+                   background: var(--primary); color: #fff; }
+        .cmp-featured { border-left: 3px solid var(--primary); }
+        .cmp-item-body { padding: 4px 14px 14px; }
+        .cmp-subtitle { font-size: .8rem; color: var(--text-light); margin: 4px 0 8px; }
+        .cmp-sub { font-size: .78rem; font-weight: 700; color: var(--primary);
+                   margin: 12px 0 4px; }
+        .cmp-table { overflow-x: auto; -webkit-overflow-scrolling: touch; }
+        .cmp-table table { width: 100%; border-collapse: collapse; font-size: .82rem;
+                           line-height: 1.6; color: var(--text); }
+        .cmp-table th, .cmp-table td { border: 1px solid var(--border); padding: 6px 9px;
+                                       text-align: left; vertical-align: top; word-break: break-word; }
+        .cmp-table th { background: rgba(128, 128, 128, .1); font-weight: 700; }
+        .cmp-table tr:nth-child(even) td { background: rgba(128, 128, 128, .04); }
+        .cmp-note { margin-top: 10px; padding: 9px 11px; font-size: .8rem; line-height: 1.7;
+                    border: 1px solid var(--border); border-radius: 8px;
+                    background: rgba(128, 128, 128, .06); color: var(--text); }
+        .cmp-empty { padding: 30px 10px; text-align: center; color: var(--text-light); font-size: .86rem; }
+        @media (max-width: 620px) {
+            .cmp-search { margin-left: 0; flex: 1 1 100%; }
+            .cmp-item-body { padding: 4px 8px 10px; }
+        }
+    </style>
+</head>
+<body>
+    <main class="cmp-wrap">
+        <div class="cmp-top">
+            <div class="cmp-topbar">
+                <h1 id="cmpTitle">📊 408 知识对比表</h1>
+                <div><a href="index.html">← 首页</a></div>
+            </div>
+            <p class="cmp-desc">四科易混考点集中速查。专题表是错题里最容易混的几组概念，其余全部来自各科记忆卡的表格卡；点标题展开表格。</p>
+            <div class="cmp-tabs" id="cmpTabs" role="group" aria-label="按科目筛选"></div>
+            <input class="cmp-search" id="cmpSearch" type="search" placeholder="搜表名 / 考点 / 表格内容…" aria-label="搜索对比表">
+            <div class="cmp-stat"><span id="cmpStat">正在加载对比表…</span> <span id="cmpFilterStat"></span></div>
+        </div>
+        <div id="cmpBody"></div>
+    </main>
+    <script src="js/compare.js"></script>
+</body>
+</html>

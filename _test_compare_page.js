@@ -1,0 +1,89 @@
+/* 知识对比表页回归：专题表数据 / 四科入口 / SW 清单 / jsdom 实际渲染 */
+const fs = require('fs');
+const path = require('path');
+const ROOT = __dirname;
+let pass = 0, fail = 0;
+function check(name, got, want) {
+  const ok = JSON.stringify(got) === JSON.stringify(want);
+  console.log(`${ok ? 'OK  ' : 'FAIL'} ${name}${ok ? '' : `  got=${JSON.stringify(got)} want=${JSON.stringify(want)}`}`);
+  ok ? pass++ : fail++;
+}
+const read = p => fs.readFileSync(path.join(ROOT, p), 'utf8');
+
+const extra = JSON.parse(read('pwa/data/compare_extra.json'));
+const cards = JSON.parse(read('pwa/data/cards.json'));
+const index = read('pwa/index.html');
+const style = read('pwa/css/style.css');
+const sw = read('pwa/sw.js');
+const html = read('pwa/compare.html');
+const js = read('pwa/js/compare.js');
+
+console.log('--- 一、专题表数据 ---');
+check('专题表 8 张', extra.tables.length, 8);
+check('四科都有专题或表格卡', ['os', 'co', 'ds', 'cn'].every(s =>
+  extra.tables.some(t => t.subject === s) || (cards.cards[s] || []).some(c => c.tables && c.tables.length)), true);
+const ids = extra.tables.map(t => t.id);
+check('表 id 唯一', new Set(ids).size, ids.length);
+check('微程序四问表存在', ids.includes('co_microprogram_4q'), true);
+check('inode 对比记忆表存在', ids.includes('os_inode_vs_pagetable'), true);
+check('每张表头/行列数一致', extra.tables.every(t => t.rows.every(r =>
+  Array.isArray(r) && r.length === t.headers.length)), true);
+check('OS inode 表 8 行四字格', extra.tables.find(t => t.id === 'os_inode_vs_pagetable').rows.length, 8);
+
+const micro = JSON.stringify(extra.tables.find(t => t.id === 'co_microprogram_4q'));
+check('缩写该大写的全大写（无小写 mm/rom/ram/pc/mdr/ir/cmdr）',
+  /\b(mm|rom|ram|pc|mdr|ir|cmdr)\b/.test(micro), false);
+check('Q 编号大写', /Q421|Q405|Q423/.test(micro), true);
+check('μPC / μIR 保留小写 μ 且大写 PC/IR', micro.includes('μPC') && micro.includes('μIR'), true);
+check('JSON 不内嵌 style 标签', /<style\b/i.test(read('pwa/data/compare_extra.json')), false);
+
+console.log('--- 二、表格卡家底 ---');
+const tableCards = ['os', 'co', 'ds', 'cn'].map(s =>
+  ({ s, n: (cards.cards[s] || []).filter(c => c.tables && c.tables.length).length }));
+check('四科表格卡数量', tableCards.map(x => x.s + ':' + x.n), ['os:20', 'co:23', 'ds:25', 'cn:29']);
+check('表格卡合计 97 组', tableCards.reduce((n, x) => n + x.n, 0), 97);
+
+console.log('--- 三、首页入口 / 样式 / SW ---');
+check('首页每科动态生成 compare 链接', index.includes('href="compare.html?subject=${key}"'), true);
+check('链接文案为知识对比表', index.includes('📊 知识对比表'), true);
+check('首页按钮样式存在', /\.btn-compare\s*\{/.test(style) && /\.btn-compare:hover\s*\{/.test(style), true);
+const app = sw.match(/const APP_PRECACHE = \[([\s\S]*?)\];/)[1];
+const data = sw.match(/const DATA_PRECACHE = \[([\s\S]*?)\];/)[1];
+check('SW 预缓存 compare.html', app.includes("'compare.html'"), true);
+check('SW 预缓存 js/compare.js', app.includes("'js/compare.js'"), true);
+check('SW 预缓存 data/compare_extra.json', data.includes("'data/compare_extra.json'"), true);
+check('页面加载 compare.js', html.includes('src="js/compare.js"'), true);
+check('脚本读取两个真源', js.includes("data/cards.json") && js.includes("data/compare_extra.json"), true);
+
+console.log('--- 四、jsdom 渲染 ---');
+(async () => {
+  const { JSDOM } = require('jsdom');
+  const dom = new JSDOM(html, { url: 'https://example.test/compare.html?subject=co', runScripts: 'outside-only' });
+  const w = dom.window;
+  w.fetch = url => Promise.resolve({
+    ok: true,
+    json: () => Promise.resolve(url.includes('cards.json') ? cards : extra)
+  });
+  w.eval(js);
+  await new Promise(r => setTimeout(r, 80));
+  const d = w.document;
+  check('页签 4 个', d.querySelectorAll('#cmpTabs button').length, 4);
+  check('默认按 URL 打开 CO', d.getElementById('cmpTitle').textContent, '计算机组成原理 · 知识对比表');
+  check('专题表 5 张（CO）', d.querySelectorAll('.cmp-featured').length, 5);
+  check('四问表已渲染并默认展开', d.querySelector('.cmp-featured details, .cmp-featured')?.open, true);
+  check('四问表 4 行', d.querySelector('.cmp-featured tbody').children.length, 4);
+  check('表格卡组已渲染', d.querySelectorAll('.cmp-item').length > 20, true);
+  check('统计文案含张数', /张表/.test(d.getElementById('cmpStat').textContent), true);
+  const search = d.getElementById('cmpSearch');
+  search.value = '控制存储器';
+  search.dispatchEvent(new w.Event('input', { bubbles: true }));
+  check('搜索能过滤', d.querySelectorAll('.cmp-item:not([hidden])').length > 0
+    && d.querySelectorAll('.cmp-item:not([hidden])').length < d.querySelectorAll('.cmp-item').length, true);
+  d.querySelector('#cmpTabs button[data-subj="os"]').click();
+  await new Promise(r => setTimeout(r, 20));
+  check('切到 OS 后专题表 3 张', d.querySelectorAll('.cmp-featured').length, 3);
+  check('切科后 URL 同步', w.location.search, '?subject=os');
+
+  console.log(`\n结果：${pass} 通过 / ${fail} 失败`);
+  process.exit(fail ? 1 : 0);
+})().catch(e => { console.error(e); process.exit(1); });

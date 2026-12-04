@@ -363,6 +363,16 @@ body {
     color: #fff;
 }
 
+.btn-compare {
+    background: #0f766e;
+    color: #fff;
+}
+
+.btn-compare:hover {
+    background: #115e59;
+    color: #fff;
+}
+
 /* 按钮 */
 .btn {
     display: inline-block;
