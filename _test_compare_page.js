@@ -19,13 +19,13 @@ const html = read('pwa/compare.html');
 const js = read('pwa/js/compare.js');
 
 console.log('--- 一、专题表数据 ---');
-check('专题表 66 张', extra.tables.length, 66);
+check('专题表 91 张', extra.tables.length, 91);
 check('四科都有专题或表格卡', ['os', 'co', 'ds', 'cn'].every(s =>
   extra.tables.some(t => t.subject === s) || (cards.cards[s] || []).some(c => c.tables && c.tables.length)), true);
 const ids = extra.tables.map(t => t.id);
 check('表 id 唯一', new Set(ids).size, ids.length);
-check('四科专题表数 CO15/OS16/DS10/CN25',
-  ['co', 'os', 'ds', 'cn'].map(s => extra.tables.filter(t => t.subject === s).length), [15, 16, 10, 25]);
+check('四科专题表数 CO24/OS23/DS16/CN28',
+  ['co', 'os', 'ds', 'cn'].map(s => extra.tables.filter(t => t.subject === s).length), [24, 23, 16, 28]);
 check('微程序四问表存在', ids.includes('co_microprogram_4q'), true);
 check('inode 对比记忆表存在', ids.includes('os_inode_vs_pagetable'), true);
 check('DS 易错表齐全', ['ds_list_bounds', 'ds_stack_queue', 'ds_tree_traps', 'ds_graph_traps', 'ds_sort_traps'].every(id => ids.includes(id)), true);
@@ -63,6 +63,21 @@ check('用户关键等式已落表', ['地址项 = 盘块号 = 磁盘地址位�
   '查找文件 = 查找目录项 = 查找 FCB', '页表起始地址 + 页号 × 页表项大小']
   .every(k => allText.includes(k)), true);
 check('CSMA 时间计算已补', ids.includes('cn_csma_timing') && allText.includes('2τ'), true);
+check('CO 指令/存储/总线缺口已补齐', ['co_instr_cycle', 'co_addr_modes',
+  'co_cache_mapping', 'co_virtual_mem', 'co_bus_arbitration', 'co_bus_timing',
+  'co_cisc_risc', 'co_num_encoding', 'co_pipeline_hazard'].every(id => ids.includes(id)), true);
+check('OS 调度/同步/内存缺口已补齐', ['os_sched_algo', 'os_sync_mutex', 'os_deadlock',
+  'os_page_replace', 'os_mem_alloc', 'os_disk_schedule', 'os_proc_state']
+  .every(id => ids.includes(id)), true);
+check('CN/DS 剩余缺口已补齐', ['cn_tcp_handshake', 'cn_route_proto', 'cn_ethernet_wlan',
+  'ds_linked_list', 'ds_hash', 'ds_heap', 'ds_kmp', 'ds_huffman', 'ds_topo_aoe']
+  .every(id => ids.includes(id)), true);
+check('全部表行列一致', extra.tables.every(t => t.rows.every(r =>
+  Array.isArray(r) && r.length === t.headers.length)), true);
+check('全部 emphasis 命中正文', extra.tables.every(t => {
+  const text = JSON.stringify(t.headers) + JSON.stringify(t.rows);
+  return (t.emphasis || []).every(k => text.includes(k));
+}), true);
 check('OS 进程线程 / 作业进程关系表已补',
   ['os_process_vs_thread', 'os_job_vs_process'].every(id => ids.includes(id)), true);
 check('关系表关键口径落表', ['资源分配的基本单位', 'CPU 调度的基本单位', 'TCB',
@@ -129,7 +144,7 @@ console.log('--- 四、jsdom 渲染 ---');
   const d = w.document;
   check('页签 4 个', d.querySelectorAll('#cmpTabs button').length, 4);
   check('默认按 URL 打开 CO', d.getElementById('cmpTitle').textContent, '计算机组成原理 · 知识对比表');
-  check('专题表 15 张（CO）', d.querySelectorAll('.cmp-featured').length, 15);
+  check('专题表 24 张（CO）', d.querySelectorAll('.cmp-featured').length, 24);
   check('四问表已渲染并默认展开', d.querySelector('.cmp-featured details, .cmp-featured')?.open, true);
   check('四问表 4 行', d.querySelector('.cmp-featured tbody').children.length, 4);
   check('表格卡组已渲染', d.querySelectorAll('.cmp-item').length > 20, true);
@@ -175,15 +190,15 @@ console.log('--- 四、jsdom 渲染 ---');
   search.dispatchEvent(new w.Event('input', { bubbles: true }));
   d.querySelector('#cmpTabs button[data-subj="os"]').click();
   await new Promise(r => setTimeout(r, 20));
-  check('切到 OS 后专题表 16 张', d.querySelectorAll('.cmp-featured').length, 16);
+  check('切到 OS 后专题表 23 张', d.querySelectorAll('.cmp-featured').length, 23);
   check('切科后 URL 同步', w.location.search, '?subject=os');
   d.querySelector('#cmpTabs button[data-subj="ds"]').click();
   await new Promise(r => setTimeout(r, 20));
-  check('切到 DS 后专题表 10 张', d.querySelectorAll('.cmp-featured').length, 10);
+  check('切到 DS 后专题表 16 张', d.querySelectorAll('.cmp-featured').length, 16);
   check('DS 易错表有内容', d.querySelectorAll('.cmp-featured tbody tr').length >= 25, true);
   d.querySelector('#cmpTabs button[data-subj="cn"]').click();
   await new Promise(r => setTimeout(r, 20));
-  check('切到 CN 后专题表 25 张', d.querySelectorAll('.cmp-featured').length, 25);
+  check('切到 CN 后专题表 28 张', d.querySelectorAll('.cmp-featured').length, 28);
   check('CN 易错表有内容', d.querySelectorAll('.cmp-featured tbody tr').length >= 25, true);
   check('CN 图谱表重点词加粗', d.querySelectorAll('.cmp-featured .cmp-key').length > 20, true);
 
