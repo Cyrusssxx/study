@@ -57,8 +57,14 @@ check('图谱表已加入且无重复 RIP/OSPF/BGP',
   && !extra.tables.some(t => t.id === 'cn_graph_09'), true);
 check('新表都有重点词字段', extra.tables.filter(t => t.id.startsWith('cn_graph_') || t.id.startsWith('fat_'))
   .every(t => Array.isArray(t.emphasis) && t.emphasis.length > 0), true);
-check('高亮按文本锚点，不存行号', js.includes("'quiz408_compare_hl_v1'") && !/hl_\w*line|lineNo|startLine/.test(js), true);
-check('页面提供高亮按钮与清除按钮', html.includes('id="cmpHlBtn"') && html.includes('id="cmpHlClear"'), true);
+check('高亮照搬笔记页四色 + 文本偏移自愈，不存行号',
+  js.includes("'quiz408_compare_hl_v1'")
+  && js.includes("['yellow', 'green', 'blue', 'pink']")
+  && js.includes("'note-hl note-hl-'") && js.includes('offsetInRoot')
+  && !/hl_\w*line|lineNo|startLine/.test(js), true);
+check('页面提供四色工具条样式与清除按钮，已删旧高亮按钮',
+  html.includes('id="cmpHlClear"') && !html.includes('id="cmpHlBtn"')
+  && /\.hl-toolbar\s*\{/.test(style) && /\.note-hl-yellow\s*\{/.test(style), true);
 
 console.log('--- 二、表格卡家底 ---');
 const tableCards = ['os', 'co', 'ds', 'cn'].map(s =>
@@ -83,7 +89,7 @@ console.log('--- 四、jsdom 渲染 ---');
   const { JSDOM } = require('jsdom');
   const dom = new JSDOM(html, { url: 'https://example.test/compare.html?subject=co', runScripts: 'outside-only' });
   const w = dom.window;
-  /* 预置一条高亮：只写表 ID + 原文 + 出现序号，不含任何行号 */
+  /* 预置旧格式高亮（表 ID + 原文 + 出现序号），验证还原时自动升级为四色偏移格式 */
   w.localStorage.setItem('quiz408_compare_hl_v1', JSON.stringify([
     { id: 'co_microprogram_4q', quote: '控制存储器', nth: 0 }
   ]));
@@ -91,6 +97,8 @@ console.log('--- 四、jsdom 渲染 ---');
     ok: true,
     json: () => Promise.resolve(url.includes('cards.json') ? cards : extra)
   });
+  /* jsdom 的 Range 没有布局，补一个只供工具条定位用 */
+  w.Range.prototype.getBoundingClientRect = () => ({ top: 100, left: 100, width: 50, height: 20 });
   w.eval(js);
   await new Promise(r => setTimeout(r, 80));
   const d = w.document;
@@ -103,10 +111,36 @@ console.log('--- 四、jsdom 渲染 ---');
   check('无表格章节不生成空分组', Array.from(d.querySelectorAll('.cmp-group')).every(g => g.querySelectorAll('.cmp-item').length > 0), true);
   check('不渲染 0 张表的卡片', !/0 张表/.test(d.getElementById('cmpBody').textContent), true);
   check('重点词已加粗', d.querySelectorAll('.cmp-featured .cmp-key').length > 0, true);
-  check('预置高亮按原文还原', d.querySelectorAll('mark.cmp-hl').length >= 1
-    && d.querySelector('mark.cmp-hl').textContent.includes('控制存储器'), true);
-  check('高亮不含行号属性', !Array.from(d.querySelectorAll('mark.cmp-hl')).some(m => m.hasAttribute('data-line')), true);
+  check('旧格式高亮按原文还原为 note-hl', d.querySelectorAll('.note-hl-yellow').length >= 1
+    && d.querySelector('.note-hl-yellow').textContent.includes('控制存储器'), true);
+  check('高亮不含行号属性', !Array.from(d.querySelectorAll('.note-hl')).some(m => m.hasAttribute('data-line')), true);
+  check('高亮已升级为偏移+原文+颜色格式', (() => {
+    const a = JSON.parse(w.localStorage.getItem('quiz408_compare_hl_v1'));
+    return a.length > 0 && a.every(x => 'start' in x && 'text' in x && 'color' in x && !('quote' in x));
+  })(), true);
   check('统计文案含张数', /张表/.test(d.getElementById('cmpStat').textContent), true);
+
+  /* 模拟划词 → 四色工具条 → 换色 → 取消 */
+  const hlBody = d.querySelector('.cmp-featured .cmp-item-body');
+  const tn = hlBody.querySelector('td').firstChild;
+  const rg = d.createRange();
+  rg.setStart(tn, 0); rg.setEnd(tn, 2);
+  const sel = w.getSelection();
+  sel.removeAllRanges(); sel.addRange(rg);
+  hlBody.dispatchEvent(new w.MouseEvent('mouseup', { bubbles: true }));
+  await new Promise(r => setTimeout(r, 30));
+  check('划词浮出四色工具条', d.querySelectorAll('.hl-toolbar .hl-dot').length, 4);
+  d.querySelector('.hl-toolbar .hl-dot-blue').dispatchEvent(new w.MouseEvent('click', { bubbles: true }));
+  check('点蓝色圆点应用高亮', d.querySelectorAll('.note-hl-blue').length >= 1, true);
+  const blueSpan = d.querySelector('.note-hl-blue');
+  blueSpan.dispatchEvent(new w.MouseEvent('click', { bubbles: true }));
+  check('点已有高亮弹换色条', d.querySelector('.hl-toolbar').classList.contains('hl-cancel-only'), true);
+  d.querySelector('.hl-toolbar .hl-dot-pink').dispatchEvent(new w.MouseEvent('click', { bubbles: true }));
+  check('换成粉色且无蓝色残留',
+    d.querySelectorAll('.note-hl-pink').length >= 1 && d.querySelectorAll('.note-hl-blue').length === 0, true);
+  d.querySelector('.note-hl-pink').dispatchEvent(new w.MouseEvent('click', { bubbles: true }));
+  d.querySelector('.hl-toolbar .hl-cancel').dispatchEvent(new w.MouseEvent('click', { bubbles: true }));
+  check('取消后粉色高亮消失', d.querySelectorAll('.note-hl-pink').length, 0);
   const search = d.getElementById('cmpSearch');
   search.value = '控制存储器';
   search.dispatchEvent(new w.Event('input', { bubbles: true }));

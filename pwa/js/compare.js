@@ -1,6 +1,6 @@
 /* 知识对比表页：专题表（compare_extra.json）+ 四科记忆卡表格卡（cards.json）。
- * 只读两个数据文件，不改任何本地学习数据；高亮存 localStorage，按「表 ID + 原文 + 第几次出现」锚定，
- * 不依赖行号，内容增删或行号漂移都不会错位。 */
+ * 只读两个数据文件，不改任何本地学习数据；高亮照搬笔记页四色（黄/绿/蓝/粉）：
+ * span.note-hl + 文本偏移 + 原文自愈，按表 ID 存 localStorage，不存行号。 */
 (function () {
     'use strict';
 
@@ -88,11 +88,35 @@
             + '<div class="cmp-item-body">' + sub + '</div></details>';
     }
 
-    function groupHtml(title, items, hint) {
+    function groupHtml(title, items, hint, id) {
         if (!items.length) return '';
-        return '<section class="cmp-group"><h2 class="cmp-group-title">' + esc(title)
+        return '<section class="cmp-group"' + (id ? ' id="' + esc(id) + '"' : '') + '><h2 class="cmp-group-title">' + esc(title)
             + '<span>' + esc(hint || (items.length + ' 组')) + '</span></h2>'
             + items.join('') + '</section>';
+    }
+
+    function renderToc(entries) {
+        var list = $('cmpTocList');
+        if (!list) return;
+        list.innerHTML = entries.map(function (e) {
+            return '<button type="button" data-goto="' + esc(e.id) + '">' + esc(e.title) + '</button>';
+        }).join('');
+        list.querySelectorAll('button').forEach(function (b) {
+            b.addEventListener('click', function () {
+                var target = $(b.dataset.goto);
+                if (target && target.scrollIntoView) target.scrollIntoView({ behavior: 'smooth', block: 'start' });
+                list.querySelectorAll('button').forEach(function (x) { x.classList.toggle('active', x === b); });
+                $('cmpToc').classList.remove('open');
+            });
+        });
+    }
+    function initToc() {
+        if (!$('cmpTocRail')) return;
+        $('cmpTocRail').addEventListener('click', function () { $('cmpToc').classList.toggle('open'); });
+        $('cmpTocClose').addEventListener('click', function () { $('cmpToc').classList.remove('open'); });
+        document.addEventListener('keydown', function (e) {
+            if (e.key === 'Escape') $('cmpToc').classList.remove('open');
+        });
     }
 
     function render() {
@@ -103,7 +127,8 @@
         var name = SUBJECTS.filter(function (s) { return s.key === subject; })[0].name;
         document.title = name + ' · 知识对比表 - 408刷题';
         $('cmpTitle').textContent = name + ' · 知识对比表';
-        var html = groupHtml('专题对比表', extras.map(extraHtml), extras.length + ' 张');
+        var toc = [{ id: 'cmp-g-featured', title: '专题对比表 (' + extras.length + ')' }];
+        var html = groupHtml('专题对比表', extras.map(extraHtml), extras.length + ' 张', 'cmp-g-featured');
         /* 同章节卡片合并到一个章节分组，不再重复标题。 */
         var groups = {}, order = [];
         cards.forEach(function (c) {
@@ -111,13 +136,16 @@
             if (!groups[ch]) { groups[ch] = []; order.push(ch); }
             groups[ch].push(cardHtml(c));
         });
-        order.forEach(function (ch) {
+        order.forEach(function (ch, i) {
             var n = groups[ch].length;
+            var gid = 'cmp-g-ch' + i;
+            toc.push({ id: gid, title: ch + ' (' + n + ')' });
             html += groupHtml(ch, groups[ch], n + ' 组 · '
                 + cards.filter(function (c) { return (c.chapter || '其它章节') === ch; })
-                    .reduce(function (a, c) { return a + c.tables.length; }, 0) + ' 张表');
+                    .reduce(function (a, c) { return a + c.tables.length; }, 0) + ' 张表', gid);
         });
         $('cmpBody').innerHTML = html || '<div class="cmp-empty">本科目暂无对比表</div>';
+        renderToc(toc);
         $('cmpStat').textContent = '共 ' + order.length + ' 个章节 · ' + cards.length + ' 组表格卡 · '
             + tableCount + ' 张表（含 ' + extras.length + ' 张专题表）';
         applyFilter();
@@ -139,145 +167,221 @@
         $('cmpFilterStat').textContent = query ? ('匹配 ' + shown + ' 组') : '';
     }
 
-    /* ---------- 文本锚点高亮：不存行号，只存表 ID + 原文 + 第几次出现 ---------- */
+    /* ---------- 四色划词高亮：照搬笔记页（span.note-hl + 文本偏移 + 原文自愈） ----------
+     * 条目 {id, start, end, color, text}，按表 ID 存 localStorage，不存行号。
+     * 偏移漂了用 text 在附近找回来；兼容旧版 {id, quote, nth}，还原时升级。 */
+    var HL_COLORS = ['yellow', 'green', 'blue', 'pink'];
     function loadHl() {
-        try { highlights = JSON.parse(localStorage.getItem(HL_KEY) || '[]') || []; }
-        catch (e) { highlights = []; }
+        try {
+            var raw = JSON.parse(localStorage.getItem(HL_KEY) || '[]') || [];
+            highlights = raw.map(function (it) {
+                if (it && it.quote && typeof it.nth === 'number') {
+                    return { id: it.id, text: it.quote, start: -1, end: -1, color: 'yellow' };
+                }
+                return it;
+            });
+        } catch (e) { highlights = []; }
     }
     function saveHl() {
         try { localStorage.setItem(HL_KEY, JSON.stringify(highlights)); } catch (e) { /* 隐私模式忽略 */ }
     }
-    function textIndex(root) {
-        var walker = document.createTreeWalker(root, NodeFilter.SHOW_TEXT, {
-            acceptNode: function (n) {
-                if (!n.nodeValue || !n.nodeValue.trim()) return NodeFilter.FILTER_REJECT;
-                if (n.parentElement && n.parentElement.closest('.cmp-hl')) return NodeFilter.FILTER_REJECT;
-                return NodeFilter.FILTER_ACCEPT;
-            }
-        });
-        var nodes = [], str = '', parts = [];
-        while (walker.nextNode()) {
-            var n = walker.currentNode;
-            nodes.push(n);
-            parts.push({ node: n, start: str.length, end: str.length + n.nodeValue.length });
-            str += n.nodeValue;
-        }
-        return { str: str, parts: parts };
+    function cleanTextOf(root) {
+        var walker = document.createTreeWalker(root, NodeFilter.SHOW_TEXT, null);
+        var str = '';
+        while (walker.nextNode()) str += walker.currentNode.nodeValue;
+        return str;
     }
-    function wrapQuote(root, quote, nth) {
-        var idx = textIndex(root), from = -1, hit = -1;
-        while ((from = idx.str.indexOf(quote, from + 1)) !== -1) {
-            if (hit === nth) break;
-            hit += 1;
+    /* 选区端点相对 root 的纯文本字符偏移，口径与 cleanTextOf / wrapRange 一致。 */
+    function offsetInRoot(root, container, offset) {
+        var target = container.nodeType === 3 ? container : (container.childNodes[offset] || null);
+        var walker = document.createTreeWalker(root, NodeFilter.SHOW_TEXT, null);
+        var pos = 0, node;
+        while ((node = walker.nextNode())) {
+            if (container.nodeType === 3) {
+                if (node === container) return pos + offset;
+            } else if (target && (target === node || (target.contains && target.contains(node)))) {
+                return pos;
+            }
+            pos += node.nodeValue.length;
         }
-        if (from < 0 || hit !== nth) return false;
-        var end = from + quote.length;
-        idx.parts.forEach(function (p) {
-            var a = Math.max(from, p.start), b = Math.min(end, p.end);
-            if (b <= a) return;
-            var t = p.node.nodeValue;
-            var before = t.slice(0, a - p.start), mid = t.slice(a - p.start, b - p.start), after = t.slice(b - p.start);
-            var parent = p.node.parentNode;
-            if (!parent) return;
-            if (before) parent.insertBefore(document.createTextNode(before), p.node);
-            var mark = document.createElement('mark');
-            mark.className = 'cmp-hl';
-            mark.dataset.cmpId = root.closest('.cmp-item').dataset.cmpId;
-            mark.dataset.cmpQuote = quote;
-            mark.dataset.cmpNth = String(nth);
-            mark.textContent = mid;
-            parent.insertBefore(mark, p.node);
-            if (after) parent.insertBefore(document.createTextNode(after), p.node);
-            parent.removeChild(p.node);
-        });
-        return true;
+        return pos;
+    }
+    /* 把 [start,end) 的每段文本逐片包进 span，支持跨内联标签（如 .cmp-key 加粗）。 */
+    function wrapRange(root, start, end, cls, ds) {
+        var walker = document.createTreeWalker(root, NodeFilter.SHOW_TEXT, null);
+        var pos = 0, node, pieces = [];
+        while ((node = walker.nextNode())) {
+            var len = node.nodeValue.length, ns = pos, ne = pos + len;
+            pos = ne;
+            if (ne <= start || ns >= end) continue;
+            pieces.push({ node: node, s: Math.max(start, ns) - ns, e: Math.min(end, ne) - ns });
+        }
+        for (var i = pieces.length - 1; i >= 0; i -= 1) {
+            var p = pieces[i], range = document.createRange();
+            range.setStart(p.node, p.s);
+            range.setEnd(p.node, p.e);
+            var span = document.createElement('span');
+            span.className = cls;
+            if (ds) { span.dataset.start = ds.start; span.dataset.color = ds.color; }
+            range.surroundContents(span);
+        }
+    }
+    function bodyOf(n) {
+        var el = n && (n.nodeType === 1 ? n : n.parentElement);
+        return el ? el.closest('.cmp-item-body') : null;
     }
     function reapplyHighlights() {
         if (!highlights.length) return;
+        var byId = {}, changed = false;
+        highlights.forEach(function (it) { (byId[it.id] = byId[it.id] || []).push(it); });
         $('cmpBody').querySelectorAll('.cmp-item').forEach(function (item) {
-            var id = item.dataset.cmpId;
-            highlights.filter(function (h) { return h.id === id; }).forEach(function (h) {
-                var root = item.querySelector('.cmp-item-body');
-                if (root) wrapQuote(root, h.quote, h.nth);
+            var list = byId[item.dataset.cmpId];
+            var body = list && item.querySelector('.cmp-item-body');
+            if (!body) return;
+            var full = cleanTextOf(body);
+            list.sort(function (a, b) { return a.start - b.start; });
+            list.forEach(function (it) {
+                var start = it.start, end = it.end;
+                if (start < 0 || end <= start || full.slice(start, end) !== it.text) {
+                    if (!it.text) return;
+                    var near = full.indexOf(it.text, Math.max(0, start - 500));
+                    var idx = (near >= 0 && near <= start + 5000) ? near : full.indexOf(it.text);
+                    if (idx < 0) return;
+                    start = idx; end = idx + it.text.length;
+                    it.start = start; it.end = end; changed = true;
+                }
+                wrapRange(body, start, end, 'note-hl note-hl-' + it.color, { start: start, color: it.color });
             });
         });
+        if (changed) saveHl();
     }
-    function selectedInfo() {
+
+    var hlToolbar = null, hlMouseupTimer = null;
+    function hideHlToolbar() { if (hlToolbar) { hlToolbar.remove(); hlToolbar = null; } }
+    function colorDots(cur) {
+        return HL_COLORS.map(function (c) {
+            return '<span class="hl-dot hl-dot-' + c + (c === cur ? ' hl-dot-cur' : '')
+                + '" data-color="' + c + '" title="' + (cur ? '换成' : '') + c + '高亮"></span>';
+        }).join('');
+    }
+    function placeHlToolbar(rect, only) {
+        hlToolbar.className = 'hl-toolbar' + (only ? ' hl-cancel-only' : '');
+        document.body.appendChild(hlToolbar);
+        hlToolbar.style.top = (window.scrollY + rect.top - hlToolbar.offsetHeight - 8) + 'px';
+        hlToolbar.style.left = (window.scrollX + rect.left) + 'px';
+    }
+    function showHlToolbar() {
+        if (hlToolbar && hlToolbar.classList.contains('hl-cancel-only')) return;
         var sel = window.getSelection();
-        if (!sel || sel.isCollapsed || !sel.rangeCount) return null;
-        var quote = sel.toString().trim(); /* 保留原始空白，按原文锚定；不做行号映射 */
-        if (quote.length < 2 || quote.length > 300) return null;
-        var node = sel.anchorNode;
-        var el = node && (node.nodeType === 1 ? node : node.parentElement);
-        var item = el && el.closest('.cmp-item');
-        var body = item && item.querySelector('.cmp-item-body');
-        if (!body || !body.contains(sel.focusNode)) return null;
-        var range = sel.getRangeAt(0);
-        /* 选区起点之前同文串出现几次，就是本次的 nth；不用行号。 */
-        var pre = range.cloneRange();
-        pre.selectNodeContents(body);
-        pre.setEnd(range.startContainer, range.startOffset);
-        var prefix = pre.toString(), before = 0, p = -1;
-        while ((p = prefix.indexOf(quote, p + 1)) !== -1) before += 1;
-        return { id: item.dataset.cmpId, quote: quote, nth: before, rect: range.getBoundingClientRect() };
+        if (!sel || sel.isCollapsed || !sel.rangeCount) { hideHlToolbar(); return; }
+        var range = sel.getRangeAt(0), body = bodyOf(range.startContainer);
+        if (!body || bodyOf(range.endContainer) !== body) { hideHlToolbar(); return; }
+        var text = sel.toString();
+        if (text.trim().length < 2 || text.length > 300) { hideHlToolbar(); return; }
+        hideHlToolbar();
+        hlToolbar = document.createElement('div');
+        hlToolbar.innerHTML = colorDots('') + '<span class="hl-cancel" title="取消高亮">✕</span>';
+        placeHlToolbar(range.getBoundingClientRect(), false);
+        hlToolbar.querySelectorAll('.hl-dot').forEach(function (dot) {
+            dot.addEventListener('click', function () { applyHighlight(body, range, dot.dataset.color); });
+        });
+        hlToolbar.querySelector('.hl-cancel').addEventListener('click', function () {
+            window.getSelection().removeAllRanges();
+            hideHlToolbar();
+        });
     }
-    function findItem(id) {
-        var list = $('cmpBody').querySelectorAll('.cmp-item');
-        for (var i = 0; i < list.length; i += 1) if (list[i].dataset.cmpId === id) return list[i];
-        return null;
+    function showHlCancelFor(span) {
+        clearTimeout(hlMouseupTimer);
+        hideHlToolbar();
+        var cur = span.dataset.color || '';
+        hlToolbar = document.createElement('div');
+        hlToolbar.innerHTML = colorDots(cur) + '<span class="hl-cancel" title="取消高亮">✕ 取消高亮</span>';
+        placeHlToolbar(span.getBoundingClientRect(), true);
+        hlToolbar.querySelectorAll('.hl-dot').forEach(function (dot) {
+            dot.addEventListener('click', function () {
+                if (dot.dataset.color === cur) { hideHlToolbar(); return; }
+                changeHlColor(span, dot.dataset.color);
+                hideHlToolbar();
+            });
+        });
+        hlToolbar.querySelector('.hl-cancel').addEventListener('click', function () {
+            removeHighlight(span);
+            hideHlToolbar();
+        });
+    }
+    function applyHighlight(body, range, color) {
+        var start = offsetInRoot(body, range.startContainer, range.startOffset);
+        var end = offsetInRoot(body, range.endContainer, range.endOffset);
+        if (end <= start) { hideHlToolbar(); return; }
+        var item = body.closest('.cmp-item');
+        highlights.push({ id: item.dataset.cmpId, start: start, end: end, color: color, text: range.toString() });
+        wrapRange(body, start, end, 'note-hl note-hl-' + color, { start: start, color: color });
+        window.getSelection().removeAllRanges();
+        hideHlToolbar();
+        saveHl();
+    }
+    /* 同一条高亮跨单元格会拆成多个 span，按 id + start + 旧色一起改，避免残留。 */
+    function changeHlColor(span, newColor) {
+        var id = span.closest('.cmp-item').dataset.cmpId;
+        var start = +span.dataset.start, oldColor = span.dataset.color;
+        highlights.forEach(function (it) {
+            if (it.id === id && it.start === start && it.color === oldColor) it.color = newColor;
+        });
+        span.closest('.cmp-item').querySelectorAll('.note-hl').forEach(function (s) {
+            if (+s.dataset.start === start && s.dataset.color === oldColor) {
+                s.dataset.color = newColor;
+                s.classList.remove('note-hl-' + oldColor);
+                s.classList.add('note-hl-' + newColor);
+            }
+        });
+        saveHl();
+    }
+    function removeHighlight(span) {
+        var item = span.closest('.cmp-item'), id = item.dataset.cmpId;
+        var start = +span.dataset.start, color = span.dataset.color;
+        highlights = highlights.filter(function (it) {
+            return !(it.id === id && it.start === start && it.color === color);
+        });
+        item.querySelectorAll('.note-hl').forEach(function (s) {
+            if (+s.dataset.start !== start || s.dataset.color !== color) return;
+            var p = s.parentNode;
+            while (s.firstChild) p.insertBefore(s.firstChild, s);
+            p.removeChild(s);
+            p.normalize();
+        });
+        saveHl();
     }
     function initHighlight() {
         loadHl();
-        var btn = $('cmpHlBtn'), pending = null;
-        document.addEventListener('mouseup', function (e) {
-            if (e.target.closest && e.target.closest('#cmpHlBtn')) return;
-            var info = selectedInfo();
-            if (!info) { btn.classList.remove('show'); pending = null; return; }
-            pending = info;
-            btn.style.left = Math.max(8, Math.min(window.innerWidth - 100, info.rect.left + info.rect.width / 2 - 42)) + 'px';
-            btn.style.top = Math.max(8, info.rect.top - 40) + 'px';
-            btn.classList.add('show');
-        });
-        btn.addEventListener('mousedown', function (e) { e.preventDefault(); });
-        btn.addEventListener('click', function () {
-            if (!pending) return;
-            var h = { id: pending.id, quote: pending.quote, nth: pending.nth };
-            var exists = highlights.some(function (x) { return x.id === h.id && x.quote === h.quote && x.nth === h.nth; });
-            var item = findItem(h.id);
-            var ok = item && wrapQuote(item.querySelector('.cmp-item-body'), h.quote, h.nth);
-            if (ok && !exists) { highlights.push(h); saveHl(); }
-            window.getSelection().removeAllRanges();
-            btn.classList.remove('show');
-            pending = null;
-        });
         $('cmpBody').addEventListener('click', function (e) {
-            var mark = e.target.closest && e.target.closest('mark.cmp-hl');
-            if (!mark) return;
-            var id = mark.dataset.cmpId, quote = mark.dataset.cmpQuote, nth = Number(mark.dataset.cmpNth || 0);
-            var i = -1;
-            highlights.forEach(function (h, k) { if (i < 0 && h.id === id && h.quote === quote && h.nth === nth) i = k; });
-            if (i >= 0) { highlights.splice(i, 1); saveHl(); }
-            /* 跨单元格的同一条高亮会拆成多个 mark，点击一次全撤。 */
-            $('cmpBody').querySelectorAll('mark.cmp-hl').forEach(function (m) {
-                if (m.dataset.cmpId !== id || m.dataset.cmpQuote !== quote || Number(m.dataset.cmpNth || 0) !== nth) return;
-                var parent = m.parentNode;
-                parent.insertBefore(document.createTextNode(m.textContent), m);
-                parent.removeChild(m);
-            });
+            var span = e.target.closest && e.target.closest('.note-hl');
+            if (span) { e.stopPropagation(); showHlCancelFor(span); }
+        });
+        $('cmpBody').addEventListener('mouseup', function () {
+            clearTimeout(hlMouseupTimer);
+            hlMouseupTimer = setTimeout(showHlToolbar, 0);
+        });
+        document.addEventListener('mousedown', function (e) {
+            if (hlToolbar && !hlToolbar.contains(e.target)) hideHlToolbar();
         });
         $('cmpHlClear').addEventListener('click', function () {
-            highlights = highlights.filter(function (h) { return !findItem(h.id); });
+            var ids = {};
+            $('cmpBody').querySelectorAll('.cmp-item').forEach(function (it) { ids[it.dataset.cmpId] = 1; });
+            highlights = highlights.filter(function (h) { return !ids[h.id]; });
             saveHl();
-            $('cmpBody').querySelectorAll('mark.cmp-hl').forEach(function (m) {
-                var p = m.parentNode;
-                p.insertBefore(document.createTextNode(m.textContent), m);
-                p.removeChild(m);
+            $('cmpBody').querySelectorAll('.note-hl').forEach(function (s) {
+                var p = s.parentNode;
+                while (s.firstChild) p.insertBefore(s.firstChild, s);
+                p.removeChild(s);
+                p.normalize();
             });
+            hideHlToolbar();
         });
     }
 
     function init() {
         renderTabs();
+        initToc();
         initHighlight();
         $('cmpSearch').addEventListener('input', function (e) {
             query = e.target.value.trim().toLowerCase();
