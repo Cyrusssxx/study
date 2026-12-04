@@ -276,6 +276,35 @@ const DAY = 86400000;
     && q45.an.includes('<li>P1:90') && q45.an.includes('<li>P3:140') && q45.an.includes('<li>P4:20')
     && !q45.an.includes('P2:10'), true);
 
+  console.log('\n--- 六·五、2026 全卷题干按官方公布版精校 ---');
+  const qByNo = n => real26.items.find(it => it.i === n).q;
+  check('1 题按原卷：线性表 n(n≥3) + 一定会移动多个元素',
+    qByNo(1).includes('线性表 L 含有 n(n≥3) 个元素') && qByNo(1).includes('一定会移动多个元素'), true);
+  check('4 题按原卷：5 棵树结点数 2,3,4,5,7',
+    qByNo(4).includes('结点个数分别是 2,3,4,5,7'), true);
+  check('15 题 D 选项为 0F02 0014H',
+    real26.items.find(it => it.i === 15).o[3], '0F02 0014H');
+  check('22 题 B 选项为中断判优',
+    real26.items.find(it => it.i === 22).o[1], '中断判优');
+  check('30 题按原卷：共享页 S / PT1 PT2 / VA1 VA2',
+    qByNo(30).includes('共享一个页 S') && qByNo(30).includes('PT1 和 PT2'), true);
+  check('32 题按原卷：鼠标中断处理程序四个选项',
+    real26.items.find(it => it.i === 32).o[3], '将输入数据从设备接口的数据寄存器传送到内核数据区');
+  check('41 题按原卷：BinTNode / BTree / searchX',
+    qByNo(41).includes('} BinTNode;') && qByNo(41).includes('typedef BinTNode *BTree;')
+    && qByNo(41).includes('void searchX(BTree root, int k)'), true);
+  const q44 = qByNo(44);
+  check('44 题含图右下角注：busA/busB/RegWr',
+    q44.includes('注：busA=R[ra],busB=R[rb],R[rw]=busW') && q44.includes('GPRs 可写入信息'), true);
+  check('44 题控制信号大小写按原卷',
+    q44.includes('MARsrc、ALUA src、ALUB src') && !q44.includes('MARSrC'), true);
+  check('44 题设问（2）含「控制信号 ExtOP」', q44.includes('控制信号 ExtOP 至少有几位'), true);
+  check('47 题补齐 AI 算力背景段',
+    qByNo(47).includes('人工智能 AI 是引领未来的战略性技术')
+    && qByNo(47).includes('算力调度平台聚合各地'), true);
+  check('2026 全卷 47 题题干非空', real26.items.every(it => (it.q || '').length > 10), true);
+  check('2026 选择题选项均非空', real26.items.filter(it => it.t === 1).every(it => Array.isArray(it.o) && it.o.length === 4), true);
+
   console.log('\n--- 七、源码护栏 ---');
   check('真题反查正则覆盖年份与 mock',
     BACKEND_SRC.includes('mock[\\w-]+') && BACKEND_SRC.includes('const ZT_ID_RE ='), true);
