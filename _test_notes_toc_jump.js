@@ -26,7 +26,7 @@ async function waitFor(fn, tries = 100, step = 50) {
 const NOTES = JSON.stringify({
   title: '测试笔记', source: 'test', chapters: [{
     chapter: '第1章 绪论', sections: [
-      { section: '1.1 有子节的节', html: '<p>正文一</p>', subsections: [{ section: '1.1.1 小节甲', html: '<p>甲</p>' }] },
+      { section: '1.1 有子节的节', html: '<p>正文一</p>', subsections: [{ section: '1.1.1 小节甲', html: '<h4>一、甲上</h4><p>甲</p><h4>二、甲下</h4><p>乙</p>', tocAnchors: [{ label: '① 甲上', match: '一、甲上' }, { label: '② 甲下', match: '二、甲下' }] }] },
       { section: '1.2 无子节的节', html: '<p>正文二</p>' }
     ]
   }]
@@ -52,6 +52,28 @@ const NOTES = JSON.stringify({
     /smoothScrollToEl\(target, 'start'\)/.test(src), true);
   check('restoreScroll 补偿检测"用户已挪走则停止"', /if \(Math\.abs\(window\.scrollY - lastSet\) > 4\) return;/.test(common), true);
   check('restoreScroll 暴露取消句柄 __psCancelRestore', /window\.__psCancelRestore = \(\) =>/.test(common), true);
+
+  console.log('\n▸ 虚拟三级目录（锚点只跳 h4，不生成新小节）');
+  const css = fs.readFileSync(path.join(ROOT, 'pwa/css/style.css'), 'utf8');
+  check('目录渲染 tocAnchors 为三级锚点', /s\.tocAnchors && s\.tocAnchors\.length/.test(src) && /class="notes-toc-anchor" data-sec="\$\{escAttr\(s\.section\)\}" data-anchor="\$\{escAttr\(a\.match\)\}"/.test(src), true);
+  check('锚点点击走 jumpToAnchor，不误走小节跳转', /const anchorLink = e\.target\.closest\('\.notes-toc-anchor'\);[\s\S]{0,160}?jumpToAnchor\(anchorLink\.dataset\.sec, anchorLink\.dataset\.anchor, anchorLink\)/.test(src), true);
+  check('锚点按 h4 文本前缀定位', /findAnchorHeading\(sec, match\)/.test(src) && /normH4Text\(h\)\.startsWith\(match\)/.test(src), true);
+  check('锚点独立样式落在 #notesToc 内', /#notesToc \.notes-toc-anchor \{/.test(css) && /#notesToc \.notes-toc-anchor\.active \{/.test(css), true);
+  const osNotes = JSON.parse(fs.readFileSync(path.join(ROOT, 'pwa/data/notes/os_notes.json'), 'utf8'));
+  const osAnchored = [];
+  osNotes.chapters.forEach(ch => (ch.sections || []).forEach(sec => (sec.subsections || []).forEach(sub => {
+    if (sub.tocAnchors) osAnchored.push(sub);
+  })));
+  check('OS 只有两个小节挂锚点', osAnchored.length, 2);
+  check('4.2.6 / 4.2.10 各 4 条锚点', osAnchored.map(s => s.tocAnchors.length).join(','), '4,4');
+  const badAnchors = [];
+  osAnchored.forEach(sub => {
+    const hs = Array.from(sub.html.matchAll(/<h4[^>]*>([\s\S]*?)<\/h4>/g))
+      .map(m => m[1].replace(/<[^>]+>/g, '').replace(/\s+/g, ' ').trim());
+    sub.tocAnchors.forEach(a => { if (!hs.some(h => h.startsWith(a.match))) badAnchors.push(sub.section + ' :: ' + a.match); });
+  });
+  check('每条锚点都能命中正文 h4', badAnchors.join(' | '), '');
+  check('锚点小节正文 h4 仍在（行号载体未动）', osAnchored.every(s => (s.html.match(/<h4/g) || []).length >= 4), true);
 
   console.log('\n▸ 动态（jsdom 模拟点击）');
   let html = src.replace(/<script src="([^"]+)"[^>]*><\/script>/g, (m, s) => {
@@ -119,7 +141,21 @@ const NOTES = JSON.stringify({
   await sleep(30);
   check('点击章标题触发滚动', scrollCalls.length > 0, true);
 
-  // ⑤ 跳转后恢复追滚被取消：restoreScroll 的 retry 不再拽回旧位置
+  // ⑤ 虚拟三级目录：点锚点只滚到 h4，不生成新的小节容器
+  scrollCalls.length = 0;
+  const anchor = d.querySelector('.notes-toc-anchor');
+  check('三级锚点已渲染', !!anchor, true);
+  const subCountBefore = d.querySelectorAll('.notes-sub').length;
+  const h4CountBefore = d.querySelectorAll('.notes-sub h4').length;
+  anchor && anchor.click();
+  await sleep(30);
+  check('锚点点击触发滚动', scrollCalls.length > 0, true);
+  check('锚点滚动仍带 84px 顶栏偏移', scrollCalls.length && scrollCalls[0].top, 416);
+  check('锚点点击后自身 active', anchor && anchor.classList.contains('active'), true);
+  check('锚点点击不新增 .notes-sub', d.querySelectorAll('.notes-sub').length, subCountBefore);
+  check('锚点点击不改正文 h4 数量', d.querySelectorAll('.notes-sub h4').length, h4CountBefore);
+
+  // ⑥ 跳转后恢复追滚被取消：restoreScroll 的 retry 不再拽回旧位置
   // 注意：common.js 的 PS 是内联脚本顶层 const（不在 window 上），用 eval 取
   w.sessionStorage.setItem('ps_scroll_notes.html', '1234');
   scrollCalls.length = 0;

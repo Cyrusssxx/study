@@ -332,6 +332,8 @@
                 smoothScrollToEl(target, 'start');   // 带顶栏偏移的平滑滚动
             }
             tocLinks.forEach(l => l.classList.toggle('active', l.dataset.sec === target.dataset.sec));
+            clearTocAnchorActive();
+            syncTocAnchorActive(target.classList.contains('notes-sub') ? target.dataset.sec : '');
             // 目录侧栏跟随：收起则展开；高亮项滚动到目录可视区中部
             const layout = document.getElementById('notesLayout');
             if (layout && layout.classList.contains('notes-toc-collapsed')) {
@@ -353,6 +355,49 @@
                 void target.offsetWidth;
                 target.classList.add('goto-highlight');
             }
+        }
+
+        // 虚拟三级目录：锚点直接指向小节里已有的 h4，不新建 .notes-sub。
+        // 这样正文行号、行级批注/高亮、题库 section 引用、章节映射全部保持不变。
+        const normH4Text = el => (el.textContent || '').replace(/\s+/g, ' ').trim();
+        function findAnchorHeading(sec, match) {
+            const subEl = document.querySelector(`.notes-sub[data-sec="${CSS.escape(sec)}"]`);
+            if (!subEl) return null;
+            return Array.from(subEl.querySelectorAll('h4')).find(h => normH4Text(h).startsWith(match)) || null;
+        }
+        function clearTocAnchorActive() {
+            document.querySelectorAll('.notes-toc-anchor.active').forEach(a => a.classList.remove('active'));
+        }
+        function syncTocAnchorActive(sec) {
+            clearTocAnchorActive();
+            const toc = document.getElementById('notesToc');
+            if (!toc || !sec) return;
+            const box = toc.querySelector(`.notes-toc-sub[data-sec="${CSS.escape(sec)}"] + .notes-toc-anchors`);
+            if (!box) return;
+            const links = Array.from(box.querySelectorAll('.notes-toc-anchor'));
+            if (!links.length) return;
+            let idx = -1;
+            links.forEach((a, i) => {
+                const h = findAnchorHeading(sec, a.dataset.anchor);
+                if (h && h.getBoundingClientRect().top <= 90) idx = i;
+            });
+            if (idx >= 0) links[idx].classList.add('active');
+        }
+        function jumpToAnchor(sec, match, link) {
+            cancelScrollRestore();
+            expandTocSec(sec);
+            const h = findAnchorHeading(sec, match);
+            if (!h) return;
+            smoothScrollToEl(h, 'start');
+            clearTocAnchorActive();
+            link.classList.add('active');
+            requestAnimationFrame(() => {
+                const toc = document.getElementById('notesToc');
+                if (!toc) return;
+                const tr = toc.getBoundingClientRect(), lr = link.getBoundingClientRect();
+                if (lr.top < tr.top + 8 || lr.bottom > tr.bottom - 8)
+                    toc.scrollTop += lr.top - tr.top - tr.height / 2 + lr.height;
+            });
         }
 
         // ---------- 目录小节列表：展开/收起 + 状态记忆 ----------
@@ -523,6 +568,7 @@
             const hlName = tsub ? tsub.dataset.sec : (tsec ? tsec.dataset.sec : '');
             if (hlName) document.querySelectorAll('.notes-toc-sec, .notes-toc-sub').forEach(l =>
                 l.classList.toggle('active', l.dataset.sec === hlName));
+            syncTocAnchorActive(hlName);
             return true;
         }
 
@@ -779,7 +825,11 @@
                     toc += `<a class="notes-toc-sec${secCls}" data-sec="${escAttr(sec.section)}" title="${escAttr(sec.section)}"${hasSub ? ' data-hassub="1"' : ''}>${hasSub ? '<span class="toc-sec-arrow">▾</span>' : ''}${sec.section}</a>`;
                     if (hasSub) {
                         toc += `<div class="notes-toc-subs">` + subs.map(s =>
-                            `<a class="notes-toc-sub${s.important ? ' notes-toc-sub-strong' : ''}${s.core ? ' notes-toc-sub-core' : ''}${isNewPoint(s.section) ? ' notes-toc-sub-new' : ''}" data-sec="${escAttr(s.section)}" title="${escAttr(s.section)}">${s.section}</a>`
+                            `<a class="notes-toc-sub${s.important ? ' notes-toc-sub-strong' : ''}${s.core ? ' notes-toc-sub-core' : ''}${isNewPoint(s.section) ? ' notes-toc-sub-new' : ''}" data-sec="${escAttr(s.section)}" title="${escAttr(s.section)}">${s.section}</a>` +
+                            (s.tocAnchors && s.tocAnchors.length
+                                ? `<div class="notes-toc-anchors">` + s.tocAnchors.map(a =>
+                                    `<a class="notes-toc-anchor" data-sec="${escAttr(s.section)}" data-anchor="${escAttr(a.match)}" title="${escAttr(a.label)}">${escAttr(a.label)}</a>`
+                                ).join('') + `</div>` : '')
                         ).join('') + `</div>`;
                     }
                     skeleton += `<div class="notes-sec-slot" data-i="${flat.length}"></div>`;
@@ -890,6 +940,12 @@
                     if (arrowSec && arrowSec.dataset.hassub) toggleTocSec(arrowSec);
                     return;
                 }
+                const anchorLink = e.target.closest('.notes-toc-anchor');
+                if (anchorLink) {
+                    ensureSecRendered(anchorLink.dataset.sec);
+                    jumpToAnchor(anchorLink.dataset.sec, anchorLink.dataset.anchor, anchorLink);
+                    return;
+                }
                 const subLink = e.target.closest('.notes-toc-sub');
                 if (subLink) { ensureSecRendered(subLink.dataset.sec); jumpTo(subLink.dataset.sec, false); return; }
                 const secLink = e.target.closest('.notes-toc-sec');
@@ -956,6 +1012,9 @@
                     if (!activeEl) return;
                     const sec = activeEl.dataset.sec;
                     tocLinks.forEach(l => l.classList.toggle('active', l.dataset.sec === sec));
+                    // _test_toc_follow 只 eval 这段跟随逻辑，锚点函数不在同一作用域；
+                    // 用 typeof 兜底，测试片段和整页行为一致。
+                    if (typeof syncTocAnchorActive === 'function') syncTocAnchorActive(sec);
                     if (!followBox || (!force && Date.now() < tocUserScrollUntil)) return;
                     if (followLayout && followLayout.classList.contains('notes-toc-collapsed')) return;
                     let link = followBox.querySelector('.notes-toc-sub.active, .notes-toc-sec.active');
