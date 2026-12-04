@@ -333,14 +333,25 @@ body {
     gap: 8px;
 }
 
-/* 科目卡内：知识笔记 / 思维导图 入口框 */
+/* 科目卡内：知识笔记 / 配图 / 导图 / 对比表 入口框。
+   两列等宽对齐；按钮数为奇数时最后一个占满整行（CO 卡有第 5 个「数据通路图」）。 */
 .card-note-row {
     margin-top: 14px;
     padding-top: 12px;
     border-top: 1px dashed var(--border);
-    display: flex;
-    flex-wrap: wrap;
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
     gap: 8px;
+}
+.card-note-row .btn {
+    width: 100%;
+    padding: 8px 6px;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+.card-note-row .btn:last-child:nth-child(odd) {
+    grid-column: 1 / -1;
 }
 
 .btn-note {
