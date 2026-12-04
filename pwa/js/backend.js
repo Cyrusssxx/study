@@ -81,12 +81,76 @@ function resetQuestionCache(key) {
     }
 }
 
+// ==================== 真题合成 id → 题目（2026-12-04） ====================
+// 真题页（zhenti.html）里没映射到题库的题，交互 id 形如 os_zt2026_15 / ds_ztmock1019_3。
+// 这些 id 写进收藏/不熟/不会表后，抽题时 getQuestionById 查四科题库必然落空 → 永远抽不到。
+// 这里加一条反查通道：从 data/zt/zt_<year>.json 读回原题，转成题库题格式。
+// 只处理选择题（t=1），大题（t=2/3）没有 ABCD 选项不进抽题池。
+// 注意 iid 里模拟卷是 mock 名（ztmock1019 / ztmock1），真题是四位年份。
+const ZT_ID_RE = /^([a-z]{2})_zt(\d{4}|mock[\w-]+)_(\d+)$/;
+const _ztCache = {};   // {year: Map(题号 → 转换后的题)}
+
+async function loadZtQuestions(year) {
+    if (_ztCache[year]) return _ztCache[year];
+    const idx = new Map();
+    try {
+        const resp = await fetch(`data/zt/zt_${year}.json`);
+        if (!resp.ok) throw new Error('zt ' + resp.status);
+        const data = await resp.json();
+        for (const it of (data.items || [])) {
+            if (it.t !== 1 || !Array.isArray(it.o) || it.o.length < 2) continue;  // 只选择题
+            const opts = {};
+            LETTERS.forEach((L, i) => { if (it.o[i] != null) opts[L] = it.o[i]; });
+            if (!it.a || !opts[it.a]) continue;
+            idx.set(String(it.i), {
+                id: `${it.sid}_zt${year}_${it.i}`,
+                number: Number(it.i) || 0,
+                content: it.q || '',
+                options: opts,
+                answer: String(it.a).toUpperCase(),
+                explanation: it.an || '',
+                chapter: '', section: '',
+                is_real_exam: /^\d{4}$/.test(year),
+                exam_year: /^\d{4}$/.test(year) ? Number(year) : null,
+                zt_source: true, zt_year: year, zt_no: Number(it.i)
+            });
+        }
+    } catch (e) {
+        console.warn('真题反查失败 zt_' + year, e);
+    }
+    _ztCache[year] = idx;
+    return idx;
+}
+
+const LETTERS = ['A', 'B', 'C', 'D'];
+
+// 标记表（收藏 / 不熟 / 不会）added_at → 毫秒。字符串 'YYYY-MM-DD HH:MM:SS' 或数字时间戳都吃。
+function markAddedMs(row) {
+    if (!row) return 0;
+    const v = row.added_at;
+    if (typeof v === 'number') return v;
+    const s = String(v || '').slice(0, 19).replace(' ', 'T');
+    const t = s ? new Date(s).getTime() : NaN;
+    return isNaN(t) ? 0 : t;
+}
+
+// 真题合成 id 的「标记后冷静期」：默认 2 天，从 added_at 起算。
+// 只对真题合成 id 生效（题库题沿用既有规则，不能被这条改口径）。
+const ZT_MARK_FREEZE_DAYS = 2;
+const ZT_MARK_FREEZE_MS = ZT_MARK_FREEZE_DAYS * 86400000;
+
 async function getQuestionById(qid) {
     const key = String(qid || '').split('_')[0];
     if (!SUBJECTS[key]) return null;
     if (!_qIndex[key]) await loadQuestions(key);
     const idx = _qIndex[key];
-    return (idx && idx.get(qid)) || null;
+    const hit = (idx && idx.get(qid)) || null;
+    if (hit) return hit;
+    // 题库查不到 → 真题合成 id 反查（收藏/不熟/不会的真题选择题靠这条进池）
+    const m = ZT_ID_RE.exec(String(qid || ''));
+    if (!m || m[1] !== key) return null;
+    const ztIdx = await loadZtQuestions(m[2]);
+    return ztIdx.get(m[3]) || null;
 }
 
 // 题量元数据：首页 /api/stats 只需各科总题数画进度条，无需整份题库。
@@ -1731,9 +1795,28 @@ async function examApi(action, body, arg) {
                 const markIds = (await dbAll('redo')).filter(r => !r.mastered).map(r => r.question_id);
                 qids = [...new Set([...wrongIds, ...(await activeMarkIds()), ...markIds])];
             }
+            // 真题合成 id 的冷静闸门：收藏 / 不熟 / 不会 标记后 2 天内不进抽题池，
+            // 第 3 天起放行。取三种标记里最早的一次 added_at（任一标记新都重新冷静）。
+            // 题库题（os_0653 等）不受影响，仍按各自规则。
+            const ztFrozen = new Map();
+            for (const store of ['favorites', 'unfamiliar', 'dontknow']) {
+                for (const r of await dbAll(store)) {
+                    if (!ZT_ID_RE.test(String(r.question_id || ''))) continue;
+                    const t = markAddedMs(r);
+                    if (!t) continue;
+                    const prev = ztFrozen.get(r.question_id);
+                    if (!prev || t < prev) ztFrozen.set(r.question_id, t);
+                }
+            }
+            const ztReady = qid => {
+                if (!ZT_ID_RE.test(String(qid || ''))) return true;
+                const t = ztFrozen.get(qid);
+                return !t || (Date.now() - t) >= ZT_MARK_FREEZE_MS;
+            };
             for (const qid of qids) {
                 const subj = String(qid || '').split('_')[0];
                 if (!SUBJECTS[subj] || !poolBySub[subj]) continue;
+                if (!ztReady(qid)) continue;
                 const q = await getQuestionById(qid);
                 if (q && q.answer) poolBySub[subj].push(q);
             }

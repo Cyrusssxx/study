@@ -1,0 +1,172 @@
+// 真题页标记的选择题进模拟考抽题池 回归测试（2026-12-04）
+//
+// 用户规则：
+//   1) 真题页（zhenti.html）标了 收藏/不熟/不会 的选择题（合成 id os_zt2026_15 等）要能进模拟考抽题；
+//   2) 标记后冷静 2 天：added_at 起 2 天内不抽，第 3 天起放行；
+//   3) 只处理选择题 t=1，大题（t=2/3）没 ABCD 不进池；
+//   4) 题库题（os_0001 等）不受冷静期影响。
+//
+// 用法：NODE_PATH=<workspace>/node_modules node _test_zt_mark_draw.js
+const fs = require('fs');
+const path = require('path');
+
+let JSDOM = null, IDBFactory = null, IDBKeyRange = null;
+try { ({ JSDOM } = require('jsdom')); } catch (e) { }
+try { ({ IDBFactory, IDBKeyRange } = require('fake-indexeddb')); } catch (e) { }
+
+if (!JSDOM || !IDBFactory) {
+  console.log('跳过：需要 jsdom 与 fake-indexeddb（NODE_PATH=<workspace>/node_modules）');
+  process.exit(0);
+}
+
+const ROOT = __dirname;
+const BACKEND_SRC = fs.readFileSync(path.join(ROOT, 'pwa/js/backend.js'), 'utf8');
+let EXAM_SRC = fs.readFileSync(path.join(ROOT, 'pwa/exam.html'), 'utf8');
+const QUIZ_SRC = fs.readFileSync(path.join(ROOT, 'pwa/quiz.html'), 'utf8');
+
+// 真题数据：2026 年 2 道选择题 + 1 道大题；mock1019 1 道选择题
+const ZT_2026 = {
+  y: 2026, n: 3, items: [
+    { i: 15, t: 1, s: 2, sid: 'os', q: '<p>2026 第15题</p>', o: ['甲', '乙', '丙', '丁'], a: 'B', an: '<p>解析15</p>' },
+    { i: 16, t: 1, s: 2, sid: 'os', q: '<p>2026 第16题</p>', o: ['A', 'B', 'C', 'D'], a: 'A', an: '' },
+    { i: 41, t: 2, s: 10, sid: 'os', q: '<p>2026 大题</p>', o: [], a: '', an: '' }
+  ]
+};
+const ZT_MOCK = {
+  y: 'mock1019', n: 1, items: [
+    { i: 43, t: 1, s: 2, sid: 'co', q: '<p>模拟卷1019 第43题</p>', o: ['①', '②', '③', '④'], a: 'C', an: '' }
+  ]
+};
+const OS_BANK = {
+  subject: 'os', title: '操作系统', source: 'test', total: 2,
+  questions: [1, 2].map(n => ({
+    id: 'os_000' + n, number: n, content: '题库题' + n,
+    options: { A: '甲', B: '乙', C: '丙', D: '丁' }, answer: 'A', explanation: ''
+  }))
+};
+
+let pass = 0, fail = 0;
+function check(name, got, want) {
+  const ok = JSON.stringify(got) === JSON.stringify(want);
+  console.log((ok ? 'PASS' : 'FAIL').padEnd(5), name, ok ? '' : `→ 实际 ${JSON.stringify(got)} 期望 ${JSON.stringify(want)}`);
+  ok ? pass++ : fail++;
+}
+const sleep = ms => new Promise(r => setTimeout(r, ms));
+const fmt = ms => {
+  const d = new Date(ms), p = n => String(n).padStart(2, '0');
+  return `${d.getFullYear()}-${p(d.getMonth() + 1)}-${p(d.getDate())} ${p(d.getHours())}:${p(d.getMinutes())}:${p(d.getSeconds())}`;
+};
+const DAY = 86400000;
+
+(async () => {
+  const idb = new IDBFactory();
+  const inline = src => fs.existsSync(path.join(ROOT, 'pwa', src))
+    ? '<script>' + fs.readFileSync(path.join(ROOT, 'pwa', src), 'utf8') + '</script>' : '';
+  let html = EXAM_SRC.replace(/<script src="([^"]+)"[^>]*><\/script>/g, (m, src) => {
+    const p = path.join(ROOT, 'pwa', src);
+    return fs.existsSync(p) ? '<script>' + fs.readFileSync(p, 'utf8') + '</script>' : m;
+  });
+
+  const dom = new JSDOM(html, {
+    runScripts: 'dangerously',
+    pretendToBeVisual: true,
+    url: 'https://x.test/exam.html',
+    beforeParse(w) {
+      w.indexedDB = idb;
+      w.IDBKeyRange = IDBKeyRange;
+      w.alert = () => { };
+      w.confirm = () => true;
+      w.scrollTo = () => { };
+      w.fetch = async (url) => {
+        const u = String(url);
+        let obj;
+        if (/data\/zt\/zt_2026\.json/.test(u)) obj = JSON.parse(JSON.stringify(ZT_2026));
+        else if (/data\/zt\/zt_mock1019\.json/.test(u)) obj = JSON.parse(JSON.stringify(ZT_MOCK));
+        else if (/data\/os\.json/.test(u)) obj = JSON.parse(JSON.stringify(OS_BANK));
+        else if (u.includes('data/meta.json')) obj = { subjects: {}, ds_daka: 0, excluded_ids: [] };
+        else if (/data\/[a-z_0-9]+\.json/.test(u)) obj = { subject: 'x', questions: [] };
+        else obj = { questions: [], chapters: [], sections: [], subjects: {}, total: 0 };
+        return { ok: true, status: 200, json: async () => obj };
+      };
+    }
+  });
+  const w = dom.window;
+  await sleep(300);
+
+  const db = await w.openDB();
+  const put = (store, rows) => new Promise((res, rej) => {
+    const tx = db.transaction(store, 'readwrite');
+    for (const r of rows) tx.objectStore(store).put(r);
+    tx.oncomplete = res; tx.onerror = () => rej(tx.error);
+  });
+  const gen = (mode, count) => w.api('/api/exam/generate', {
+    method: 'POST', headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ mode, count })
+  }).then(r => r.json());
+  const q = id => w.getQuestionById(id);
+
+  console.log('--- 一、真题合成 id 反查通道 ---');
+  const q15 = await q('os_zt2026_15');
+  check('真题选择题能反查到', !!q15, true);
+  check('反查题干正确', q15 && q15.content, '<p>2026 第15题</p>');
+  check('反查答案正确', q15 && q15.answer, 'B');
+  check('反查选项 ABCD', q15 && JSON.stringify(q15.options),
+    JSON.stringify({ A: '甲', B: '乙', C: '丙', D: '丁' }));
+  check('反查带 zt_source 标记', q15 && q15.zt_source, true);
+  check('反查带真题年份', q15 && q15.exam_year, 2026);
+  check('模拟卷合成 id 也能反查', !!(await q('co_ztmock1019_43')), true);
+  check('大题不反查（无 ABCD）', await q('os_zt2026_41'), null);
+  check('题库题照旧返回', !!(await q('os_0001')), true);
+  check('非法 id 返回 null', await q('xx_zt2026_15'), null);
+
+  console.log('\n--- 二、冷静期：标记后 2 天内不抽，第 3 天放行 ---');
+  await put('favorites', [
+    { question_id: 'os_zt2026_15', subject: 'os', added_at: fmt(Date.now() - 3 * DAY) },  // 3 天前 → 应抽到
+    { question_id: 'os_zt2026_16', subject: 'os', added_at: fmt(Date.now() - 1 * DAY) }   // 1 天前 → 冷静
+  ]);
+  let g = await gen('favorites', 2);
+  let ids = (g.questions || []).map(x => x.id);
+  check('3 天前标记的真题选择题进池', ids.includes('os_zt2026_15'), true);
+  check('1 天前标记的真题选择题被冷静', ids.includes('os_zt2026_16'), false);
+  check('抽出池内全部 3 题（真题1 + 未冷静题库2）', ids.length, 3);
+
+  console.log('\n--- 三、不熟/不会 标记同样进池 + 冷静 ---');
+  await put('favorites', []);   // 清空收藏（pwa 的 clear store 走 dbClear，这里直接重开事务）
+  const db2 = await w.openDB();
+  await new Promise((res, rej) => {
+    const tx = db2.transaction('favorites', 'readwrite');
+    tx.objectStore('favorites').clear();
+    tx.oncomplete = res; tx.onerror = () => rej(tx.error);
+  });
+  await put('unfamiliar', [
+    { question_id: 'os_zt2026_15', subject: 'os', added_at: fmt(Date.now() - 5 * DAY) },
+    { question_id: 'os_zt2026_16', subject: 'os', added_at: fmt(Date.now() - 12 * 3600000) }
+  ]);
+  await put('dontknow', [
+    { question_id: 'co_ztmock1019_43', subject: 'co', added_at: fmt(Date.now() - 4 * DAY) }
+  ]);
+  g = await gen('wrong', 3);
+  ids = (g.questions || []).map(x => x.id);
+  check('不熟 5 天前的真题选择题进池', ids.includes('os_zt2026_15'), true);
+  check('不熟 12 小时前的仍冷静', ids.includes('os_zt2026_16'), false);
+  check('不会 4 天前的模拟卷选择题进池', ids.includes('co_ztmock1019_43'), true);
+  check('抽出池内全部 4 题（2 真题 + 2 题库题）', ids.length, 4);
+
+  console.log('\n--- 四、题库题不受冷静期影响 ---');
+  await put('favorites', [
+    { question_id: 'os_0001', subject: 'os', added_at: fmt(Date.now()) }  // 刚刚收藏的题库题
+  ]);
+  g = await gen('favorites', 1);
+  ids = (g.questions || []).map(x => x.id);
+  check('刚收藏的题库题立即可抽（无冷静期）', ids.includes('os_0001'), true);
+
+  console.log('\n--- 五、源码护栏 ---');
+  check('真题反查正则覆盖年份与 mock',
+    BACKEND_SRC.includes('mock[\\w-]+') && BACKEND_SRC.includes('const ZT_ID_RE ='), true);
+  check('冷静期常量为 2 天', /ZT_MARK_FREEZE_DAYS = 2/.test(BACKEND_SRC), true);
+  check('只处理选择题 t=1', /it\.t !== 1/.test(BACKEND_SRC), true);
+  check('冷静覆盖三种标记表', /\['favorites', 'unfamiliar', 'dontknow'\]/.test(BACKEND_SRC), true);
+
+  console.log(`\n结果: ${pass} / ${pass + fail}，${fail ? fail + ' 失败' : '全部通过'}`);
+  process.exit(fail ? 1 : 0);
+})().catch(e => { console.error(e); process.exit(1); });

@@ -483,8 +483,10 @@
         // 「不熟/不会」写 IndexedDB 的 unfamiliar/dontknow store，键用本页 iid
         // （合成 id 形如 os_zt2015_45 / ds_ztmock1019_1，前缀是科目，后端只校验前缀）；
         // 本页 loadStores() 直接 dbAll 这两个表，所以标记能存能读，题号栏也能标黄/标红。
-        // 【先不进抽题池】合成 id 在题库里查不到：/api/marks 会过滤掉（getQuestionById 为空），
-        // /api/exam/pool 统计也用 isBankQid 排除；所以这些标记只在本页闭环，不参与模拟考组卷。
+        // 【2026-12-04 起进抽题池】backend.getQuestionById 增加真题合成 id 反查通道
+        // （从 data/zt/zt_<year>.json 读回选择题），所以这些标记的选择题能进模拟考抽题池；
+        // 大题（t=2/3）没 ABCD 选项仍不进。标记后冷静 2 天（added_at 起算）再放行。
+        // /api/exam/pool 设置页统计仍用 isBankQid 排除合成 id（避免数字对不上），实际组卷能抽到。
         // 真正会入池的「加入错题池」按钮（poolBtnHtml）仍要求映射，此处不动。
         const un = state.unfamSet.has(f.iid), dk = state.dontknowSet.has(f.iid);
         return `<span class="mark-btns">
