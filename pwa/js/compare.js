@@ -34,12 +34,26 @@
         return s + ' · ' + t;
     }
 
-    /* 重点词加粗：只包住纯文本片段，先转义再匹配，避免 HTML 注入。 */
-    function cellHtml(text, keys) {
+    /* 双色重点：蓝色 = 重点词，红色 = 易错 / 陷阱词。先转义再匹配，避免 HTML 注入。
+     * 用占位符一次性标注，避免红蓝词相互嵌套；长词优先，防止短词切断长词。 */
+    function cellHtml(text, keys, warns) {
         var out = esc(text);
-        (keys || []).filter(function (k) { return k && String(k).length >= 2; }).forEach(function (k) {
-            var ek = esc(k);
-            out = out.replace(new RegExp(reEsc(ek), 'g'), '<b class="cmp-key">' + ek + '</b>');
+        var marks = [];
+        (warns || []).filter(function (k) { return k && String(k).length >= 1; })
+            .map(function (k) { return { k: esc(k), cls: 'cmp-warn' }; })
+            .concat((keys || []).filter(function (k) { return k && String(k).length >= 2; })
+                .map(function (k) { return { k: esc(k), cls: 'cmp-key' }; }))
+            .sort(function (a, b) { return b.k.length - a.k.length; })
+            .forEach(function (m) {
+                var ph = '\u0001' + marks.length + '\u0002';
+                var re = new RegExp(reEsc(m.k), 'g');
+                if (re.test(out)) {
+                    marks.push('<b class="' + m.cls + '">' + m.k + '</b>');
+                    out = out.replace(re, ph);
+                }
+            });
+        marks.forEach(function (html, i) {
+            out = out.split('\u0001' + i + '\u0002').join(html);
         });
         return out;
     }
@@ -69,7 +83,7 @@
     function extraHtml(t, domId) {
         var head = '<thead><tr>' + t.headers.map(function (h) { return '<th>' + esc(h) + '</th>'; }).join('') + '</tr></thead>';
         var body = '<tbody>' + t.rows.map(function (r) {
-            return '<tr>' + r.map(function (c) { return '<td>' + cellHtml(c, t.emphasis || []) + '</td>'; }).join('') + '</tr>';
+            return '<tr>' + r.map(function (c) { return '<td>' + cellHtml(c, t.emphasis || [], t.warn || []) + '</td>'; }).join('') + '</tr>';
         }).join('') + '</tbody>';
         var hay = searchText([t.chapter, t.title, t.subtitle, t.tag, t.note].concat(t.headers, [].concat.apply([], t.rows)));
         return '<details class="cmp-item cmp-featured" open id="' + esc(domId) + '" data-cmp-id="' + esc(t.id) + '" data-search="' + hay + '">'
@@ -109,9 +123,9 @@
     function renderToc(entries) {
         var list = $('cmpTocList');
         if (!list) return;
-        list.innerHTML = entries.map(function (e) {
+        list.innerHTML = entries.map(function (e, i) {
             return '<div class="cmp-toc-group">'
-                + '<button type="button" class="cmp-toc-ch" data-goto="' + esc(e.id) + '" title="' + esc(e.title) + '">'
+                + '<button type="button" class="cmp-toc-ch' + (i > 0 ? ' collapsed' : '') + '" data-goto="' + esc(e.id) + '" title="' + esc(e.title) + '">'
                 + '<span class="cmp-toc-arrow" title="展开/收起本节小节">▾</span>'
                 + esc(e.title) + '<span class="toc-count">' + e.children.length + '</span></button>'
                 + '<div class="cmp-toc-subs">' + e.children.map(function (c) {
@@ -144,7 +158,10 @@
         var sub = list.querySelector('.cmp-toc-sub[data-goto="' + current.id + '"]');
         if (!sub) return;
         var ch = sub.closest('.cmp-toc-group') && sub.closest('.cmp-toc-group').querySelector('.cmp-toc-ch');
-        if (ch) ch.classList.remove('collapsed');
+        /* 同一时刻只展开当前章，滚一圈也不会全展开 */
+        list.querySelectorAll('.cmp-toc-ch').forEach(function (b) {
+            b.classList.toggle('collapsed', b !== ch);
+        });
         setActiveToc(ch, sub);
         if (Date.now() < tocPauseUntil) return;
         var tr = list.getBoundingClientRect(), lr = sub.getBoundingClientRect();
@@ -155,16 +172,18 @@
         }
     }
     function initToc() {
-        var toc = $('cmpToc'), list = $('cmpTocList'), toggle = $('cmpTocToggle');
+        var toc = $('cmpToc'), list = $('cmpTocList'), toggle = $('cmpTocToggle'), openBtn = $('cmpTocOpen');
         if (!toc || !list || !toggle) return;
-        /* 只有一个固定位置的箭头按钮：» 展开 / « 收起。按钮本身不随滚动移动。 */
+        /* 文档流侧栏：目录内 « 收起，正文顶栏「📑 目录」展开。宽度过渡，按钮不跳动。 */
         function setOpen(open) {
             toc.classList.toggle('open', open);
             toggle.textContent = open ? '«' : '»';
             toggle.title = open ? '收起目录' : '展开目录';
+            if (openBtn) openBtn.hidden = open;
         }
         setOpen(true);
         toggle.addEventListener('click', function () { setOpen(!toc.classList.contains('open')); });
+        if (openBtn) openBtn.addEventListener('click', function () { setOpen(true); });
         document.addEventListener('keydown', function (e) {
             if (e.key === 'Escape' && toc.classList.contains('open')) setOpen(false);
         });
@@ -179,7 +198,9 @@
             }
             var ch = e.target.closest && e.target.closest('.cmp-toc-ch');
             if (ch) {
-                ch.classList.remove('collapsed');
+                list.querySelectorAll('.cmp-toc-ch').forEach(function (b) {
+                    b.classList.toggle('collapsed', b !== ch);
+                });
                 gotoId(ch.dataset.goto);
                 setActiveToc(ch, null);
                 return;
@@ -188,7 +209,11 @@
             if (sub) {
                 var group = sub.closest('.cmp-toc-group');
                 var ch2 = group && group.querySelector('.cmp-toc-ch');
-                if (ch2) ch2.classList.remove('collapsed');
+                if (ch2) {
+                    list.querySelectorAll('.cmp-toc-ch').forEach(function (b) {
+                        b.classList.toggle('collapsed', b !== ch2);
+                    });
+                }
                 gotoId(sub.dataset.goto);
                 setActiveToc(ch2, sub);
                 /* 点击小节后不自动收起：目录悬浮覆盖、不占宽，收起状态交给箭头按钮 */
@@ -216,32 +241,42 @@
         document.title = name + ' · 知识对比表 - 408刷题';
         $('cmpTitle').textContent = name + ' · 知识对比表';
         var toc = [], html = '', seq = 0;
-        /* 每张表都给稳定 DOM id，目录小节点击可精准定位；专题表先入目录。 */
-        var featEntries = extras.map(function (t) {
+        /* 专题表按章节归入各章，与表格卡同章合并；章内专题表在前、易错优先。 */
+        var groups = {}, gcount = {};
+        function chapterKey(ch) {
+            var m = /第\s*(\d+)\s*章/.exec(ch || '');
+            return m ? '第' + Number(m[1]) + '章' : (ch || '其它章节');
+        }
+        function addGroup(ch, entry, tableCount) {
+            var k = chapterKey(ch);
+            if (!groups[k]) { groups[k] = []; gcount[k] = 0; }
+            groups[k].push(entry);
+            gcount[k] += tableCount;
+        }
+        extras.forEach(function (t) {
             var did = 'cmp-it-' + (seq++);
-            return { id: did, html: extraHtml(t, did), title: t.title };
+            addGroup(t.chapter, { id: did, html: extraHtml(t, did), title: t.title }, 1);
         });
-        toc.push({ id: 'cmp-g-featured', title: '专题对比表',
-                   children: featEntries.map(function (e) { return { id: e.id, title: e.title }; }) });
-        html += groupHtml('专题对比表', featEntries.map(function (e) { return e.html; }),
-                          extras.length + ' 张', 'cmp-g-featured');
-        /* 同章节卡片合并到一个章节分组，不再重复标题。 */
-        var groups = {}, order = [];
         cards.forEach(function (c) {
-            var ch = c.chapter || '其它章节';
-            if (!groups[ch]) { groups[ch] = []; order.push(ch); }
             var did = 'cmp-it-' + (seq++);
-            groups[ch].push({ id: did, html: cardHtml(c, did),
-                              title: tocLabel(c.section, c.title.replace(/^表格\s*·\s*/, '')) });
+            addGroup(c.chapter, { id: did, html: cardHtml(c, did),
+                                  title: tocLabel(c.section, c.title.replace(/^表格\s*·\s*/, '')) },
+                     (c.tables || []).length);
+        });
+        /* 章节排序：第1章 → 第7章 → 其它 */
+        var order = Object.keys(groups).sort(function (a, b) {
+            var na = /第(\d+)章/.exec(a), nb = /第(\d+)章/.exec(b);
+            if (na && nb) return Number(na[1]) - Number(nb[1]);
+            if (na) return -1;
+            if (nb) return 1;
+            return a.localeCompare(b);
         });
         order.forEach(function (ch, i) {
-            var n = groups[ch].length;
             var gid = 'cmp-g-ch' + i;
             toc.push({ id: gid, title: ch,
                        children: groups[ch].map(function (e) { return { id: e.id, title: e.title }; }) });
-            html += groupHtml(ch, groups[ch].map(function (e) { return e.html; }), n + ' 组 · '
-                + cards.filter(function (c) { return (c.chapter || '其它章节') === ch; })
-                    .reduce(function (a, c) { return a + c.tables.length; }, 0) + ' 张表', gid);
+            html += groupHtml(ch, groups[ch].map(function (e) { return e.html; }),
+                              groups[ch].length + ' 组 · ' + gcount[ch] + ' 张表', gid);
         });
         $('cmpBody').innerHTML = html || '<div class="cmp-empty">本科目暂无对比表</div>';
         renderToc(toc);

@@ -131,6 +131,14 @@ check('分工表含页表管理 / 权限检查 / TLB 三行',
   ['页表管理', '权限检查', 'TLB 查询'].every(k => vmem.rows.some(r => r[0] === k)), true);
 check('专题表按「易错优先」排序（JS 含排序逻辑）',
   /(a|b)\.tag === '易错'/.test(js) && /\.sort\(function \(a, b\)/.test(js), true);
+check('专题表已支持红蓝双色重点', /cmp-warn/.test(js) && /\.cmp-warn\s*\{/.test(html)
+  && extra.tables.some(t => (t.warn || []).length > 0), true);
+check('全部 warn 词命中正文', extra.tables.every(t => {
+  const text = (t.headers || []).concat([].concat.apply([], t.rows || [])).join(' ');
+  return (t.warn || []).every(k => text.includes(k));
+}), true);
+check('专题表按章节分组（不再单列「专题对比表」大组）',
+  js.includes('function chapterKey') && !js.includes("'cmp-g-featured'"), true);
 
 console.log('--- 三、首页入口 / 样式 / SW ---');
 check('首页每科动态生成 compare 链接', index.includes('href="compare.html?subject=${key}"'), true);
@@ -146,15 +154,15 @@ check('脚本读取两个真源', js.includes("data/cards.json") && js.includes(
 check('对比表有复用顶栏（navbar + 夜间开关 + common.js）',
   /<nav class="navbar">/.test(html) && html.includes('id="darkSwitch"')
   && html.includes('src="js/common.js"'), true);
-check('目录悬浮半透明且让开顶栏', /\.cmp-toc\s*\{[^}]*position: fixed[^}]*top: 60px/.test(html)
-  && /backdrop-filter: blur/.test(html), true);
+check('目录为文档流内固定侧栏、不悬浮不半透明', /\.cmp-layout\s*\{[^}]*display: flex/.test(html)
+  && /\.cmp-toc\s*\{[^}]*position: sticky/.test(html)
+  && !/backdrop-filter: blur/.test(html), true);
 check('目录随滚动自动展开并高亮小节', js.includes('syncTocFollow')
   && js.includes('cmp-toc-ch') && js.includes('cmp-toc-sub')
   && html.includes('cmp-toc-arrow'), true);
-check('单一固定收起按钮，不随滚动跳动、不用细轨+×',
-  /\.cmp-toc-toggle\s*\{[^}]*position: fixed[^}]*top: 50%/.test(html)
-  && html.includes('id="cmpTocToggle"') && !html.includes('cmp-toc-rail')
-  && !html.includes('cmp-toc-close'), true);
+check('收起按钮在目录头内、正文侧另有展开入口，不用细轨+×',
+  html.includes('id="cmpTocToggle"') && html.includes('id="cmpTocOpen"')
+  && !html.includes('cmp-toc-rail') && !html.includes('cmp-toc-close'), true);
 check('目录标签去重函数存在', /function tocLabel\s*\(/.test(js), true);
 
 console.log('--- 四、jsdom 渲染 ---');
@@ -179,13 +187,18 @@ console.log('--- 四、jsdom 渲染 ---');
   check('默认按 URL 打开 CO', d.getElementById('cmpTitle').textContent, '计算机组成原理 · 知识对比表');
   check('专题表 29 张（CO）', d.querySelectorAll('.cmp-featured').length, 29);
   check('四问表已渲染并默认展开', d.querySelector('.cmp-featured details, .cmp-featured')?.open, true);
-  check('四问表 4 行', d.querySelector('.cmp-featured tbody').children.length, 4);
+  check('四问表 4 行', d.querySelector('[data-cmp-id="co_microprogram_4q"] tbody').children.length, 4);
   check('表格卡组已渲染', d.querySelectorAll('.cmp-item').length > 20, true);
   check('所有表默认展开', Array.from(d.querySelectorAll('.cmp-item')).every(x => x.hasAttribute('open')), true);
   check('每张表都有目录锚点 id', Array.from(d.querySelectorAll('.cmp-item')).every(x => /^cmp-it-\d+$/.test(x.id)), true);
   check('目录含所有表的小节入口', d.querySelectorAll('.cmp-toc-sub').length,
     d.querySelectorAll('.cmp-item').length);
   check('目录大章数 = 分组数', d.querySelectorAll('.cmp-toc-ch').length, d.querySelectorAll('.cmp-group').length);
+  check('目录默认只展开第一个大章', d.querySelectorAll('.cmp-toc-ch:not(.collapsed)').length, 1);
+  check('专题表分到各章（无「专题对比表」独立组）',
+    Array.from(d.querySelectorAll('.cmp-group-title')).every(x => !x.textContent.includes('专题对比表')), true);
+  check('红蓝双色重点都渲染出来', d.querySelectorAll('.cmp-featured .cmp-key').length > 20
+    && d.querySelectorAll('.cmp-featured .cmp-warn').length > 0, true);
   check('目录小节指向存在的表', Array.from(d.querySelectorAll('.cmp-toc-sub'))
     .every(b => !!d.getElementById(b.dataset.goto)), true);
   check('目录标签不重复叠字', Array.from(d.querySelectorAll('.cmp-toc-sub, .cmp-toc-ch'))
@@ -201,7 +214,7 @@ console.log('--- 四、jsdom 渲染 ---');
   check('再点展开回 «', d.getElementById('cmpToc').classList.contains('open')
     && d.getElementById('cmpTocToggle').textContent === '«', true);
   check('无表格章节不生成空分组', Array.from(d.querySelectorAll('.cmp-group')).every(g => g.querySelectorAll('.cmp-item').length > 0), true);
-  check('不渲染 0 张表的卡片', !/0 张表/.test(d.getElementById('cmpBody').textContent), true);
+  check('不渲染 0 张表的卡片', !/组 · 0 张表/.test(d.getElementById('cmpBody').textContent), true);
   check('重点词已加粗', d.querySelectorAll('.cmp-featured .cmp-key').length > 0, true);
   check('旧格式高亮按原文还原为 note-hl', d.querySelectorAll('.note-hl-yellow').length >= 1
     && d.querySelector('.note-hl-yellow').textContent.includes('控制存储器'), true);
@@ -214,7 +227,13 @@ console.log('--- 四、jsdom 渲染 ---');
 
   /* 模拟划词 → 四色工具条 → 换色 → 取消 */
   const hlBody = d.querySelector('.cmp-featured .cmp-item-body');
-  const tn = hlBody.querySelector('td').firstChild;
+  /* 双色重点加粗后 td 首子节点可能是 <b>，取可划词的文本节点 */
+  let tn = null;
+  const walker = d.createTreeWalker(hlBody, w.NodeFilter.SHOW_TEXT);
+  while (walker.nextNode()) {
+    const n = walker.currentNode;
+    if (n.textContent.trim().length >= 4) { tn = n; break; }
+  }
   const rg = d.createRange();
   rg.setStart(tn, 0); rg.setEnd(tn, 2);
   const sel = w.getSelection();
