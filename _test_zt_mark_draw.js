@@ -259,6 +259,19 @@ const DAY = 86400000;
       .every(it => it.kp === ztKp[`${it.sid}_zt2026_${it.i}`]), true);
   const ZT26_SRC = fs.readFileSync(path.join(ROOT, 'pwa/data/zt/zt_2026.json'), 'utf8');
   check('2026 卷面为 LF + 无尾换行', !ZT26_SRC.includes('\r') && !ZT26_SRC.endsWith('\n'), true);
+  const q45 = real26.items.find(it => it.i === 45);
+  check('45 题题干按原卷：抢占式优先权 + 仅时钟中断后抢占',
+    q45.q.includes('基于抢占式优先权（优先级值越大优先权越高）')
+    && q45.q.includes('仅在时钟中断发生之后才能抢占 CPU'), true);
+  check('45 题题干按原卷：优先级减 1 带 >0 前提', q45.q.includes('若其优先级值大于 0，则优先级值减 1'), true);
+  check('45 题题干按原卷：被抢占回队优先级不变', q45.q.includes('进程因优先级低被抢占 CPU 而再次进入就绪队列时，其优先级值不变'), true);
+  check('45 题表头按原卷', q45.q.includes('<th>到达时刻</th><th>初始优先级值</th><th>CPU执行时间</th>'), true);
+  check('45 题设问只问 P1、P3、P4 首次执行时刻',
+    q45.q.includes('第一次执行 P1、P3、P4 的时刻分别是什么？') && !q45.q.includes('P1、P2、P3、P4'), true);
+  check('45 题解析首次执行时刻不含 P2',
+    q45.an.includes('<strong>首次执行时刻</strong>')
+    && q45.an.includes('<li>P1:90') && q45.an.includes('<li>P3:140') && q45.an.includes('<li>P4:20')
+    && !q45.an.includes('P2:10'), true);
 
   console.log('\n--- 七、源码护栏 ---');
   check('真题反查正则覆盖年份与 mock',
