@@ -117,6 +117,13 @@ const tableCards = ['os', 'co', 'ds', 'cn'].map(s =>
   ({ s, n: (cards.cards[s] || []).filter(c => c.tables && c.tables.length).length }));
 check('四科表格卡数量', tableCards.map(x => x.s + ':' + x.n), ['os:20', 'co:22', 'ds:25', 'cn:29']);
 check('表格卡合计 96 组', tableCards.reduce((n, x) => n + x.n, 0), 96);
+check('冒险表 6 张绿底重点格已保留（每张 2 处，共 12）',
+  ['co_tbl_5_6_1', 'co_tbl_5_6_2'].reduce((n, id) => {
+    const c = cards.cards.co.find(x => x.id === id);
+    return n + (c ? c.tables.reduce((m, t) => m + ((t.html || '').match(/tcell-hl/g) || []).length, 0) : 0);
+  }, 0), 12);
+check('对比表页定义绿底重点格样式（含深色态）',
+  /\.cmp-table td\.tcell-hl\s*\{/.test(html) && /\.dark \.cmp-table td\.tcell-hl\s*\{/.test(html), true);
 
 console.log('--- 三、首页入口 / 样式 / SW ---');
 check('首页每科动态生成 compare 链接', index.includes('href="compare.html?subject=${key}"'), true);
