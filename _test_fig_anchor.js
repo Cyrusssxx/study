@@ -20,20 +20,20 @@ ok(/card\.classList\.add\('figs-target'\)/.test(figsHtml), '命中后加高亮�
 ok(/ch\.open = true/.test(figsHtml), '命中后展开所属章');
 ok(/\.figs-card\.figs-target\s*\{[^}]*outline/.test(figsHtml), '目标高亮样式存在');
 ok(/\.btn-rel\s*\{[^}]*#b45309/.test(css), 'btn-rel 按钮样式存在');
-ok(idxHtml.includes("figs.html?subject=co#fig-co-1.2.2-1"), '首页 CO 入口指向冯·诺依曼图锚点');
-ok(/key === 'co'/.test(idxHtml) && /🔗 部件关系图/.test(idxHtml), '仅 CO 卡片显示部件关系图入口');
+ok(idxHtml.includes("figs.html?subject=co#fig-co-5.3.4-1"), '首页 CO 入口指向数据通路图锚点');
+ok(/key === 'co'/.test(idxHtml) && /🔗 数据通路图/.test(idxHtml), '仅 CO 卡片显示数据通路图入口');
 
-// 讲义里确有该图：1.2.2 节首张 fig-img = co_fig_von_neumann.svg
+// 讲义里确有该图：5.3.4 节首张 fig-img = co_fig_single_bus.svg
 const sec = coNotes.chapters.flatMap(c => c.sections || [])
     .flatMap(s => [s].concat(s.subsections || []))
-    .find(s => (s.section || '').startsWith('1.2.2'));
-ok(!!sec, 'CO 讲义存在 1.2.2 子节');
+    .find(s => (s.section || '').startsWith('5.3.4'));
+ok(!!sec, 'CO 讲义存在 5.3.4 子节');
 const firstImg = sec && /<img[^>]*class="fig-img"[^>]*src="([^"]+)"/.exec(sec.html || '');
-ok(firstImg && firstImg[1] === 'img/co_fig_von_neumann.svg', '1.2.2 首张图是冯·诺依曼五大部件图');
+ok(firstImg && firstImg[1] === 'img/co_fig_single_bus.svg', '5.3.4 首张图是单总线数据通路图');
 
 // 用 jsdom 跑图集内联脚本：加载四科讲义 → 生成卡片 → 带 hash 定位
 const dom = new JSDOM(figsHtml, {
-    url: 'http://localhost/figs.html?subject=co#fig-co-1.2.2-1',
+    url: 'http://localhost/figs.html?subject=co#fig-co-5.3.4-1',
     runScripts: 'outside-only',
     pretendToBeVisual: true
 });
@@ -56,7 +56,7 @@ if (inline) {
 
 setTimeout(() => {
     const d = window.document;
-    const target = d.getElementById('fig-co-1.2.2-1');
+    const target = d.getElementById('fig-co-5.3.4-1');
     ok(!!target, 'jsdom: 目标卡片 id 存在');
     if (target) {
         ok(target.classList.contains('figs-target'), 'jsdom: 目标图已高亮');
@@ -65,7 +65,7 @@ setTimeout(() => {
         ok(ch && ch.open, 'jsdom: 所属章已展开');
         const sj = target.closest('.figs-subj');
         ok(sj && !sj.hidden, 'jsdom: 所属科目已显示');
-        ok((target.getAttribute('src') || target.querySelector('img')?.getAttribute('src') || '').includes('co_fig_von_neumann.svg'), 'jsdom: 定位到冯·诺依曼图');
+        ok((target.getAttribute('src') || target.querySelector('img')?.getAttribute('src') || '').includes('co_fig_single_bus.svg'), 'jsdom: 定位到单总线数据通路图');
     }
     const allIds = [...d.querySelectorAll('.figs-card[id]')].map(x => x.id);
     ok(allIds.length > 100, 'jsdom: 批量生成稳定锚点 (' + allIds.length + ' 张)');
