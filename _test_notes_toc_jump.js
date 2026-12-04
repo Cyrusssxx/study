@@ -53,27 +53,42 @@ const NOTES = JSON.stringify({
   check('restoreScroll 补偿检测"用户已挪走则停止"', /if \(Math\.abs\(window\.scrollY - lastSet\) > 4\) return;/.test(common), true);
   check('restoreScroll 暴露取消句柄 __psCancelRestore', /window\.__psCancelRestore = \(\) =>/.test(common), true);
 
-  console.log('\n▸ 虚拟三级目录（锚点只跳 h4，不生成新小节）');
+  console.log('\n▸ 虚拟三级目录（锚点只跳现有标题，不生成新小节）');
   const css = fs.readFileSync(path.join(ROOT, 'pwa/css/style.css'), 'utf8');
   check('目录渲染 tocAnchors 为三级锚点', /s\.tocAnchors && s\.tocAnchors\.length/.test(src) && /class="notes-toc-anchor" data-sec="\$\{escAttr\(s\.section\)\}" data-anchor="\$\{escAttr\(a\.match\)\}"/.test(src), true);
   check('锚点点击走 jumpToAnchor，不误走小节跳转', /const anchorLink = e\.target\.closest\('\.notes-toc-anchor'\);[\s\S]{0,160}?jumpToAnchor\(anchorLink\.dataset\.sec, anchorLink\.dataset\.anchor, anchorLink\)/.test(src), true);
-  check('锚点按 h4 文本前缀定位', /findAnchorHeading\(sec, match\)/.test(src) && /normH4Text\(h\)\.startsWith\(match\)/.test(src), true);
+  check('锚点按标题文本前缀定位（含计组 adv-h）',
+    /findAnchorHeading\(sec, match\)/.test(src) && /normH4Text\(h\)\.startsWith\(match\)/.test(src) &&
+    /querySelectorAll\('h3, h4, h5, p\.adv-h'\)/.test(src), true);
   check('锚点独立样式落在 #notesToc 内', /#notesToc \.notes-toc-anchor \{/.test(css) && /#notesToc \.notes-toc-anchor\.active \{/.test(css), true);
-  const osNotes = JSON.parse(fs.readFileSync(path.join(ROOT, 'pwa/data/notes/os_notes.json'), 'utf8'));
-  const osAnchored = [];
-  osNotes.chapters.forEach(ch => (ch.sections || []).forEach(sec => (sec.subsections || []).forEach(sub => {
-    if (sub.tocAnchors) osAnchored.push(sub);
-  })));
-  check('OS 只有两个小节挂锚点', osAnchored.length, 2);
-  check('4.2.6 / 4.2.10 各 4 条锚点', osAnchored.map(s => s.tocAnchors.length).join(','), '4,4');
+
+  const anchoredBy = {};
+  const anchored = [];
+  for (const s of ['os', 'co', 'ds', 'cn']) {
+    const doc = JSON.parse(fs.readFileSync(path.join(ROOT, 'pwa/data/notes/' + s + '_notes.json'), 'utf8'));
+    anchoredBy[s] = [];
+    doc.chapters.forEach(ch => (ch.sections || []).forEach(sec => (sec.subsections || []).forEach(sub => {
+      if (sub.tocAnchors) { anchoredBy[s].push(sub); anchored.push([s, sub]); }
+    })));
+  }
+  const shape = () => Object.keys(anchoredBy).map(s => s + ':' + anchoredBy[s].length).join(' ');
+  check('四科挂锚点小节数 os7/co1/ds1/cn3', shape(), 'os:7 co:1 ds:1 cn:3');
+  const oldTwo = anchoredBy.os.filter(s => /^4\.2\.(6|10) /.test(s.section));
+  check('4.2.6 / 4.2.10 仍各 4 条锚点', oldTwo.map(s => s.tocAnchors.length).join(','), '4,4');
   const badAnchors = [];
-  osAnchored.forEach(sub => {
-    const hs = Array.from(sub.html.matchAll(/<h4[^>]*>([\s\S]*?)<\/h4>/g))
-      .map(m => m[1].replace(/<[^>]+>/g, '').replace(/\s+/g, ' ').trim());
-    sub.tocAnchors.forEach(a => { if (!hs.some(h => h.startsWith(a.match))) badAnchors.push(sub.section + ' :: ' + a.match); });
+  const normHead = h => h.replace(/<[^>]+>/g, '').replace(/\s+/g, ' ').trim();
+  anchored.forEach(([s, sub]) => {
+    const hs = [];
+    for (const m of sub.html.matchAll(/<h[1-5][^>]*>([\s\S]*?)<\/h[1-5]>|<p class="adv-h"[^>]*>([\s\S]*?)<\/p>/g)) {
+      hs.push(normHead(m[1] || m[2] || ''));
+    }
+    sub.tocAnchors.forEach(a => {
+      if (!hs.some(h => h.startsWith(a.match))) badAnchors.push(s + ' ' + sub.section + ' :: ' + a.match);
+    });
   });
-  check('每条锚点都能命中正文 h4', badAnchors.join(' | '), '');
-  check('锚点小节正文 h4 仍在（行号载体未动）', osAnchored.every(s => (s.html.match(/<h4/g) || []).length >= 4), true);
+  check('全部锚点都能命中正文标题', badAnchors.join(' | '), '');
+  check('锚点小节正文标题仍在（行号载体未动）',
+    anchored.every(([, sub]) => /<h[1-5]|p class="adv-h"/.test(sub.html)), true);
 
   console.log('\n▸ 动态（jsdom 模拟点击）');
   let html = src.replace(/<script src="([^"]+)"[^>]*><\/script>/g, (m, s) => {

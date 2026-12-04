@@ -357,13 +357,15 @@
             }
         }
 
-        // 虚拟三级目录：锚点直接指向小节里已有的 h4，不新建 .notes-sub。
+        // 虚拟三级目录：锚点直接指向小节里已有的标题，不新建 .notes-sub。
+        // 多数科目用 h4；计组 5.6.4 的冒险标题是 p.adv-h，一并纳入匹配。
         // 这样正文行号、行级批注/高亮、题库 section 引用、章节映射全部保持不变。
         const normH4Text = el => (el.textContent || '').replace(/\s+/g, ' ').trim();
         function findAnchorHeading(sec, match) {
             const subEl = document.querySelector(`.notes-sub[data-sec="${CSS.escape(sec)}"]`);
             if (!subEl) return null;
-            return Array.from(subEl.querySelectorAll('h4')).find(h => normH4Text(h).startsWith(match)) || null;
+            return Array.from(subEl.querySelectorAll('h3, h4, h5, p.adv-h'))
+                .find(h => normH4Text(h).startsWith(match)) || null;
         }
         function clearTocAnchorActive() {
             document.querySelectorAll('.notes-toc-anchor.active').forEach(a => a.classList.remove('active'));
