@@ -268,6 +268,9 @@ const DAY = 86400000;
   check('45 题表头按原卷', q45.q.includes('<th>到达时刻</th><th>初始优先级值</th><th>CPU执行时间</th>'), true);
   check('45 题设问只问 P1、P3、P4 首次执行时刻',
     q45.q.includes('第一次执行 P1、P3、P4 的时刻分别是什么？') && !q45.q.includes('P1、P2、P3、P4'), true);
+  check('45 题（2）问沿用官方措辞',
+    q45.q.includes('则 CPU 的调度次数增加、不变还是减少？')
+    && q45.q.includes('则系统开销会增加、不变还是减少？'), true);
   check('45 题解析首次执行时刻不含 P2',
     q45.an.includes('<strong>首次执行时刻</strong>')
     && q45.an.includes('<li>P1:90') && q45.an.includes('<li>P3:140') && q45.an.includes('<li>P4:20')
