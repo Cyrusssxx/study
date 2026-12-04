@@ -19,16 +19,23 @@ const html = read('pwa/compare.html');
 const js = read('pwa/js/compare.js');
 
 console.log('--- 一、专题表数据 ---');
-check('专题表 8 张', extra.tables.length, 8);
+check('专题表 18 张', extra.tables.length, 18);
 check('四科都有专题或表格卡', ['os', 'co', 'ds', 'cn'].every(s =>
   extra.tables.some(t => t.subject === s) || (cards.cards[s] || []).some(c => c.tables && c.tables.length)), true);
 const ids = extra.tables.map(t => t.id);
 check('表 id 唯一', new Set(ids).size, ids.length);
+check('四科专题表数 CO5/OS3/DS5/CN5',
+  ['co', 'os', 'ds', 'cn'].map(s => extra.tables.filter(t => t.subject === s).length), [5, 3, 5, 5]);
 check('微程序四问表存在', ids.includes('co_microprogram_4q'), true);
 check('inode 对比记忆表存在', ids.includes('os_inode_vs_pagetable'), true);
+check('DS 易错表齐全', ['ds_list_bounds', 'ds_stack_queue', 'ds_tree_traps', 'ds_graph_traps', 'ds_sort_traps'].every(id => ids.includes(id)), true);
+check('CN 易错表齐全', ['cn_layer_device', 'cn_gbn_sr', 'cn_tcp_cc', 'cn_ipv4_traps', 'cn_calc_traps'].every(id => ids.includes(id)), true);
 check('每张表头/行列数一致', extra.tables.every(t => t.rows.every(r =>
   Array.isArray(r) && r.length === t.headers.length)), true);
 check('OS inode 表 8 行四字格', extra.tables.find(t => t.id === 'os_inode_vs_pagetable').rows.length, 8);
+const cnText = JSON.stringify(extra.tables.filter(t => t.subject === 'cn'));
+check('CN 缩写大写（GBN/SR/ACK/TCP/UDP/MAC/IP）', /GBN|SR|ACK|TCP|UDP|MAC|IP/.test(cnText), true);
+check('CN 无小写 tcp/udp/ack/mac', /\b(tcp|udp|ack|mac)\b/.test(cnText), false);
 
 const micro = JSON.stringify(extra.tables.find(t => t.id === 'co_microprogram_4q'));
 check('缩写该大写的全大写（无小写 mm/rom/ram/pc/mdr/ir/cmdr）',
@@ -79,10 +86,20 @@ console.log('--- 四、jsdom 渲染 ---');
   search.dispatchEvent(new w.Event('input', { bubbles: true }));
   check('搜索能过滤', d.querySelectorAll('.cmp-item:not([hidden])').length > 0
     && d.querySelectorAll('.cmp-item:not([hidden])').length < d.querySelectorAll('.cmp-item').length, true);
+  search.value = '';
+  search.dispatchEvent(new w.Event('input', { bubbles: true }));
   d.querySelector('#cmpTabs button[data-subj="os"]').click();
   await new Promise(r => setTimeout(r, 20));
   check('切到 OS 后专题表 3 张', d.querySelectorAll('.cmp-featured').length, 3);
   check('切科后 URL 同步', w.location.search, '?subject=os');
+  d.querySelector('#cmpTabs button[data-subj="ds"]').click();
+  await new Promise(r => setTimeout(r, 20));
+  check('切到 DS 后专题表 5 张', d.querySelectorAll('.cmp-featured').length, 5);
+  check('DS 易错表有内容', d.querySelectorAll('.cmp-featured tbody tr').length >= 25, true);
+  d.querySelector('#cmpTabs button[data-subj="cn"]').click();
+  await new Promise(r => setTimeout(r, 20));
+  check('切到 CN 后专题表 5 张', d.querySelectorAll('.cmp-featured').length, 5);
+  check('CN 易错表有内容', d.querySelectorAll('.cmp-featured tbody tr').length >= 25, true);
 
   console.log(`\n结果：${pass} 通过 / ${fail} 失败`);
   process.exit(fail ? 1 : 0);
