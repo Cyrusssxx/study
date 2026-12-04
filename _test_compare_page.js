@@ -19,13 +19,13 @@ const html = read('pwa/compare.html');
 const js = read('pwa/js/compare.js');
 
 console.log('--- 一、专题表数据 ---');
-check('专题表 41 张', extra.tables.length, 41);
+check('专题表 42 张', extra.tables.length, 42);
 check('四科都有专题或表格卡', ['os', 'co', 'ds', 'cn'].every(s =>
   extra.tables.some(t => t.subject === s) || (cards.cards[s] || []).some(c => c.tables && c.tables.length)), true);
 const ids = extra.tables.map(t => t.id);
 check('表 id 唯一', new Set(ids).size, ids.length);
-check('四科专题表数 CO6/OS6/DS5/CN24',
-  ['co', 'os', 'ds', 'cn'].map(s => extra.tables.filter(t => t.subject === s).length), [6, 6, 5, 24]);
+check('四科专题表数 CO7/OS6/DS5/CN24',
+  ['co', 'os', 'ds', 'cn'].map(s => extra.tables.filter(t => t.subject === s).length), [7, 6, 5, 24]);
 check('微程序四问表存在', ids.includes('co_microprogram_4q'), true);
 check('inode 对比记忆表存在', ids.includes('os_inode_vs_pagetable'), true);
 check('DS 易错表齐全', ['ds_list_bounds', 'ds_stack_queue', 'ds_tree_traps', 'ds_graph_traps', 'ds_sort_traps'].every(id => ids.includes(id)), true);
@@ -45,6 +45,11 @@ check('μPC / μIR 保留小写 μ 且大写 PC/IR', micro.includes('μPC') && m
 check('JSON 不内嵌 style 标签', /<style\b/i.test(read('pwa/data/compare_extra.json')), false);
 check('FAT 三张表已加入', ['fat_layout', 'fat_entry', 'fat_calc'].every(id => ids.includes(id)), true);
 check('CB vs DB 对照表已加入', ids.includes('co_bus_cb_vs_db'), true);
+check('I/O 三方式对照表已加入', ids.includes('co_io_three_modes'), true);
+check('I/O 表三列齐全', ['程序查询 / 定时轮询', '程序中断 I/O', 'DMA']
+  .every(k => extra.tables.find(t => t.id === 'co_io_three_modes').headers.includes(k)), true);
+check('无用屏蔽字矩阵表卡已删', !cards.cards.co.some(c => c.id === 'co_tbl_7_3'), true);
+check('讲义里的屏蔽字例题仍保留', /表7.1 中断源对应的中断屏蔽字/.test(read('pwa/data/notes/co_notes.json')), true);
 check('CB vs DB 表四说法齐全', ['I. 存储器和 I/O 设备的地址信息', 'II. 时序信号', 'III. 响应信号', 'IV. 存储器中存放的数据']
   .every(k => JSON.stringify(extra.tables.find(t => t.id === 'co_bus_cb_vs_db').rows).includes(k)), true);
 check('图谱表已加入且无重复 RIP/OSPF/BGP',
@@ -58,8 +63,8 @@ check('页面提供高亮按钮与清除按钮', html.includes('id="cmpHlBtn"') 
 console.log('--- 二、表格卡家底 ---');
 const tableCards = ['os', 'co', 'ds', 'cn'].map(s =>
   ({ s, n: (cards.cards[s] || []).filter(c => c.tables && c.tables.length).length }));
-check('四科表格卡数量', tableCards.map(x => x.s + ':' + x.n), ['os:20', 'co:23', 'ds:25', 'cn:29']);
-check('表格卡合计 97 组', tableCards.reduce((n, x) => n + x.n, 0), 97);
+check('四科表格卡数量', tableCards.map(x => x.s + ':' + x.n), ['os:20', 'co:22', 'ds:25', 'cn:29']);
+check('表格卡合计 96 组', tableCards.reduce((n, x) => n + x.n, 0), 96);
 
 console.log('--- 三、首页入口 / 样式 / SW ---');
 check('首页每科动态生成 compare 链接', index.includes('href="compare.html?subject=${key}"'), true);
@@ -91,7 +96,7 @@ console.log('--- 四、jsdom 渲染 ---');
   const d = w.document;
   check('页签 4 个', d.querySelectorAll('#cmpTabs button').length, 4);
   check('默认按 URL 打开 CO', d.getElementById('cmpTitle').textContent, '计算机组成原理 · 知识对比表');
-  check('专题表 6 张（CO）', d.querySelectorAll('.cmp-featured').length, 6);
+  check('专题表 7 张（CO）', d.querySelectorAll('.cmp-featured').length, 7);
   check('四问表已渲染并默认展开', d.querySelector('.cmp-featured details, .cmp-featured')?.open, true);
   check('四问表 4 行', d.querySelector('.cmp-featured tbody').children.length, 4);
   check('表格卡组已渲染', d.querySelectorAll('.cmp-item').length > 20, true);

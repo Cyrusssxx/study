@@ -6908,20 +6908,6 @@
           "数据缓冲寄存器：暂存每次传送的数据；"
         ],
         "tip": ""
-      },
-      {
-        "id": "co_tbl_7_3",
-        "chapter": "第7章",
-        "section": "7.3 I/O方式",
-        "title": "表格 · 7.3 I/O方式",
-        "points": [],
-        "tip": "1 张表",
-        "tables": [
-          {
-            "sub": "7.3.2 程序中断方式",
-            "html": "<table>\n<tr><th rowspan=\"2\">中断源</th><th colspan=\"4\">屏蔽字</th></tr>\n<tr><th>A</th><th>B</th><th>C</th><th>D</th></tr>\n<tr><td>A</td><td>1</td><td>1</td><td>1</td><td>1</td></tr>\n<tr><td>B</td><td>0</td><td>1</td><td>0</td><td>0</td></tr>\n<tr><td>C</td><td>0</td><td>1</td><td>1</td><td>0</td></tr>\n<tr><td>D</td><td>0</td><td>1</td><td>1</td><td>1</td></tr>\n</table>"
-          }
-        ]
       }
     ]
   }
