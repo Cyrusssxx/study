@@ -23,6 +23,8 @@ const ROOT = __dirname;
 const BACKEND_SRC = fs.readFileSync(path.join(ROOT, 'pwa/js/backend.js'), 'utf8');
 let EXAM_SRC = fs.readFileSync(path.join(ROOT, 'pwa/exam.html'), 'utf8');
 const QUIZ_SRC = fs.readFileSync(path.join(ROOT, 'pwa/quiz.html'), 'utf8');
+const CHAPTER_MAP = JSON.parse(fs.readFileSync(path.join(ROOT, 'pwa/data/zt_choice_chapter.json'), 'utf8'));
+const CHOICE_CHAPTER_SRC = fs.readFileSync(path.join(ROOT, 'pwa/data/zt_choice_chapter.json'), 'utf8');
 
 // 真题数据：2026 年 2 道选择题 + 1 道大题；mock1019 1 道选择题
 const ZT_2026 = {
@@ -80,7 +82,8 @@ const DAY = 86400000;
       w.fetch = async (url) => {
         const u = String(url);
         let obj;
-        if (/data\/zt\/zt_2026\.json/.test(u)) obj = JSON.parse(JSON.stringify(ZT_2026));
+        if (/data\/zt_choice_chapter\.json/.test(u)) obj = JSON.parse(JSON.stringify(CHAPTER_MAP));
+        else if (/data\/zt\/zt_2026\.json/.test(u)) obj = JSON.parse(JSON.stringify(ZT_2026));
         else if (/data\/zt\/zt_mock1019\.json/.test(u)) obj = JSON.parse(JSON.stringify(ZT_MOCK));
         else if (/data\/os\.json/.test(u)) obj = JSON.parse(JSON.stringify(OS_BANK));
         else if (u.includes('data/meta.json')) obj = { subjects: {}, ds_daka: 0, excluded_ids: [] };
@@ -116,6 +119,11 @@ const DAY = 86400000;
   check('反查带真题年份', q15 && q15.exam_year, 2026);
   check('模拟卷合成 id 也能反查', !!(await q('co_ztmock1019_43')), true);
   check('大题不反查（无 ABCD）', await q('os_zt2026_41'), null);
+  const m15 = CHAPTER_MAP['2026']['15'];
+  check('反查题带章节归属（2026）', q15 && q15.chapter, m15 && m15.chapter);
+  check('反查题带节名（2026）', q15 && q15.section, m15 && m15.section);
+  check('反查题带 goto（2026）', q15 && q15.kp_goto, m15 && m15.goto);
+  check('反查题带小节（2026）', q15 && q15.subsection, m15 && m15.subsection);
   check('题库题照旧返回', !!(await q('os_0001')), true);
   check('非法 id 返回 null', await q('xx_zt2026_15'), null);
 
@@ -211,6 +219,26 @@ const DAY = 86400000;
     .then(r => r.json());
   check('单科 co 不串进 os 的合成题',
     (listCo.questions || []).some(x => x.id === 'os_zt2026_15'), false);
+  const listed15 = (listAll.questions || []).find(x => x.id === 'os_zt2026_15');
+  check('examwrong 列表的合成题带章节（不再未分类）', listed15 && listed15.chapter, m15.chapter);
+  check('examwrong 列表的合成题带节名', listed15 && listed15.section, m15.section);
+
+  console.log('\n--- 五、章节映射数据完整性 ---');
+  for (const year of ['2026', 'mock1019']) {
+    const noMap = CHAPTER_MAP[year] || {};
+    const real = JSON.parse(fs.readFileSync(path.join(ROOT, 'pwa/data/zt/zt_' + year + '.json'), 'utf8'));
+    const cho = real.items.filter(it => String(it.t) === '1');
+    check(`${year} 选择题全部有映射`, cho.every(it => !!noMap[String(it.i)]), true);
+    check(`${year} 映射条目都是选择题`, Object.keys(noMap).every(n => cho.some(it => String(it.i) === n)), true);
+    for (const [no, meta] of Object.entries(noMap)) {
+      if (!(meta.chapter && meta.section && /^\d+\.\d+$/.test(meta.goto))) {
+        check(`${year} 第${no}题映射字段完整`, false, true);
+      }
+    }
+  }
+  check('映射只覆盖目标两卷', Object.keys(CHAPTER_MAP).sort().join(','), '2026,mock1019');
+  check('映射文件为 LF + 尾换行', !CHOICE_CHAPTER_SRC.includes('\r') && CHOICE_CHAPTER_SRC.endsWith('\n'), true);
+  check('SW 预缓存映射文件', fs.readFileSync(path.join(ROOT, 'pwa/sw.js'), 'utf8').includes("'data/zt_choice_chapter.json'"), true);
 
   console.log('\n--- 五、源码护栏 ---');
   check('真题反查正则覆盖年份与 mock',

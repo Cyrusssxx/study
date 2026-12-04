@@ -89,9 +89,23 @@ function resetQuestionCache(key) {
 // 注意 iid 里模拟卷是 mock 名（ztmock1019 / ztmock1），真题是四位年份。
 const ZT_ID_RE = /^([a-z]{2})_zt(\d{4}|mock[\w-]+)_(\d+)$/;
 const _ztCache = {};   // {year: Map(题号 → 转换后的题)}
+// 2026 真题与 mock1019 的选择题没有 qid 映射，讲义里也没有章节字段 →
+// 映射真源 data/zt_choice_chapter.json（{year:{题号:{goto,chapter,section,subsection}}}），
+// 让反查出来的题带知识点归属：examwrong 章节树不再落「未分类」、题卡可跳讲义。
+let _ztChapterMap = null;
+async function loadZtChapterMap() {
+    if (_ztChapterMap) return _ztChapterMap;
+    _ztChapterMap = {};
+    try {
+        const resp = await fetch('data/zt_choice_chapter.json');
+        if (resp.ok) _ztChapterMap = await resp.json();
+    } catch (e) { console.warn('选择题章节映射加载失败', e); }
+    return _ztChapterMap;
+}
 
 async function loadZtQuestions(year) {
     if (_ztCache[year]) return _ztCache[year];
+    const chapterMap = (await loadZtChapterMap())[year] || {};
     const idx = new Map();
     try {
         const resp = await fetch(`data/zt/zt_${year}.json`);
@@ -102,6 +116,7 @@ async function loadZtQuestions(year) {
             const opts = {};
             LETTERS.forEach((L, i) => { if (it.o[i] != null) opts[L] = it.o[i]; });
             if (!it.a || !opts[it.a]) continue;
+            const meta = chapterMap[String(it.i)] || {};
             idx.set(String(it.i), {
                 id: `${it.sid}_zt${year}_${it.i}`,
                 number: Number(it.i) || 0,
@@ -109,7 +124,8 @@ async function loadZtQuestions(year) {
                 options: opts,
                 answer: String(it.a).toUpperCase(),
                 explanation: it.an || '',
-                chapter: '', section: '',
+                chapter: meta.chapter || '', section: meta.section || '',
+                subsection: meta.subsection || '', kp_goto: meta.goto || '',
                 is_real_exam: /^\d{4}$/.test(year),
                 exam_year: /^\d{4}$/.test(year) ? Number(year) : null,
                 zt_source: true, zt_year: year, zt_no: Number(it.i)
