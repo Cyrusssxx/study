@@ -10,6 +10,16 @@
         { key: 'ds', name: '数据结构' },
         { key: 'cn', name: '计算机网络' }
     ];
+    /* 章名兜底：cards.json 里 CO 全是裸「第N章」，其余科有章名但 chapterKey() 会剥掉。
+       渲染时优先用数据里带名字的章，缺的再查这张表。 */
+    var CHAPTER_NAMES = {
+        co: { 1: '计算机系统概述', 2: '数据的表示和运算', 3: '存储系统', 4: '指令系统',
+              5: '中央处理器', 6: '总线', 7: '输入/输出系统' },
+        os: { 1: '计算机系统概述', 2: '进程与线程', 3: '内存管理', 4: '文件管理', 5: '输入/输出管理' },
+        ds: { 1: '绪论', 2: '线性表', 3: '栈、队列和数组', 4: '串', 5: '树与二叉树',
+              6: '图', 7: '查找', 8: '排序' },
+        cn: { 1: '计算机网络体系结构', 2: '物理层', 3: '数据链路层', 4: '网络层', 5: '传输层', 6: '应用层' }
+    };
     var HL_KEY = 'quiz408_compare_hl_v1';
     var $ = function (id) { return document.getElementById(id); };
     var escMap = { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' };
@@ -106,7 +116,7 @@
         }).join('');
         var hay = searchText([c.chapter, c.section, c.title].concat(tables.map(function (t) { return t.sub + ' ' + plain(t.html); })));
         return '<details class="cmp-item" open id="' + esc(domId) + '" data-cmp-id="' + esc(c.id) + '" data-search="' + hay + '">'
-            + '<summary><span class="cmp-item-title">' + esc(c.section || c.chapter || '') + ' · ' + esc(c.title.replace(/^表格\s*·\s*/, '')) + '</span>'
+            + '<summary><span class="cmp-item-title">' + esc(tocLabel(c.section || c.chapter || '', c.title.replace(/^表格\s*·\s*/, ''))) + '</span>'
             + '<span class="cmp-count">' + tables.length + ' 张表</span></summary>'
             + '<div class="cmp-item-body">' + sub + '</div></details>';
     }
@@ -130,7 +140,9 @@
                 + esc(e.title) + '<span class="toc-count">' + e.children.length + '</span></button>'
                 + '<div class="cmp-toc-subs">' + e.children.map(function (c) {
                     return '<button type="button" class="cmp-toc-sub" data-goto="' + esc(c.id)
-                        + '" title="' + esc(c.title) + '">' + esc(c.title) + '</button>';
+                        + '" title="' + esc(c.title) + '">'
+                        + (c.tag ? '<span class="cmp-toc-tag">' + esc(c.tag) + '</span>' : '')
+                        + esc(c.title) + '</button>';
                 }).join('') + '</div></div>';
         }).join('');
     }
@@ -242,11 +254,30 @@
         $('cmpTitle').textContent = name + ' · 知识对比表';
         var toc = [], html = '', seq = 0;
         /* 专题表按章节归入各章，与表格卡同章合并；章内专题表在前、易错优先。 */
-        var groups = {}, gcount = {};
+        var groups = {}, gcount = {}, chapterNames = {};
         function chapterKey(ch) {
             var m = /第\s*(\d+)\s*章/.exec(ch || '');
             return m ? '第' + Number(m[1]) + '章' : (ch || '其它章节');
         }
+        /* 从原始 chapter 里捞章名；「第3章 · 3.5 虚拟存储器」这种是节，不当章名。 */
+        function learnChapterName(ch) {
+            var m = /第\s*(\d+)\s*章/.exec(ch || '');
+            if (!m) return;
+            var rest = String(ch).slice(m[0].length).replace(/^[\s·:：-]+/, '').trim();
+            if (!rest || /^\d+(\.\d+)*\s/.test(rest) || /^\d+(\.\d+)*$/.test(rest)) return;
+            var n = Number(m[1]);
+            if (!chapterNames[n]) chapterNames[n] = rest.split(/\s*\/\s*/)[0].trim();
+        }
+        function chapterLabel(key) {
+            var m = /第(\d+)章/.exec(key || '');
+            if (!m) return key || '其它章节';
+            var n = Number(m[1]);
+            /* 王道章名表优先：CO 的专题表 chapter 里混着「溢出判断」这种主题词，不能当章名 */
+            var nm = (CHAPTER_NAMES[subject] && CHAPTER_NAMES[subject][n]) || chapterNames[n] || '';
+            return '第' + n + '章' + (nm ? ' ' + nm : '');
+        }
+        cards.forEach(function (c) { learnChapterName(c.chapter); });
+        extras.forEach(function (t) { learnChapterName(t.chapter); });
         function addGroup(ch, entry, tableCount) {
             var k = chapterKey(ch);
             if (!groups[k]) { groups[k] = []; gcount[k] = 0; }
@@ -255,12 +286,12 @@
         }
         extras.forEach(function (t) {
             var did = 'cmp-it-' + (seq++);
-            addGroup(t.chapter, { id: did, html: extraHtml(t, did), title: t.title }, 1);
+            addGroup(t.chapter, { id: did, html: extraHtml(t, did), title: t.title, tag: t.tag || '' }, 1);
         });
         cards.forEach(function (c) {
             var did = 'cmp-it-' + (seq++);
             addGroup(c.chapter, { id: did, html: cardHtml(c, did),
-                                  title: tocLabel(c.section, c.title.replace(/^表格\s*·\s*/, '')) },
+                                  title: tocLabel(c.section, c.title.replace(/^表格\s*·\s*/, '')), tag: '' },
                      (c.tables || []).length);
         });
         /* 章节排序：第1章 → 第7章 → 其它 */
@@ -272,10 +303,12 @@
             return a.localeCompare(b);
         });
         order.forEach(function (ch, i) {
-            var gid = 'cmp-g-ch' + i;
-            toc.push({ id: gid, title: ch,
-                       children: groups[ch].map(function (e) { return { id: e.id, title: e.title }; }) });
-            html += groupHtml(ch, groups[ch].map(function (e) { return e.html; }),
+            var gid = 'cmp-g-ch' + i, label = chapterLabel(ch);
+            toc.push({ id: gid, title: label,
+                       children: groups[ch].map(function (e) {
+                           return { id: e.id, title: e.title, tag: e.tag };
+                       }) });
+            html += groupHtml(label, groups[ch].map(function (e) { return e.html; }),
                               groups[ch].length + ' 组 · ' + gcount[ch] + ' 张表', gid);
         });
         $('cmpBody').innerHTML = html || '<div class="cmp-empty">本科目暂无对比表</div>';

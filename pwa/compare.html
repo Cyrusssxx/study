@@ -58,7 +58,11 @@
                    background: var(--card-bg); border-right: 1px solid var(--border);
                    display: flex; flex-direction: column; overflow: hidden;
                    transition: flex-basis .18s ease, width .18s ease; }
-        .cmp-toc:not(.open) { flex-basis: 0; width: 0; border-right: 0; }
+        /* 收起后留一条细轨，展开按钮（»）始终可见，不会“收起就找不到入口” */
+        .cmp-toc:not(.open) { flex-basis: 30px; width: 30px; border-right: 1px solid var(--border); }
+        .cmp-toc:not(.open) .cmp-toc-head { justify-content: center; padding: 10px 0 8px; }
+        .cmp-toc:not(.open) .cmp-toc-head > span { display: none; }
+        .cmp-toc:not(.open) .cmp-toc-list { display: none; }
         .cmp-toc-toggle { flex: 0 0 auto; padding: 2px 7px; line-height: 1;
                           border: 1px solid var(--border); border-radius: 6px;
                           background: transparent; color: var(--text-light);
@@ -87,6 +91,8 @@
         .cmp-toc-list button.cmp-toc-sub.active { background: rgba(var(--primary-rgb, 74,122,184), .13);
                                                    color: var(--primary); font-weight: 700;
                                                    box-shadow: inset 3px 0 0 var(--primary); }
+        /* 目录里的「易错 / 对照」等标签统一用主色蓝，跟正文红蓝重点区分开 */
+        .cmp-toc-tag { color: var(--primary); font-weight: 700; margin-right: 5px; }
 
         /* 锚点跳转让开 sticky 顶栏（60px） */
         .cmp-wrap [id] { scroll-margin-top: 72px; }
@@ -168,6 +174,10 @@
         </div>
     </nav>
     <div class="cmp-layout" id="cmpLayout">
+    <aside class="cmp-toc" id="cmpToc" aria-label="对比表目录">
+        <div class="cmp-toc-head"><span>📑 目录 <span class="toc-hint" id="cmpTocHint"></span></span><button class="cmp-toc-toggle" id="cmpTocToggle" type="button" title="收起/展开目录" aria-label="收起/展开目录">«</button></div>
+        <nav class="cmp-toc-list" id="cmpTocList"></nav>
+    </aside>
     <main class="cmp-wrap">
         <div class="cmp-top">
             <div class="cmp-topbar">
@@ -184,10 +194,6 @@
         </div>
         <div id="cmpBody"></div>
     </main>
-    <aside class="cmp-toc" id="cmpToc" aria-label="对比表目录">
-        <div class="cmp-toc-head"><span>📑 目录 <span class="toc-hint" id="cmpTocHint"></span></span><button class="cmp-toc-toggle" id="cmpTocToggle" type="button" title="收起/展开目录" aria-label="收起/展开目录">«</button></div>
-        <nav class="cmp-toc-list" id="cmpTocList"></nav>
-    </aside>
     </div>
     <script src="js/common.js"></script>
     <script src="js/compare.js"></script>

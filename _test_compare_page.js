@@ -164,6 +164,9 @@ check('收起按钮在目录头内、正文侧另有展开入口，不用细轨+
   html.includes('id="cmpTocToggle"') && html.includes('id="cmpTocOpen"')
   && !html.includes('cmp-toc-rail') && !html.includes('cmp-toc-close'), true);
 check('目录标签去重函数存在', /function tocLabel\s*\(/.test(js), true);
+check('目录在正文左侧', html.indexOf('id="cmpToc"') < html.indexOf('class="cmp-wrap"'), true);
+check('收起后保留细轨、展开箭头不消失', /\.cmp-toc:not\(\.open\)\s*\{[^}]*flex-basis:\s*30px/.test(html), true);
+check('目录标签蓝色样式存在', /\.cmp-toc-tag\s*\{[^}]*color:\s*var\(--primary\)/.test(html), true);
 
 console.log('--- 四、jsdom 渲染 ---');
 (async () => {
@@ -203,6 +206,13 @@ console.log('--- 四、jsdom 渲染 ---');
     .every(b => !!d.getElementById(b.dataset.goto)), true);
   check('目录标签不重复叠字', Array.from(d.querySelectorAll('.cmp-toc-sub, .cmp-toc-ch'))
     .every(b => { const t = b.textContent.trim(); return !/(.+?)\s*·\s*\1/.test(t); }), true);
+  check('正文表格卡标题不重复叠字', Array.from(d.querySelectorAll('.cmp-item-title'))
+    .every(b => { const t = b.textContent.trim(); return !/(.+?)\s*·\s*\1/.test(t); }), true);
+  check('章名显示在分组标题里', Array.from(d.querySelectorAll('.cmp-toc-ch'))
+    .some(b => b.textContent.includes('第1章 计算机系统概述')), true);
+  check('目录里易错标签为蓝色标签', d.querySelectorAll('.cmp-toc-sub .cmp-toc-tag').length > 0
+    && Array.from(d.querySelectorAll('.cmp-toc-sub .cmp-toc-tag'))
+      .some(x => x.textContent.includes('易错')), true);
   check('大章标题不重复显示数量', Array.from(d.querySelectorAll('.cmp-toc-ch'))
     .every(b => !/\(\d+\)\s*\d+$/.test(b.textContent.trim())), true);
   check('收起按钮初始为展开态 «', d.getElementById('cmpTocToggle').textContent, '«');
