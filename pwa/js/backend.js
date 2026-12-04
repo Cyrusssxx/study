@@ -123,7 +123,7 @@ async function loadZtQuestions(year) {
                 content: it.q || '',
                 options: opts,
                 answer: String(it.a).toUpperCase(),
-                explanation: it.an || '',
+                explanation: it.an || '', kp: it.kp || '',
                 chapter: meta.chapter || '', section: meta.section || '',
                 subsection: meta.subsection || '', kp_goto: meta.goto || '',
                 is_real_exam: /^\d{4}$/.test(year),

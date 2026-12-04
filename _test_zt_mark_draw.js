@@ -29,14 +29,14 @@ const CHOICE_CHAPTER_SRC = fs.readFileSync(path.join(ROOT, 'pwa/data/zt_choice_c
 // 真题数据：2026 年 2 道选择题 + 1 道大题；mock1019 1 道选择题
 const ZT_2026 = {
   y: 2026, n: 3, items: [
-    { i: 15, t: 1, s: 2, sid: 'os', q: '<p>2026 第15题</p>', o: ['甲', '乙', '丙', '丁'], a: 'B', an: '<p>解析15</p>' },
+    { i: 15, t: 1, s: 2, sid: 'os', q: '<p>2026 第15题</p>', o: ['甲', '乙', '丙', '丁'], a: 'B', an: '<p>解析15</p>', kp: '<div class="kp-sec"><b>考点</b>测试考点</div>' },
     { i: 16, t: 1, s: 2, sid: 'os', q: '<p>2026 第16题</p>', o: ['A', 'B', 'C', 'D'], a: 'A', an: '' },
     { i: 41, t: 2, s: 10, sid: 'os', q: '<p>2026 大题</p>', o: [], a: '', an: '' }
   ]
 };
 const ZT_MOCK = {
   y: 'mock1019', n: 1, items: [
-    { i: 43, t: 1, s: 2, sid: 'co', q: '<p>模拟卷1019 第43题</p>', o: ['①', '②', '③', '④'], a: 'C', an: '' }
+    { i: 43, t: 1, s: 2, sid: 'co', q: '<p>模拟卷1019 第43题</p>', o: ['①', '②', '③', '④'], a: 'C', an: '', kp: '<div class="kp-sec"><b>考点</b>模拟卷考点</div>' }
   ]
 };
 const OS_BANK = {
@@ -124,6 +124,8 @@ const DAY = 86400000;
   check('反查题带节名（2026）', q15 && q15.section, m15 && m15.section);
   check('反查题带 goto（2026）', q15 && q15.kp_goto, m15 && m15.goto);
   check('反查题带小节（2026）', q15 && q15.subsection, m15 && m15.subsection);
+  check('反查题带卷面 kp（2026）', q15 && q15.kp, ZT_2026.items[0].kp);
+  check('模拟卷反查也带卷面 kp', (await q('co_ztmock1019_43')).kp, ZT_MOCK.items[0].kp);
   check('题库题照旧返回', !!(await q('os_0001')), true);
   check('非法 id 返回 null', await q('xx_zt2026_15'), null);
 
@@ -240,11 +242,30 @@ const DAY = 86400000;
   check('映射文件为 LF + 尾换行', !CHOICE_CHAPTER_SRC.includes('\r') && CHOICE_CHAPTER_SRC.endsWith('\n'), true);
   check('SW 预缓存映射文件', fs.readFileSync(path.join(ROOT, 'pwa/sw.js'), 'utf8').includes("'data/zt_choice_chapter.json'"), true);
 
-  console.log('\n--- 五、源码护栏 ---');
+  console.log('\n--- 六、真题 kp 数据完整性（2026 与 mock1019 同构） ---');
+  const KP_FORMAT = s => typeof s === 'string'
+    && s.includes('<div class="kp-sec"><b>考点</b>')
+    && s.includes('<b>易错点</b>') && s.includes('kp-trap');
+  const ztKp = JSON.parse(fs.readFileSync(path.join(ROOT, 'pwa/data/zt_kp.json'), 'utf8'));
+  for (const year of ['2026', 'mock1019']) {
+    const real = JSON.parse(fs.readFileSync(path.join(ROOT, 'pwa/data/zt/zt_' + year + '.json'), 'utf8'));
+    check(`${year} 全部 47 题卷面自带 kp`, real.items.every(it => KP_FORMAT(it.kp)), true);
+    check(`${year} item 键顺序与 1019 一致`,
+      real.items.every(it => Object.keys(it).join(',') === 'i,t,s,a,sid,q,o,an,qid,kp'), true);
+  }
+  const real26 = JSON.parse(fs.readFileSync(path.join(ROOT, 'pwa/data/zt/zt_2026.json'), 'utf8'));
+  check('2026 选择题 kp 沿用 zt_kp.json 原文',
+    real26.items.filter(it => String(it.t) === '1')
+      .every(it => it.kp === ztKp[`${it.sid}_zt2026_${it.i}`]), true);
+  const ZT26_SRC = fs.readFileSync(path.join(ROOT, 'pwa/data/zt/zt_2026.json'), 'utf8');
+  check('2026 卷面为 LF + 无尾换行', !ZT26_SRC.includes('\r') && !ZT26_SRC.endsWith('\n'), true);
+
+  console.log('\n--- 七、源码护栏 ---');
   check('真题反查正则覆盖年份与 mock',
     BACKEND_SRC.includes('mock[\\w-]+') && BACKEND_SRC.includes('const ZT_ID_RE ='), true);
   check('冷静期常量为 2 天', /ZT_MARK_FREEZE_DAYS = 2/.test(BACKEND_SRC), true);
   check('只处理选择题 t=1', /it\.t !== 1/.test(BACKEND_SRC), true);
+  check('反查通道输出卷面 kp', /explanation: it\.an \|\| '', kp: it\.kp \|\| ''/.test(BACKEND_SRC), true);
   check('冷静覆盖三种标记表', /\['favorites', 'unfamiliar', 'dontknow'\]/.test(BACKEND_SRC), true);
 
   console.log(`\n结果: ${pass} / ${pass + fail}，${fail ? fail + ' 失败' : '全部通过'}`);
