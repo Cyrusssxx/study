@@ -293,6 +293,12 @@ const DAY = 86400000;
   check('41 题按原卷：BinTNode / BTree / searchX',
     qByNo(41).includes('} BinTNode;') && qByNo(41).includes('typedef BinTNode *BTree;')
     && qByNo(41).includes('void searchX(BTree root, int k)'), true);
+  const q41An = real26.items.find(it => it.i === 41).an || '';
+  check('41 题解析按官方：沿查找路径迭代，类型名/参数名与题干一致',
+    q41An.includes('void searchX(BTree root, int k)')
+    && q41An.includes('BTree p = root, pmin1, pmin2;')
+    && q41An.includes('p-&gt;data &gt; k') && q41An.includes('p-&gt;left')
+    && !q41An.includes('BTNode') && !q41An.includes('int K'), true);
   const q44 = qByNo(44);
   check('44 题含图右下角注：busA/busB/RegWr',
     q44.includes('注：busA=R[ra],busB=R[rb],R[rw]=busW') && q44.includes('GPRs 可写入信息'), true);
