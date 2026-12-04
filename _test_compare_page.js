@@ -19,13 +19,13 @@ const html = read('pwa/compare.html');
 const js = read('pwa/js/compare.js');
 
 console.log('--- 一、专题表数据 ---');
-check('专题表 91 张', extra.tables.length, 91);
+check('专题表 102 张', extra.tables.length, 102);
 check('四科都有专题或表格卡', ['os', 'co', 'ds', 'cn'].every(s =>
   extra.tables.some(t => t.subject === s) || (cards.cards[s] || []).some(c => c.tables && c.tables.length)), true);
 const ids = extra.tables.map(t => t.id);
 check('表 id 唯一', new Set(ids).size, ids.length);
-check('四科专题表数 CO24/OS23/DS16/CN28',
-  ['co', 'os', 'ds', 'cn'].map(s => extra.tables.filter(t => t.subject === s).length), [24, 23, 16, 28]);
+check('四科专题表数 CO28/OS25/DS19/CN30',
+  ['co', 'os', 'ds', 'cn'].map(s => extra.tables.filter(t => t.subject === s).length), [28, 25, 19, 30]);
 check('微程序四问表存在', ids.includes('co_microprogram_4q'), true);
 check('inode 对比记忆表存在', ids.includes('os_inode_vs_pagetable'), true);
 check('DS 易错表齐全', ['ds_list_bounds', 'ds_stack_queue', 'ds_tree_traps', 'ds_graph_traps', 'ds_sort_traps'].every(id => ids.includes(id)), true);
@@ -78,6 +78,9 @@ check('全部 emphasis 命中正文', extra.tables.every(t => {
   const text = JSON.stringify(t.headers) + JSON.stringify(t.rows);
   return (t.emphasis || []).every(k => text.includes(k));
 }), true);
+check('四科最后空白点已补齐', ['co_overflow', 'co_ieee754', 'co_check_codes', 'co_mem_expand',
+  'os_page_table_types', 'os_thrashing', 'cn_cidr_nat', 'cn_flow_vs_congestion',
+  'ds_traversal', 'ds_sort_stability', 'ds_btree_vs_bplus'].every(id => ids.includes(id)), true);
 check('OS 进程线程 / 作业进程关系表已补',
   ['os_process_vs_thread', 'os_job_vs_process'].every(id => ids.includes(id)), true);
 check('关系表关键口径落表', ['资源分配的基本单位', 'CPU 调度的基本单位', 'TCB',
@@ -144,7 +147,7 @@ console.log('--- 四、jsdom 渲染 ---');
   const d = w.document;
   check('页签 4 个', d.querySelectorAll('#cmpTabs button').length, 4);
   check('默认按 URL 打开 CO', d.getElementById('cmpTitle').textContent, '计算机组成原理 · 知识对比表');
-  check('专题表 24 张（CO）', d.querySelectorAll('.cmp-featured').length, 24);
+  check('专题表 28 张（CO）', d.querySelectorAll('.cmp-featured').length, 28);
   check('四问表已渲染并默认展开', d.querySelector('.cmp-featured details, .cmp-featured')?.open, true);
   check('四问表 4 行', d.querySelector('.cmp-featured tbody').children.length, 4);
   check('表格卡组已渲染', d.querySelectorAll('.cmp-item').length > 20, true);
@@ -190,15 +193,15 @@ console.log('--- 四、jsdom 渲染 ---');
   search.dispatchEvent(new w.Event('input', { bubbles: true }));
   d.querySelector('#cmpTabs button[data-subj="os"]').click();
   await new Promise(r => setTimeout(r, 20));
-  check('切到 OS 后专题表 23 张', d.querySelectorAll('.cmp-featured').length, 23);
+  check('切到 OS 后专题表 25 张', d.querySelectorAll('.cmp-featured').length, 25);
   check('切科后 URL 同步', w.location.search, '?subject=os');
   d.querySelector('#cmpTabs button[data-subj="ds"]').click();
   await new Promise(r => setTimeout(r, 20));
-  check('切到 DS 后专题表 16 张', d.querySelectorAll('.cmp-featured').length, 16);
+  check('切到 DS 后专题表 19 张', d.querySelectorAll('.cmp-featured').length, 19);
   check('DS 易错表有内容', d.querySelectorAll('.cmp-featured tbody tr').length >= 25, true);
   d.querySelector('#cmpTabs button[data-subj="cn"]').click();
   await new Promise(r => setTimeout(r, 20));
-  check('切到 CN 后专题表 28 张', d.querySelectorAll('.cmp-featured').length, 28);
+  check('切到 CN 后专题表 30 张', d.querySelectorAll('.cmp-featured').length, 30);
   check('CN 易错表有内容', d.querySelectorAll('.cmp-featured tbody tr').length >= 25, true);
   check('CN 图谱表重点词加粗', d.querySelectorAll('.cmp-featured .cmp-key').length > 20, true);
 
