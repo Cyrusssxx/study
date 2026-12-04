@@ -35,6 +35,19 @@
         .cmp-stat { font-size: .78rem; color: var(--text-light); margin-top: 10px; }
         #cmpFilterStat { color: var(--primary); font-weight: 700; }
         [hidden] { display: none !important; }
+        .cmp-key { font-weight: 700; color: var(--primary-dark); }
+        .cmp-hl { background: #ffe58f; color: #3f2b00; border-radius: 2px;
+                  padding: 0 1px; cursor: pointer; }
+        .dark .cmp-hl { background: #8a6d1f; color: #fff6d6; }
+        .cmp-hl-btn { position: fixed; z-index: 40; display: none; font: inherit;
+                      font-size: .78rem; font-weight: 700; padding: 5px 11px;
+                      border: 0; border-radius: 14px; background: var(--primary);
+                      color: #fff; cursor: pointer; box-shadow: 0 2px 10px rgba(0,0,0,.25); }
+        .cmp-hl-btn.show { display: block; }
+        .cmp-hl-clear { font: inherit; font-size: .76rem; padding: 4px 10px;
+                        border: 1px solid var(--border); border-radius: 14px;
+                        background: rgba(var(--card-rgb), .9); color: var(--text-light); cursor: pointer; }
+        .cmp-hl-clear:hover { color: var(--primary); border-color: var(--primary); }
 
         .cmp-group { margin-top: 24px; }
         .cmp-group-title { font-size: 1rem; font-weight: 700; color: var(--primary-dark);
@@ -83,13 +96,15 @@
                 <h1 id="cmpTitle">📊 408 知识对比表</h1>
                 <div><a href="index.html">← 首页</a></div>
             </div>
-            <p class="cmp-desc">四科易混考点集中速查。专题表是错题里最容易混的几组概念，其余全部来自各科记忆卡的表格卡；点标题展开表格。</p>
+            <p class="cmp-desc">四科易混考点集中速查。专题表是错题里最容易混的几组概念，其余全部来自各科记忆卡的表格卡；点标题展开表格。选中文字点「高亮」即可标记，点黄色高亮可取消；高亮按原文锚定，不受行号变化影响。</p>
             <div class="cmp-tabs" id="cmpTabs" role="group" aria-label="按科目筛选"></div>
             <input class="cmp-search" id="cmpSearch" type="search" placeholder="搜表名 / 考点 / 表格内容…" aria-label="搜索对比表">
-            <div class="cmp-stat"><span id="cmpStat">正在加载对比表…</span> <span id="cmpFilterStat"></span></div>
+            <div class="cmp-stat"><span id="cmpStat">正在加载对比表…</span> <span id="cmpFilterStat"></span>
+                <button class="cmp-hl-clear" id="cmpHlClear" type="button" title="清除本科目的全部高亮">清除本科目高亮</button></div>
         </div>
         <div id="cmpBody"></div>
     </main>
+    <button class="cmp-hl-btn" id="cmpHlBtn" type="button">✎ 高亮</button>
     <script src="js/compare.js"></script>
 </body>
 </html>
