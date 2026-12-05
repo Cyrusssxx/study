@@ -14,10 +14,12 @@ function check(name, got, want) {
 const flow = json('pwa/data/os_flow.json');
 
 check('os_flow 首位是贯通全链路分组', /^0 · 贯通全链路/.test(flow.groups[0].name), true);
-check('置顶分组含 5 张卡（2 说明 + 3 图）', flow.groups[0].items.length, 5);
+check('置顶分组含 6 张卡（3 说明 + 3 图）', flow.groups[0].items.length, 6);
 
 const top = flow.groups[0].items;
-const open8 = top[0], perm6 = top[1];
+const open8 = top[0], readCard = top[1], closeCard = top[2], perm6 = top[3];
+check('置顶顺序 open → read → close 挨在一起',
+  [open8.n.startsWith('open'), readCard.n.startsWith('read'), closeCard.n.startsWith('close')].every(Boolean), true);
 check('第一张：open 八步说明卡', [open8.n, open8.sec, !!open8.body],
   ['open() 八步完整流程（权限版 · 王道口径）', '4.2.7', true]);
 check('open 八步含关键节点',
@@ -28,19 +30,27 @@ check('open 八步按王道口径把读写指针放进程表项',
   open8.body.includes('当前读/写指针、打开方式属于进程表项'), true);
 check('open 八步区分 i_count 与打开计数',
   open8.body.includes('两个计数'), true);
-check('第二张：文件权限六问', [perm6.n, perm6.sec, !!perm6.body],
+check('第二张：read/write 全链路', [readCard.n, readCard.src],
+  ['read()/write() 全链路：系统调用 → inode 块指针 → 页缓存 → 驱动 → 落盘', 'img/os_fig_read_write_chain.svg']);
+check('第三张：close 十步说明卡', [closeCard.n, closeCard.sec, !!closeCard.body],
+  ['close() 十步完整流程（含 unlink 特例）', '4.2.7', true]);
+check('close 十步关键锚点',
+  ['trap 入核', 'fd 被释放', '引用计数 −1', 'fsync()', 'unlink 仍打开', '最后一个进程 close 后才真正回收']
+    .every(k => closeCard.body.includes(k)), true);
+check('close 区分三种计数',
+  ['系统表项引用计数', '链接计数 count', '内存 inode i_count']
+    .every(k => closeCard.body.includes(k)), true);
+check('第四张：文件权限六问', [perm6.n, perm6.sec, !!perm6.body],
   ['文件权限六问：纯内核软件机制，硬件不参与', '4.2.7', true]);
 check('权限六问六项齐全',
   ['inode 的权限位', '谁设置权限', '谁检查权限', '内核态', '必须', '不参与']
     .every(k => perm6.body.includes(k)), true);
 check('权限六问区分 MMU 硬件与内核软件',
   perm6.body.includes('MMU 硬件') && perm6.body.includes('内核软件检查'), true);
-check('第三张：全链路总览', [top[2].n, top[2].src],
+check('第五张：全链路总览', [top[4].n, top[4].src],
   ['从 open 到落盘：三层贯通全链路总览', 'img/os_fig_open_mmap_chain.svg']);
-check('第四张：缺页三层时序', [top[3].n, top[3].src],
+check('第六张：缺页三层时序', [top[5].n, top[5].src],
   ['首次访问缺页：虚拟内存 + 文件系统 + 磁盘三层时序', 'img/os_fig_mmap_fault_seq.svg']);
-check('第五张：read/write 全链路', [top[4].n, top[4].src],
-  ['read()/write() 全链路：系统调用 → inode 块指针 → 页缓存 → 驱动 → 落盘', 'img/os_fig_read_write_chain.svg']);
 
 const allItems = flow.groups.flatMap(g => g.items);
 check('副标题张数与图数一致', flow.subtitle.includes(`共 ${allItems.length} 张`), true);
@@ -84,16 +94,9 @@ check('磁盘调度数值锚点正确', disk && ['498', '55.3', '282', '31.33', 
 check('SSTF 不误写 SCAN 数值', disk && !disk.items.find(i => i.n.includes('SSTF')).order.includes('282'), true);
 
 const fileGroup = flow.groups.find(g => g.name.startsWith('7 · 文件与 I/O'));
-check('文件与 I/O 组含 18 张（新增 close / 共享）', fileGroup && fileGroup.items.length, 18);
-const closeCard = fileGroup && fileGroup.items.find(i => i.n.startsWith('close()'));
+check('文件与 I/O 组含 17 张（close 已移至置顶组）', fileGroup && fileGroup.items.length, 17);
+check('文件与 I/O 组不再重复 close 卡', fileGroup && fileGroup.items.some(i => i.n.startsWith('close()')), false);
 const shareCard = fileGroup && fileGroup.items.find(i => i.n.startsWith('文件共享'));
-check('close 卡节号与正文', [closeCard && closeCard.sec, !!closeCard && !!closeCard.body], ['4.2.7', true]);
-check('close 十步关键锚点',
-  ['trap 入核', 'fd 被释放', '引用计数 −1', 'fsync()', 'unlink 仍打开', '最后一个进程 close 后才真正回收']
-    .every(k => closeCard.body.includes(k)), true);
-check('close 区分三种计数',
-  ['系统表项引用计数', '链接计数 count', '内存 inode i_count']
-    .every(k => closeCard.body.includes(k)), true);
 check('共享卡节号与正文', [shareCard && shareCard.sec, !!shareCard && !!shareCard.body], ['4.2.8', true]);
 check('共享卡区分硬链接与符号链接',
   ['同一个 inode 号', '链接计数 count 由 1 变 2', '独立 inode', 'count 不变', '悬空']
