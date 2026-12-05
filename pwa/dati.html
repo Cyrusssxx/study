@@ -73,11 +73,37 @@
         }
         .dati-qhead { display: flex; align-items: center; gap: 10px; margin-bottom: 8px; flex-wrap: wrap; }
         .dati-qnum { font-weight: 700; }
-        /* 题卡头部：把原来传进来却从未使用的 secName 显示出来，长列表里能看出题目归属 */
+        /* 题卡头部：小节名是高亮的归属徽标，长列表里一眼能看出题目属于哪一节 */
         .dati-qsec {
-            font-size: .8rem; color: var(--text-light);
+            font-size: .78rem; font-weight: 700; color: var(--primary);
+            background: rgba(74, 122, 184, .12); border: 1px solid rgba(74, 122, 184, .38);
+            border-radius: 999px; padding: 2px 10px;
             max-width: 46%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
         }
+        .dark .dati-qsec { color: #a9c9ef; background: rgba(143, 176, 217, .14); border-color: rgba(143, 176, 217, .45); }
+        /* 列表分组的小节标题：细线底 + 主色字，与题卡徽标同一层级语言 */
+        .dati-section-name {
+            font-weight: 700; color: var(--primary);
+            border-bottom: 2px solid var(--primary); padding-bottom: 2px;
+        }
+        .dark .dati-section-name { color: #a9c9ef; border-bottom-color: #a9c9ef; }
+        /* ============ 题目数据表格（显示 → 题目数据） ============ */
+        .dati-data-wrap { overflow-x: auto; }
+        .dati-data-table { width: 100%; border-collapse: collapse; font-size: .85rem; }
+        .dati-data-table th, .dati-data-table td {
+            padding: 7px 10px; text-align: left; white-space: nowrap;
+            border-bottom: 1px solid var(--border);
+        }
+        .dati-data-table th { color: var(--text-light); font-weight: 600; background: var(--card-bg); }
+        .dati-data-table tbody tr:hover td { background: rgba(74, 122, 184, .06); }
+        .dati-data-table .dd-sec { color: var(--primary); font-weight: 700; }
+        .dark .dati-data-table .dd-sec { color: #a9c9ef; }
+        .dati-data-table .dd-id { color: var(--text-light); font-size: .78rem; }
+        .dati-data-table .dd-tag { font-size: .76rem; padding: 1px 6px; border-radius: 999px;
+                                   border: 1px solid var(--border); color: var(--text-light); }
+        .dati-data-table .dd-tag.done { color: var(--primary); border-color: var(--primary); }
+        .dati-data-table .dd-tag.un { color: #a68a1a; border-color: #d4af37; }
+        .dati-data-table .dd-tag.dk { color: #c82333; border-color: #dc3545; }
         .dati-state { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; margin: 0 0 8px; }
         .dati-state:empty { display: none; }
         .dati-state-i {
@@ -368,6 +394,7 @@
                 <span class="dati-bar-label">显示</span>
                 <button class="dati-chip dati-view-chip" id="fSingle" onclick="setView('single')" title="一次只做一道题，题目图逐题加载（省流量）">📄 单题</button>
                 <button class="dati-chip dati-view-chip" id="fList" onclick="setView('list')" title="整章列表浏览，章节折叠展开">📃 列表</button>
+                <button class="dati-chip dati-view-chip" id="fData" onclick="setView('data')" title="表格查看当前筛选下每道题的章节、年份、分值等数据">📊 题目数据</button>
                 <button class="dati-chip" id="datiExpandAll" onclick="toggleAllChapters()" title="展开 / 收起全部分组">展开全部</button>
             </div>
             <div class="dati-bar dati-bar-filter">
@@ -421,7 +448,7 @@
     let unfamSet = new Set();      // 标了「不熟」的大题 qid（存后端 unfamiliar 库，与刷题页同一套）
     let dontknowSet = new Set();   // 标了「不会」的大题 qid（存后端 dontknow 库）
     let lastSeenQ = localStorage.getItem('datiLastSeenQ') || '';                         // 上次浏览/跳转的题（刷新后自动定位）
-    let viewMode = localStorage.getItem('datiView') || 'single';                         // single（默认，一题一题做）| list（整章列表）
+    let viewMode = localStorage.getItem('datiView') || 'single';                         // single（默认，一题一题做）| list（整章列表）| data（题目数据表格）
     let singleQid = localStorage.getItem('datiSingleQ') || '';                           // 单题模式当前题 id
     // 单题模式导航＝左右悬浮箭头（原底部工具栏已弃用，仅保留键盘 ← → 与箭头）
 
@@ -1052,17 +1079,19 @@
                     title="下一题（→）" aria-label="下一题">›</button>`;
     }
 
-    // ==================== 渲染分派：单题（默认） / 列表 ====================
+    // ==================== 渲染分派：单题（默认） / 列表 / 题目数据 ====================
     function render() {
-        updateCounts();     // 两种模式共用筛选条计数（单题模式无列表渲染，不能漏）
+        updateCounts();     // 三种模式共用筛选条计数（单题模式无列表渲染，不能漏）
         updateOverview();   // 顶部「当前 N / 范围共 M 题」总览
         syncToolsBrief();   // 折叠条上的摘要跟着筛选/科目刷新
-        if (viewMode === 'single') renderSingle(); else renderList();
+        if (viewMode === 'single') renderSingle();
+        else if (viewMode === 'data') renderData();
+        else renderList();
         renderNav();
     }
 
     function setView(m) {
-        if (m !== 'single' && m !== 'list') return;
+        if (m !== 'single' && m !== 'list' && m !== 'data') return;
         if (m === viewMode) return;
         flushDatiNote();
         viewMode = m;
@@ -1074,11 +1103,48 @@
 
     function syncViewChips() {
         const s = document.getElementById('fSingle'), l = document.getElementById('fList');
+        const d = document.getElementById('fData');
         if (s) s.classList.toggle('active', viewMode === 'single');
         if (l) l.classList.toggle('active', viewMode === 'list');
-        // 仅列表模式需要「展开全部」；单题模式下无意义
+        if (d) d.classList.toggle('active', viewMode === 'data');
+        // 仅列表模式需要「展开全部」；单题/数据模式下无意义
         const exp = document.getElementById('datiExpandAll');
         if (exp) exp.style.display = viewMode === 'list' ? '' : 'none';
+    }
+
+    // ---------- 题目数据：与当前筛选/排序同源的表格，便于核对章节归属 ----------
+    function renderData() {
+        const root = document.getElementById('datiRoot');
+        const items = flatItems();
+        if (!items.length) {
+            root.innerHTML = `<div class="dati-none">该筛选条件下暂无题目</div>`;
+            return;
+        }
+        const esc = s => String(s == null ? '' : s)
+            .replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+        const tag = (txt, cls) => `<span class="dd-tag${cls ? ' ' + cls : ''}">${txt}</span>`;
+        const rows = items.map(({ q, chName, secName }) => {
+            const tags = [
+                favSet.has(q.id) ? tag('★') : '',
+                doneSet.has(q.id) ? tag('已练', 'done') : '',
+                unfamSet.has(q.id) ? tag('不熟', 'un') : '',
+                dontknowSet.has(q.id) ? tag('不会', 'dk') : '',
+            ].filter(Boolean).join(' ') || '—';
+            return `<tr>
+                <td>${esc(q.year || '')}</td>
+                <td><b>${esc(q.num)}</b></td>
+                <td>${esc(chName)}</td>
+                <td class="dd-sec">${esc(secName)}</td>
+                <td>${esc(q.score || '')}</td>
+                <td>${q.variant === 'daka' ? '算法题' : '真题'}</td>
+                <td>${tags}</td>
+                <td class="dd-id">${esc(q.id)}</td>
+                <td><button class="btn btn-secondary" onclick="jumpTo('${esc(q.id)}')">查看</button></td>
+            </tr>`;
+        }).join('');
+        root.innerHTML = `<div class="dati-data-wrap"><table class="dati-data-table">
+            <thead><tr><th>年份</th><th>题号</th><th>章</th><th>节</th><th>分值</th><th>类型</th><th>状态</th><th>数据 id</th><th>操作</th></tr></thead>
+            <tbody>${rows}</tbody></table></div>`;
     }
 
     // ---------- 单题模式：一次只渲染一道题，图片逐题按需加载 ----------
@@ -1328,6 +1394,15 @@
     }
 
     function jumpTo(qid) {
+        // 数据表格里点「查看」→ 回单题模式定位（表格本身没有题卡可滚动）
+        if (viewMode === 'data') {
+            viewMode = 'single';
+            localStorage.setItem('datiView', 'single');
+            syncViewChips();
+            singleGoTo(qid);
+            closeNavMobile();
+            return;
+        }
         // 单题模式：切到该题并重渲染（只有当前题在 DOM 中，故不用滚动定位）
         if (viewMode === 'single') {
             singleGoTo(qid);
@@ -1370,7 +1445,8 @@
     // 延迟到渲染与滚动恢复完成后执行，避免被 PS.restoreScroll 覆盖
     function restoreLastSeen() {
         // 单题模式：当前题已在 renderSingle 中按 singleQid 定位，无需滚动恢复
-        if (viewMode === 'single') return;
+        // 数据模式：渲染的是表格，没有题卡可定位
+        if (viewMode === 'single' || viewMode === 'data') return;
         if (!lastSeenQ || filter === 'fav') return;
         setTimeout(() => {
             const el = document.getElementById('q' + lastSeenQ);
