@@ -1,0 +1,58 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 680 470" width="680" height="470" font-family="-apple-system,BlinkMacSystemFont,'Segoe UI','Microsoft YaHei',sans-serif">
+  <rect x="0" y="0" width="680" height="470" fill="#ffffff"/>
+  <text x="20" y="26" font-size="15" font-weight="700" fill="#1e40af">首次访问 addr[5000]='X'：缺页异常的三层处理时序</text>
+  <text x="20" y="46" font-size="10.5" fill="#64748b">虚拟地址 0x7f0000001388 · 文件页号 1 · 磁盘块 #5678 · 物理页帧 #99</text>
+
+  <text x="40" y="72" font-size="11" font-weight="700" fill="#1e40af">虚拟内存层</text>
+  <text x="356" y="72" font-size="11" font-weight="700" fill="#b91c1c">文件系统 / 磁盘层</text>
+  <path d="M340 62 V440" fill="none" stroke="#e2e8f0" stroke-width="1" stroke-dasharray="4 4"/>
+
+  <defs>
+    <marker id="arrB" markerWidth="9" markerHeight="9" refX="7" refY="4.5" orient="auto"><path d="M0,0 L8,4.5 L0,9 Z" fill="#4a7ab8"/></marker>
+    <marker id="arrR" markerWidth="9" markerHeight="9" refX="7" refY="4.5" orient="auto"><path d="M0,0 L8,4.5 L0,9 Z" fill="#b91c1c"/></marker>
+  </defs>
+
+  <rect x="40" y="82" width="288" height="52" rx="8" fill="#eff6ff" stroke="#93c5fd" stroke-width="1.2"/>
+  <text x="184" y="103" font-size="11.5" font-weight="700" fill="#1e40af" text-anchor="middle">① MMU 查页表 → 未命中</text>
+  <text x="184" y="122" font-size="10" fill="#475569" text-anchor="middle">页表项为空，触发缺页异常陷入内核</text>
+  <path d="M184 134 V150" fill="none" stroke="#4a7ab8" stroke-width="1.5" marker-end="url(#arrB)"/>
+
+  <rect x="40" y="152" width="288" height="52" rx="8" fill="#eff6ff" stroke="#93c5fd" stroke-width="1.2"/>
+  <text x="184" y="173" font-size="11.5" font-weight="700" fill="#1e40af" text-anchor="middle">② 查 VMA → 算文件偏移</text>
+  <text x="184" y="192" font-size="10" fill="#475569" text-anchor="middle">页内偏移 5000 → 文件页号 = 1</text>
+  <path d="M328 178 L352 178" fill="none" stroke="#4a7ab8" stroke-width="1.5" marker-end="url(#arrB)"/>
+  <text x="330" y="170" font-size="9.5" fill="#4a7ab8">偏移</text>
+
+  <rect x="356" y="152" width="284" height="52" rx="8" fill="#fef2f2" stroke="#fca5a5" stroke-width="1.2"/>
+  <text x="498" y="173" font-size="11.5" font-weight="700" fill="#991b1b" text-anchor="middle">③ 查 inode 块指针</text>
+  <text x="498" y="192" font-size="10" fill="#475569" text-anchor="middle">逻辑块 1 → 直接块 → 盘块 #5678</text>
+  <path d="M498 204 V220" fill="none" stroke="#b91c1c" stroke-width="1.5" marker-end="url(#arrR)"/>
+
+  <rect x="356" y="222" width="284" height="52" rx="8" fill="#fef2f2" stroke="#fca5a5" stroke-width="1.2"/>
+  <text x="498" y="243" font-size="11.5" font-weight="700" fill="#991b1b" text-anchor="middle">④ 查页缓存 Page Cache</text>
+  <text x="498" y="262" font-size="10" fill="#475569" text-anchor="middle">未命中 → 分配物理页帧</text>
+  <path d="M498 274 V290" fill="none" stroke="#b91c1c" stroke-width="1.5" marker-end="url(#arrR)"/>
+
+  <rect x="356" y="292" width="284" height="52" rx="8" fill="#fef2f2" stroke="#fca5a5" stroke-width="1.2"/>
+  <text x="498" y="313" font-size="11.5" font-weight="700" fill="#991b1b" text-anchor="middle">⑤ 磁盘 I/O → 页帧 #99</text>
+  <text x="498" y="332" font-size="10" fill="#475569" text-anchor="middle">块 #5678 → CHS 寻道 → 装入内存</text>
+  <path d="M356 318 L332 318" fill="none" stroke="#4a7ab8" stroke-width="1.5" marker-end="url(#arrB)"/>
+  <text x="336" y="310" font-size="9.5" fill="#4a7ab8">装入</text>
+
+  <rect x="40" y="292" width="288" height="52" rx="8" fill="#eff6ff" stroke="#93c5fd" stroke-width="1.2"/>
+  <text x="184" y="313" font-size="11.5" font-weight="700" fill="#1e40af" text-anchor="middle">⑥ 填页表项</text>
+  <text x="184" y="332" font-size="10" fill="#475569" text-anchor="middle">虚拟页 0x…1000 → 页帧 #99，可读写</text>
+  <path d="M184 344 V360" fill="none" stroke="#4a7ab8" stroke-width="1.5" marker-end="url(#arrB)"/>
+
+  <rect x="40" y="362" width="288" height="52" rx="8" fill="#eff6ff" stroke="#93c5fd" stroke-width="1.2"/>
+  <text x="184" y="383" font-size="11.5" font-weight="700" fill="#1e40af" text-anchor="middle">⑦ 重新执行写入 → 标脏</text>
+  <text x="184" y="402" font-size="10" fill="#475569" text-anchor="middle">addr[5000]='X' 命中，页帧 #99 标 Dirty</text>
+
+  <rect x="356" y="362" width="284" height="52" rx="8" fill="#f8fafc" stroke="#e2e8f0" stroke-width="1.2"/>
+  <text x="498" y="383" font-size="11.5" font-weight="700" fill="#475569" text-anchor="middle">MAP_SHARED 可见性</text>
+  <text x="498" y="402" font-size="10" fill="#64748b" text-anchor="middle">共享同一页缓存，改后其他进程立即可见</text>
+
+  <rect x="40" y="426" width="600" height="34" rx="6" fill="#fef2f2" stroke="#b91c1c" stroke-width="1"/>
+  <text x="52" y="440" font-size="10.5" font-weight="700" fill="#b91c1c">易错：文件偏移 → 磁盘块由 inode 块指针完成（文件系统职责），不是 MMU；SYN/FIN 消耗序号、纯 ACK 不消耗（见计网）。</text>
+  <text x="52" y="454" font-size="10" fill="#991b1b">mmap 映射的是虚拟地址范围、内容按需调入、先改页缓存后异步回写 —— 三条核心结论。</text>
+</svg>
