@@ -20,6 +20,14 @@ OUT = os.path.join(ROOT, 'pwa', 'data', 'os_flow.json')
 
 # 精选清单：分组 -> [(图标识, 标题, 一句话顺序/用途, 跳转节号)]
 GROUPS = [
+    # 置顶贯通组：open 八步权限版 + 文件权限六问（纯文字说明卡）+ 三张贯通图
+    ("0 · 贯通全链路：open → mmap → 缺页 → 落盘", [
+        {"n": 'open() 八步完整流程（权限版 · 王道口径）', "order": 'trap 入核 → 逐级查目录 → 取 inode 号 → 定位磁盘 inode → 检查内存 inode 并按需读入 → 权限/类型检查 → 建/引用系统表项 → 建进程表项 → 返回 fd', "sec": "4.2.7", "body": '<ol class="fl-steps"><li><b>① 用户进程调用 open()</b>：trap 指令陷入内核，CPU 由用户态 → 内核态。</li><li><b>② 逐级查目录</b>：从根目录（或当前目录）开始逐级查目录项；目录项保存「文件名 → inode 号」。</li><li><b>③ 取 inode 号</b>：从目标目录项里取出索引节点号。</li><li><b>④ 定位磁盘 inode</b>：由 inode 号算出该文件在磁盘 inode 区的位置。</li><li><b>⑤ 检查内存 inode</b>：内存没有 → 把磁盘 inode 读入内存建立内存 inode；已有 → 直接复用并增加<b>内存 inode 引用计数 i_count</b>。它和系统表的「打开计数」是两个计数。</li><li><b>⑥ 检查权限 / 文件类型</b>：按 inode 的权限位 + open 传入的打开方式（只读 / 写入 / 读写）判断是否允许打开；不满足就直接失败返回，不建表项。</li><li><b>⑦ 建 / 引用系统打开文件表项</b>：全系统一张，存磁盘位置、文件大小、访问时间、<b>打开计数</b>；未找到则建项置 1，已存在则 +1。</li><li><b>⑧ 建进程表项并返回 fd</b>：进程表项存读/写指针、访问模式并指向系统表项；返回该项索引，即文件描述符 fd。</li></ol><p class="fl-tip">王道口径：<b>当前读/写指针、打开方式属于进程表项（每进程私有）</b>，不放系统表项。open 只把 FCB/inode 元信息调入内存，不读文件数据块；文件名不进打开文件表，打开后 read/write/lseek/close 全靠 fd。别和 I/O 软件层的「检查合法性」混：那里查请求本身能否执行，这里是进程的文件访问权限。</p>'},
+        {"n": '文件权限六问：纯内核软件机制，硬件不参与', "order": '存在 inode 权限位 → 内核创建时写入 → 内核每次 open/read/write 检查 → 内核态 → 必须走系统调用 → 硬件不参与', "sec": "4.2.7", "body": '<ol class="fl-steps"><li><b>权限存在哪？</b> inode 的权限位（Linux 里字段叫 i_mode；408 只要求知道 inode 存权限、类型等元数据）。</li><li><b>谁设置权限？</b> 内核——创建文件时按传入的 mode 参数写入 inode。</li><li><b>谁检查权限？</b> 内核——每次 open / read / write 时按权限位与打开方式检查。</li><li><b>运行在什么态？</b> 内核态；用户态程序碰不到 inode 本体。</li><li><b>需要系统调用吗？</b> 必须，用户程序无法绕过，只能经 trap 进入内核。</li><li><b>硬件参与吗？</b> <b>不参与</b>——文件权限是纯软件机制。</li></ol><p class="fl-tip">易混对照：内存保护由页表权限位交给 <b>MMU 硬件</b>检查；<b>文件访问权限由内核软件检查</b>。两者不在一个层。</p>'},
+        ("img/os_fig_open_mmap_chain.svg", "从 open 到落盘：三层贯通全链路总览", "open 路径解析 → inode → fd；mmap 建 VMA、页表置空；首次访问缺页逐页调入；后续页表命中；脏页异步回写落盘。", "4.2.7"),
+        ("img/os_fig_mmap_fault_seq.svg", "首次访问缺页：虚拟内存 + 文件系统 + 磁盘三层时序", "MMU 查页表未命中 → 查 VMA 算文件偏移 → inode 块指针定位盘块 → 页缓存 → 磁盘读入页帧 → 填页表 → 重写标脏。", "3.2.2"),
+        ("img/os_fig_read_write_chain.svg", "read()/write() 全链路：系统调用 → inode 块指针 → 页缓存 → 驱动 → 落盘", "trap 陷入内核 → 参数/权限检查 → fd 查两级打开文件表得 inode → 文件偏移换算逻辑块号 → inode 块指针得磁盘块号 → 查页缓存 → 设备独立性软件 → 驱动 → 控制器 → 磁盘 I/O → 中断唤醒 → 内核缓冲拷贝到用户 buf → 返回字节数；write 先改页缓存标脏再异步回写。", "5.2.6"),
+    ]),
     ("1 · 中断 · 异常 · 系统调用", [
         ("img/os_fig_dual_mode.svg", "用户态 ⇄ 内核态切换", "PSW 模式位唯一开关：系统调用/中断陷入内核，IRET 返回用户态", "1.3.2"),
         ("img/os_fig_int_type.svg", "中断/异常返回点", "故障回 i、自陷/外中断回 i+1、终止不返回", "1.3.3"),
@@ -55,7 +63,7 @@ GROUPS = [
         ("img/os_fig_clock.svg", "CLOCK / NRU 置换", "环形扫描：A=1 清0放行（第二次机会），A=0 当场淘汰；改进型看修改位", "3.2.4"),
         ("img/os_fig_page_replace.svg", "页面置换手算过程", "按引用串逐格画页框状态，数缺页次数（FIFO/LRU/OPT 对照）", "3.2.4"),
     ]),
-    ("6 · 文件与 I/O", [
+    ("7 · 文件与 I/O", [
         ("img/os_fig_fcb_inode.svg", "FCB 与索引节点", "目录项=文件名+inode号；inode 存元数据+数据块地址（加快目录检索）", "4.2.2"),
         ("img/os_fig_inode_lookup.svg", "查找 inode 全链路（五个细节合并）", "查找文件=查找目录项=查找FCB；目录项得inode号→读inode→地址项得盘块号→读数据块；地址项位数由磁盘总块数定；索引块≈页表；FAT目录项只存起始块号", "4.2.6"),
         ("img/os_fig_inode_flow.svg", "查找索引节点流程图（访存/访盘分界）", "查目录项得inode号是访存(0次读盘)；读inode本体是第1次读盘，地址项给盘块号；读数据块是第2次读盘。inode号≠inode本体，course在内存只省掉读目录块", "4.2.6"),
@@ -116,12 +124,25 @@ def main():
     total = 0
     for gname, items in GROUPS:
         out_items = []
-        for ident, title, order, sec in items:
-            one = {'n': title, 'order': order, 'sec': sec}
-            one.update(resolve(ident, by_sec))
+        for item in items:
+            if isinstance(item, dict):
+                one = dict(item)
+            else:
+                ident, title, order, sec = item
+                one = {'n': title, 'order': order, 'sec': sec}
+                one.update(resolve(ident, by_sec))
             out_items.append(one)
         total += len(out_items)
         groups.append({'name': gname, 'items': out_items})
+    # 保留历史上手工追加的分组（如磁盘调度组）：不在精选清单里的原样带回，按旧顺序归并。
+    if os.path.exists(OUT):
+        with open(OUT, encoding='utf-8') as f:
+            prev = json.load(f)
+        names = {g['name'] for g in groups}
+        groups += [g for g in prev.get('groups', []) if g['name'] not in names]
+        prev_order = {g['name']: i for i, g in enumerate(prev.get('groups', []))}
+        groups.sort(key=lambda g: prev_order.get(g['name'], 9999))
+    total = sum(len(g['items']) for g in groups)  # 含手工保留分组
     data = {
         'title': '操作系统 · 流程图速查',
         'subtitle': '从讲义配图精选，按流程/顺序主题归类 · 共 %d 张 · 点图放大 / 点标题跳回讲义' % total,

@@ -52,7 +52,7 @@ const mapHtml = read('pwa/map.html');
 check('map.html 的流程图模式同时覆盖 os/co',
   /const IS_FLOW = \(\) => SUBJECT === 'os' \|\| SUBJECT === 'co'/.test(mapHtml), true);
 check('按科目选择 flow 数据文件',
-  /const FLOW_FILE = \(\) => SUBJECT === 'co' \? 'data\/co_flow\.json' : 'data\/os_flow\.json'/.test(mapHtml), true);
+  /const FLOW_FILE = \(\) => SUBJECT === 'co' \? 'data\/co_flow\.json' : SUBJECT === 'cn' \? 'data\/cn_flow\.json' : 'data\/os_flow\.json'/.test(mapHtml), true);
 check('说明卡走 body 分支', /it\.body\s*\n?\s*\? `<div class="fl-body">\$\{it\.body\}<\/div>`/.test(mapHtml), true);
 check('跳回讲义链接用当前科目', /notes\.html\?subject=\$\{SUBJECT\}&goto=/.test(mapHtml), true);
 check('map.html 无硬编码 os_flow.json 请求', !/fetch\('data\/os_flow\.json'\)/.test(mapHtml), true);

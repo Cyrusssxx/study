@@ -14,21 +14,44 @@ function check(name, got, want) {
 const flow = json('pwa/data/os_flow.json');
 
 check('os_flow 首位是贯通全链路分组', /^0 · 贯通全链路/.test(flow.groups[0].name), true);
-check('置顶分组含 3 张图', flow.groups[0].items.length, 3);
+check('置顶分组含 5 张卡（2 说明 + 3 图）', flow.groups[0].items.length, 5);
 
 const top = flow.groups[0].items;
-check('第一张：全链路总览', [top[0].n, top[0].src],
+const open8 = top[0], perm6 = top[1];
+check('第一张：open 八步说明卡', [open8.n, open8.sec, !!open8.body],
+  ['open() 八步完整流程（权限版 · 王道口径）', '4.2.7', true]);
+check('open 八步含关键节点',
+  ['trap 指令陷入内核', '逐级查目录', 'inode 号', '定位磁盘 inode', '内存 inode',
+   'i_count', '权限 / 文件类型', '打开计数', '进程表项', '文件描述符 fd']
+    .every(k => open8.body.includes(k)), true);
+check('open 八步按王道口径把读写指针放进程表项',
+  open8.body.includes('当前读/写指针、打开方式属于进程表项'), true);
+check('open 八步区分 i_count 与打开计数',
+  open8.body.includes('两个计数'), true);
+check('第二张：文件权限六问', [perm6.n, perm6.sec, !!perm6.body],
+  ['文件权限六问：纯内核软件机制，硬件不参与', '4.2.7', true]);
+check('权限六问六项齐全',
+  ['inode 的权限位', '谁设置权限', '谁检查权限', '内核态', '必须', '不参与']
+    .every(k => perm6.body.includes(k)), true);
+check('权限六问区分 MMU 硬件与内核软件',
+  perm6.body.includes('MMU 硬件') && perm6.body.includes('内核软件检查'), true);
+check('第三张：全链路总览', [top[2].n, top[2].src],
   ['从 open 到落盘：三层贯通全链路总览', 'img/os_fig_open_mmap_chain.svg']);
-check('第二张：缺页三层时序', [top[1].n, top[1].src],
+check('第四张：缺页三层时序', [top[3].n, top[3].src],
   ['首次访问缺页：虚拟内存 + 文件系统 + 磁盘三层时序', 'img/os_fig_mmap_fault_seq.svg']);
-check('第三张：read/write 全链路', [top[2].n, top[2].src],
+check('第五张：read/write 全链路', [top[4].n, top[4].src],
   ['read()/write() 全链路：系统调用 → inode 块指针 → 页缓存 → 驱动 → 落盘', 'img/os_fig_read_write_chain.svg']);
 
 const allItems = flow.groups.flatMap(g => g.items);
 check('副标题张数与图数一致', flow.subtitle.includes(`共 ${allItems.length} 张`), true);
 check('所有 src 文件存在', allItems.filter(i => i.src).every(i => fs.existsSync(path.join(ROOT, 'pwa', i.src))), true);
 
-for (const it of top) {
+const gen = read('tools/gen_os_flow.py');
+check('生成器含两张新说明卡且保留手工分组',
+  gen.includes('open() 八步完整流程') && gen.includes('文件权限六问')
+    && gen.includes('保留历史上手工追加的分组'), true);
+
+for (const it of top.filter(i => i.src)) {
   const svg = read('pwa/' + it.src);
   check(`${it.src} 画布 680×470`, /viewBox="0 0 680 470"/.test(svg), true);
   check(`${it.src} 白底`, /fill="#ffffff"/.test(svg), true);
