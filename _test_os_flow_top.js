@@ -14,13 +14,15 @@ function check(name, got, want) {
 const flow = json('pwa/data/os_flow.json');
 
 check('os_flow 首位是贯通全链路分组', /^0 · 贯通全链路/.test(flow.groups[0].name), true);
-check('置顶分组含 2 张图', flow.groups[0].items.length, 2);
+check('置顶分组含 3 张图', flow.groups[0].items.length, 3);
 
 const top = flow.groups[0].items;
 check('第一张：全链路总览', [top[0].n, top[0].src],
   ['从 open 到落盘：三层贯通全链路总览', 'img/os_fig_open_mmap_chain.svg']);
 check('第二张：缺页三层时序', [top[1].n, top[1].src],
   ['首次访问缺页：虚拟内存 + 文件系统 + 磁盘三层时序', 'img/os_fig_mmap_fault_seq.svg']);
+check('第三张：read/write 全链路', [top[2].n, top[2].src],
+  ['read()/write() 全链路：系统调用 → inode 块指针 → 页缓存 → 驱动 → 落盘', 'img/os_fig_read_write_chain.svg']);
 
 const allItems = flow.groups.flatMap(g => g.items);
 check('副标题张数与图数一致', flow.subtitle.includes(`共 ${allItems.length} 张`), true);
@@ -41,6 +43,22 @@ const seq = read('pwa/img/os_fig_mmap_fault_seq.svg');
 check('时序含三层关键词',
   ['虚拟内存层', '文件系统', '磁盘', '查 VMA', 'inode 块指针', '页缓存', '填页表项', '标脏']
     .every(k => seq.includes(k)), true);
+const rw = read('pwa/img/os_fig_read_write_chain.svg');
+check('read/write 图含七步关键词',
+  ['系统调用', '参数检查', 'fd', '进程表项', '系统表项', 'inode', '逻辑块号', '磁盘块号',
+   '页缓存', '设备独立性软件', '驱动', '控制器', '中断', '唤醒', '用户 buf', '标脏']
+    .every(k => rw.includes(k)), true);
+
+const disk = flow.groups.find(g => g.name.startsWith('6 · 磁盘调度'));
+check('磁盘调度组独立存在', !!disk, true);
+check('磁盘调度组恰 6 张', disk && disk.items.length, 6);
+check('磁盘调度六张 src 齐全', disk && disk.items.map(i => i.src), [
+  'img/os_fig_5_22_fcfs.png', 'img/os_fig_5_23_sstf.png', 'img/os_fig_5_24_scan.png',
+  'img/os_fig_5_25_cscan.png', 'img/os_fig_5_26_look.png', 'img/os_fig_5_27_clook.png']);
+check('磁盘调度组节号统一 5.3.3', disk && disk.items.every(i => i.sec === '5.3.3'), true);
+check('磁盘调度数值锚点正确', disk && ['498', '55.3', '282', '31.33', '250', '27.8', '390', '43.33', '322', '35.8']
+  .every(k => disk.items.some(i => i.order.includes(k))), true);
+check('SSTF 不误写 SCAN 数值', disk && !disk.items.find(i => i.n.includes('SSTF')).order.includes('282'), true);
 
 const indexHtml = read('pwa/index.html');
 check('主页 OS 入口为流程图', indexHtml.includes('🔀 流程图'), true);
