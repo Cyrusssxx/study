@@ -6608,7 +6608,8 @@ a.chapter-badge-link:hover {
 /* 讲义 ev-fig 有 min-width:600px（为讲义页横向滚动设计），流程图卡片里必须解除，
    否则内联图撑破 491px 卡片被裁掉右侧状态框；放大仍由 lightbox 展示原始大图 */
 .fl-card figure.struct-fig .struct-svg,
-.fl-card figure.struct-fig.ev-fig .struct-svg {
+.fl-card figure.struct-fig.ev-fig .struct-svg,
+.fl-card figure.struct-fig.wave-fig .struct-svg {
     margin: 0 auto;
     min-width: 0;
     max-width: 100%;

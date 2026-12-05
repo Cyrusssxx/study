@@ -1,6 +1,6 @@
 {
  "title": "计算机网络 · 流程图速查",
- "subtitle": "从讲义图解精选，按五层体系归类 · 共 52 张 · 三次握手/四次挥手/DNS/DHCP/ARP/RIP/OSPF/BGP 置顶 · 点图放大 / 点节号跳回讲义",
+ "subtitle": "从讲义图解精选，按五层体系归类 · 共 65 张 · 三次握手/四次挥手/DNS/DHCP/ARP/RIP/OSPF/BGP 置顶 · 点图放大 / 点节号跳回讲义",
  "groups": [
   {
    "name": "0 · 必考流程置顶：握手 / 挥手 / DNS / DHCP / ARP / 路由协议",
@@ -50,8 +50,14 @@
     {
      "n": "BGP：自治系统间路由 · AS 层级",
      "order": "RIP/OSPF 管 AS 内部（IGP），BGP 管 AS 之间（EGP）· 基于 TCP 179 · 路径-向量协议，选路看策略而非单纯跳数",
-     "sec": "4.4.2",
+     "sec": "4.4.5",
      "src": "img/cn_fig_as_route.svg"
+    },
+    {
+     "n": "BGP 四种报文与选路流程：OPEN / UPDATE / KEEPALIVE / NOTIFICATION",
+     "order": "TCP 179 建连 → OPEN 建会话（对方回 KEEPALIVE 才完成）→ UPDATE 增量传路由（唯一带路由信息，含 AS-PATH/NEXT-HOP）→ 周期 KEEPALIVE 保活 → 出错 NOTIFICATION 立即断连并撤销路由。选路：收前缀+路径 → 查 AS-PATH 含自身则丢弃 → 按策略（客户>对等>提供商）→ 写路由表。只求可达无环，不求全局最优。",
+     "sec": "4.4.5",
+     "src": "img/cn_fig_bgp_packet.svg"
     }
    ]
   },
@@ -77,6 +83,12 @@
      "src": "img/cn_fig_2_3.png"
     },
     {
+     "n": "五种基带编码波形对照（比特串 0100110）",
+     "order": "NRZ / 曼彻斯特 / 差分曼彻斯特 / AMI / HDB3 波形对照；曼彻斯特每比特中点必跳变，自带同步。",
+     "sec": "2.1.3",
+     "inline": "<figure class=\"struct-fig wave-fig\" data-fig=\"1\"><svg class=\"struct-svg\" viewBox=\"0 0 660 532\" xmlns=\"http://www.w3.org/2000/svg\"><text class=\"wave-title\" x=\"330\" y=\"24\" text-anchor=\"middle\">五种基带编码波形对照 · 比特串 0 1 0 0 1 1 0</text><text class=\"wave-sub\" x=\"330\" y=\"44\" text-anchor=\"middle\">一个比特占一个码元宽；虚线是比特分界，每格正中是码元中点；上线为高电平、下线为低电平</text><g class=\"wave-bits\"><text class=\"wave-bit\" x=\"148\" y=\"70\">0</text><text class=\"wave-bit\" x=\"224\" y=\"70\">1</text><text class=\"wave-bit\" x=\"300\" y=\"70\">0</text><text class=\"wave-bit\" x=\"376\" y=\"70\">0</text><text class=\"wave-bit\" x=\"452\" y=\"70\">1</text><text class=\"wave-bit\" x=\"528\" y=\"70\">1</text><text class=\"wave-bit\" x=\"604\" y=\"70\">0</text></g><g class=\"wave-grid\"><line x1=\"110\" y1=\"78\" x2=\"110\" y2=\"470\"/><line x1=\"186\" y1=\"78\" x2=\"186\" y2=\"470\"/><line x1=\"262\" y1=\"78\" x2=\"262\" y2=\"470\"/><line x1=\"338\" y1=\"78\" x2=\"338\" y2=\"470\"/><line x1=\"414\" y1=\"78\" x2=\"414\" y2=\"470\"/><line x1=\"490\" y1=\"78\" x2=\"490\" y2=\"470\"/><line x1=\"566\" y1=\"78\" x2=\"566\" y2=\"470\"/><line x1=\"642\" y1=\"78\" x2=\"642\" y2=\"470\"/></g><text class=\"wave-name\" x=\"102\" y=\"118\">NRZ</text><text class=\"wave-rule\" x=\"102\" y=\"133\">无自同步</text><path class=\"wave-line\" d=\"M110 144 H186 V104 H262 V144 H414 V104 H566 V144 H642\"/><text class=\"wave-name\" x=\"102\" y=\"198\">NRZI</text><text class=\"wave-rule\" x=\"102\" y=\"213\">起始跳=0</text><path class=\"wave-line\" d=\"M110 224 V184 H262 V224 H338 V184 H566 V224 H642\"/><text class=\"wave-name\" x=\"102\" y=\"278\">RZ</text><text class=\"wave-rule\" x=\"102\" y=\"293\">码元中回零</text><path class=\"wave-line\" d=\"M110 304 H186 V264 H224 V304 H414 V264 H452 V304 H490 V264 H528 V304 H642\"/><text class=\"wave-name\" x=\"102\" y=\"358\">曼彻斯特</text><text class=\"wave-rule\" x=\"102\" y=\"373\">中点跳变</text><path class=\"wave-line\" d=\"M110 384 H148 V344 H224 V384 H300 V344 H338 V384 H376 V344 H452 V384 H490 V344 H528 V384 H604 V344 H642\"/><text class=\"wave-name\" x=\"102\" y=\"438\">差分曼彻斯特</text><text class=\"wave-rule\" x=\"102\" y=\"453\">起始跳=0</text><path class=\"wave-line\" d=\"M110 424 H148 V464 H224 V424 H262 V464 H300 V424 H338 V464 H376 V424 H452 V464 H528 V424 H566 V464 H604 V424 H642\"/><text class=\"wave-sub\" x=\"330\" y=\"486\" text-anchor=\"middle\">NRZ 效率最高但无内在时钟；NRZI 靠码元起始有无跳变区分（跳=0、不跳=1），跳变可辅助时钟恢复</text><text class=\"wave-sub\" x=\"330\" y=\"502\" text-anchor=\"middle\">RZ 每码元正中归零、自带时钟但费带宽；曼彻斯特中点跳变兼作时钟（高→低=1、低→高=0）</text><text class=\"wave-sub\" x=\"330\" y=\"518\" text-anchor=\"middle\">差分曼彻斯特看起始跳变（跳=0、不跳=1）；曼彻斯特与差分曼彻斯特码元率是比特率 2 倍、带宽加倍</text></svg></figure>"
+    },
+    {
      "n": "传输介质",
      "order": "双绞线（UTP/STP）· 同轴电缆 · 光纤（单模/多模）· 无线介质 · 光纤带宽最大、抗干扰最强",
      "sec": "2.2.1",
@@ -92,6 +104,12 @@
      "order": "封装成帧（SOH/ETX）· 透明传输（字符/零比特填充）· 差错控制 · 流量控制 · 点到点/广播信道",
      "sec": "3.1.1",
      "src": "img/cn_fig_dll_frame.svg"
+    },
+    {
+     "n": "零比特填充法（HDLC，标志 01111110）",
+     "order": "发送端每遇连续 5 个 1 就插 1 个 0；接收端连续 5 个 1 后删 1 个 0，实现透明传输。",
+     "sec": "3.2.3",
+     "inline": "<figure class=\"struct-fig ev-fig\"><svg class=\"struct-svg\" viewBox=\"0 0 720 340\" xmlns=\"http://www.w3.org/2000/svg\">\n<text class=\"ev-title\" x=\"360\" y=\"26\">零比特填充（HDLC，标志 01111110）</text>\n<rect class=\"ev-box\" x=\"24\" y=\"48\" width=\"672\" height=\"62\" rx=\"10\"/>\n<text style=\"text-anchor:start\" class=\"ev-label\" x=\"40\" y=\"72\">原始数据</text>\n<text style=\"text-anchor:start\" class=\"ev-val\" x=\"40\" y=\"96\" style=\"font-family:monospace\">011011111111111111110010</text>\n<rect class=\"ev-keybox\" x=\"24\" y=\"120\" width=\"672\" height=\"62\" rx=\"10\"/>\n<text style=\"text-anchor:start\" class=\"ev-key\" x=\"40\" y=\"144\">线上数据 · 每遇 5 个连续 1 后插 0</text>\n<text style=\"text-anchor:start\" class=\"ev-val\" x=\"40\" y=\"168\" style=\"font-family:monospace\">0110111110 111110 111110 10010</text>\n<rect class=\"ev-box\" x=\"24\" y=\"192\" width=\"672\" height=\"62\" rx=\"10\"/>\n<text style=\"text-anchor:start\" class=\"ev-label\" x=\"40\" y=\"216\">接收删除填充</text>\n<text style=\"text-anchor:start\" class=\"ev-val\" x=\"40\" y=\"240\" style=\"font-family:monospace\">011011111111111111110010</text>\n<rect class=\"ev-warnbox\" x=\"24\" y=\"268\" width=\"672\" height=\"56\" rx=\"8\"/>\n<text style=\"text-anchor:start\" class=\"ev-warn\" x=\"40\" y=\"290\">易错 · 发送方插 0、接收方删 0，一一对应</text>\n<text class=\"ev-note\" x=\"40\" y=\"310\" style=\"text-anchor:start\">5 个连续 1 就插/删 1 个 0，避免数据里出现 01111110 被误判为标志字段</text>\n</svg></figure>"
     },
     {
      "n": "CRC 循环冗余校验",
@@ -110,6 +128,12 @@
      "order": "GBN：累计确认、出错回退 N 帧、接收窗口=1 · SR：逐帧确认、只重传出错帧、收发窗口均>1 · 序号位数要求 GBN≥W+1，SR≥2W",
      "sec": "3.4.1",
      "src": "img/cn_fig_gbn_sr.svg"
+    },
+    {
+     "n": "停等协议：可靠传输基础",
+     "order": "发一帧等一 ACK，超时重传；序号 0/1 防重复，收发窗口均为 1，信道利用率 U=1/(1+2a)。",
+     "sec": "3.4.2",
+     "inline": "<figure class=\"struct-fig ev-fig\"><svg class=\"struct-svg\" viewBox=\"0 0 720 350\" xmlns=\"http://www.w3.org/2000/svg\">\n<text class=\"ev-title\" x=\"360\" y=\"26\">停等协议 · 可靠传输基础</text>\n<text class=\"ev-sub\" x=\"360\" y=\"46\">发一帧等一 ACK，出错超时重传</text>\n<text class=\"ev-label\" x=\"176\" y=\"70\">发送方</text><text class=\"ev-label\" x=\"544\" y=\"70\">接收方</text>\n<line x1=\"360\" y1=\"80\" x2=\"360\" y2=\"300\" stroke=\"var(--border)\" stroke-dasharray=\"4 4\"/>\n<rect class=\"ev-box2\" x=\"24\" y=\"86\" width=\"180\" height=\"50\" rx=\"8\"/><text class=\"ev-val\" x=\"114\" y=\"116\">发送数据 0</text>\n<path class=\"ev-line\" d=\"M208 111 H520\" marker-end=\"url(#evArr)\"/>\n<rect class=\"ev-box\" x=\"440\" y=\"146\" width=\"200\" height=\"50\" rx=\"8\"/><text class=\"ev-label\" x=\"540\" y=\"176\">接收并校验</text>\n<path class=\"ev-line\" d=\"M520 196 H216\" marker-end=\"url(#evArr)\"/>\n<rect class=\"ev-box2\" x=\"24\" y=\"206\" width=\"180\" height=\"50\" rx=\"8\"/><text class=\"ev-val\" x=\"114\" y=\"236\">回送 ACK0</text>\n<rect class=\"ev-box\" x=\"24\" y=\"266\" width=\"180\" height=\"40\" rx=\"8\"/><text class=\"ev-label\" x=\"114\" y=\"292\">收到 ACK0</text>\n<text class=\"ev-key\" x=\"400\" y=\"171\">→ 收到才发下一帧</text>\n<rect class=\"ev-warnbox\" x=\"24\" y=\"318\" width=\"672\" height=\"26\" rx=\"6\"/>\n<text style=\"text-anchor:start\" class=\"ev-warn\" x=\"40\" y=\"336\">易错 · 停等信道利用率低：发完就等，ACK 来回期间信道空闲</text>\n</svg></figure>"
     },
     {
      "n": "信道划分介质访问：多路复用",
@@ -136,16 +160,16 @@
      "src": "img/cn_fig_csma_ca.svg"
     },
     {
-     "n": "广域网与 PPP 帧",
-     "order": "PPP：标志 7E + 地址 FF + 控制 03 + 协议 + 数据 + FCS · 面向字节，零比特/字节填充实现透明传输 · 支持 PAP/CHAP 认证",
-     "sec": "3.7.2",
-     "src": "img/cn_fig_ppp_frame.svg"
-    },
-    {
      "n": "广域网基本概念",
      "order": "广域网由结点交换机和链路组成 · 结点交换机只转发、不关心应用 · 与局域网的区别：覆盖范围、协议层次、设备管理",
      "sec": "3.7.1",
      "src": "img/cn_fig_wan.svg"
+    },
+    {
+     "n": "广域网与 PPP 帧",
+     "order": "PPP：标志 7E + 地址 FF + 控制 03 + 协议 + 数据 + FCS · 面向字节，零比特/字节填充实现透明传输 · 支持 PAP/CHAP 认证",
+     "sec": "3.7.2",
+     "src": "img/cn_fig_ppp_frame.svg"
     },
     {
      "n": "以太网交换机自学习",
@@ -183,6 +207,12 @@
      "src": "img/cn_fig_vc_datagram.svg"
     },
     {
+     "n": "一次完整 Web 访问的分层时序",
+     "order": "DNS 解析 → TCP 三次握手 → HTTP 请求/响应 → 四次挥手 · 每层各司其职，数据逐层封装逐层解封",
+     "sec": "4.2",
+     "src": "img/cn_fig_web_visit_seq.svg"
+    },
+    {
      "n": "IPv4 首部格式",
      "order": "20B 固定首部：版本/首部长度/总长度/标识/标志/片偏移/TTL/协议/首部校验和/源IP/目的IP · TTL 每过路由器减 1，为 0 丢弃并发 ICMP 超时",
      "sec": "4.2.1",
@@ -207,12 +237,6 @@
      "src": "img/cn_fig_nat_napt.svg"
     },
     {
-     "n": "一次完整 Web 访问的分层时序",
-     "order": "DNS 解析 → TCP 三次握手 → HTTP 请求/响应 → 四次挥手 · 每层各司其职，数据逐层封装逐层解封",
-     "sec": "4.2",
-     "src": "img/cn_fig_web_visit_seq.svg"
-    },
-    {
      "n": "IP 地址到 MAC 的逐跳转发",
      "order": "同一局域网内用 ARP 得下一跳 MAC · 跨网则发给默认网关 · IP 地址不变、MAC 地址逐跳改变",
      "sec": "4.2.3",
@@ -225,16 +249,28 @@
      "src": "img/cn_fig_icmp.svg"
     },
     {
-     "n": "IPv6 与过渡技术",
-     "order": "128 位地址、首部定长 40B、取消首部校验和、扩展首部 · 过渡：双栈、隧道、NAT-PT",
-     "sec": "4.6",
-     "src": "img/cn_fig_ipv6_transition.svg"
+     "n": "IPv6 基本首部（固定 40 字节 · 8 字段）",
+     "order": "版本/优先级/流标签/有效载荷长度/下一个首部/跳数限制/源地址/目的地址；首部定长 40B，取消首部校验和，扩展首部链式。",
+     "sec": "4.3.2",
+     "inline": "<figure class=\"struct-fig ev-fig\"><svg class=\"struct-svg\" viewBox=\"0 0 720 360\" xmlns=\"http://www.w3.org/2000/svg\">\n<text class=\"ev-title\" x=\"360\" y=\"26\">IPv6 基本首部（固定 40 字节，8 个字段）</text>\n<rect class=\"ev-box\" x=\"24\" y=\"46\" width=\"672\" height=\"132\" rx=\"10\"/>\n<text style=\"text-anchor:start\" class=\"ev-label\" x=\"40\" y=\"70\">前 6 个字段（每行 4 字节）</text>\n<rect class=\"ev-box2\" x=\"40\" y=\"82\" width=\"100\" height=\"40\" rx=\"6\"/><text class=\"ev-val\" x=\"90\" y=\"107\">版本</text>\n<rect class=\"ev-box2\" x=\"146\" y=\"82\" width=\"120\" height=\"40\" rx=\"6\"/><text class=\"ev-val\" x=\"206\" y=\"107\">通信量类</text>\n<rect class=\"ev-box2\" x=\"272\" y=\"82\" width=\"160\" height=\"40\" rx=\"6\"/><text class=\"ev-val\" x=\"352\" y=\"107\">流标号</text>\n<rect class=\"ev-box2\" x=\"438\" y=\"82\" width=\"240\" height=\"40\" rx=\"6\"/><text class=\"ev-val\" x=\"558\" y=\"107\">有效载荷长度</text>\n<rect class=\"ev-box2\" x=\"40\" y=\"128\" width=\"300\" height=\"40\" rx=\"6\"/><text class=\"ev-val\" x=\"190\" y=\"153\">下一个首部</text>\n<rect class=\"ev-box2\" x=\"346\" y=\"128\" width=\"332\" height=\"40\" rx=\"6\"/><text class=\"ev-val\" x=\"512\" y=\"153\">跳数限制</text>\n<rect class=\"ev-box2\" x=\"24\" y=\"190\" width=\"672\" height=\"42\" rx=\"6\"/><text class=\"ev-label\" x=\"360\" y=\"216\">源地址（128 位 / 16 字节）</text>\n<rect class=\"ev-box2\" x=\"24\" y=\"238\" width=\"672\" height=\"42\" rx=\"6\"/><text class=\"ev-label\" x=\"360\" y=\"264\">目的地址（128 位 / 16 字节）</text>\n<rect class=\"ev-warnbox\" x=\"24\" y=\"294\" width=\"672\" height=\"52\" rx=\"8\"/>\n<text style=\"text-anchor:start\" class=\"ev-warn\" x=\"40\" y=\"315\">易错 · 字段从 IPv4 的 12 个精简到 8 个</text>\n<text class=\"ev-note\" x=\"40\" y=\"335\" style=\"text-anchor:start\">取消检验和/首部长度，选项移入扩展首部 → 路由器处理更快</text>\n</svg></figure>"
+    },
+    {
+     "n": "距离向量算法（RIP · D-V）",
+     "order": "相邻路由器周期性交换整张路由表；对每条目的网络取 min(邻居距离+1)；跳数≤15，16 不可达，坏消息传播慢。",
+     "sec": "4.4.3",
+     "inline": "<figure class=\"struct-fig ev-fig\"><svg class=\"struct-svg\" viewBox=\"0 0 720 410\" xmlns=\"http://www.w3.org/2000/svg\">\n<text class=\"ev-title\" x=\"360\" y=\"26\">距离向量算法（RIP，D-V）</text>\n<text class=\"ev-sub\" x=\"360\" y=\"46\">相邻路由器交换整张表，取 min(d+1)</text>\n<circle class=\"ev-box2\" cx=\"180\" cy=\"130\" r=\"34\"/><text class=\"ev-title\" x=\"180\" y=\"137\">A</text>\n<circle class=\"ev-box2\" cx=\"540\" cy=\"130\" r=\"34\"/><text class=\"ev-title\" x=\"540\" y=\"137\">B</text>\n<circle class=\"ev-box2\" cx=\"360\" cy=\"250\" r=\"34\"/><text class=\"ev-title\" x=\"360\" y=\"257\">C</text>\n<path class=\"ev-line\" d=\"M212 130 H506\" marker-end=\"url(#evArr)\"/>\n<path class=\"ev-line\" d=\"M200 158 L336 234\" marker-end=\"url(#evArr)\"/>\n<path class=\"ev-line\" d=\"M520 158 L384 234\" marker-end=\"url(#evArr)\"/>\n<text class=\"ev-val\" x=\"360\" y=\"112\">1</text><text class=\"ev-val\" x=\"466\" y=\"214\">1</text><text class=\"ev-val\" x=\"252\" y=\"214\">1</text>\n<rect class=\"ev-box\" x=\"24\" y=\"300\" width=\"212\" height=\"52\" rx=\"8\"/><text class=\"ev-label\" x=\"130\" y=\"331\">A 表：B=1, C=2</text>\n<rect class=\"ev-box\" x=\"254\" y=\"300\" width=\"212\" height=\"52\" rx=\"8\"/><text class=\"ev-label\" x=\"360\" y=\"331\">B 表：A=1, C=1</text>\n<rect class=\"ev-box\" x=\"484\" y=\"300\" width=\"212\" height=\"52\" rx=\"8\"/><text class=\"ev-label\" x=\"590\" y=\"331\">C 表：B=1, A=2</text>\n<rect class=\"ev-warnbox\" x=\"24\" y=\"364\" width=\"672\" height=\"34\" rx=\"8\"/>\n<text style=\"text-anchor:start\" class=\"ev-warn\" x=\"40\" y=\"386\">易错 · 各自维护到每目的的最短距离，交换的是整张路由表（不是只发自己的距离）</text>\n</svg></figure>"
     },
     {
      "n": "硬件多播 MAC 映射",
      "order": "IP 多播地址低 23 位映射到 MAC 01:00:5E:00:00:00~7F:FFFF · 映射不唯一，需 IP 层过滤",
      "sec": "4.5.3",
      "src": "img/cn_fig_multicast_mac.svg"
+    },
+    {
+     "n": "IPv6 与过渡技术",
+     "order": "128 位地址、首部定长 40B、取消首部校验和、扩展首部 · 过渡：双栈、隧道、NAT-PT",
+     "sec": "4.6",
+     "src": "img/cn_fig_ipv6_transition.svg"
     },
     {
      "n": "冲突域与广播域",
@@ -266,6 +302,24 @@
      "src": "img/cn_fig_transport.svg"
     },
     {
+     "n": "UDP 数据报（首部 8 字节 · 4 字段）",
+     "order": "源端口/目的端口/长度/检验和，各 2B；无连接、不可靠、无拥塞控制，首部开销小，适合 DNS/DHCP/视频。",
+     "sec": "5.2.1",
+     "inline": "<figure class=\"struct-fig ev-fig\"><svg class=\"struct-svg\" viewBox=\"0 0 720 320\" xmlns=\"http://www.w3.org/2000/svg\">\n<text class=\"ev-title\" x=\"360\" y=\"26\">UDP 数据报（首部 8 字节，4 个字段各 2B）</text>\n<rect class=\"ev-box2\" x=\"24\" y=\"46\" width=\"672\" height=\"126\" rx=\"10\"/>\n<text style=\"text-anchor:start\" class=\"ev-label\" x=\"40\" y=\"70\">首部 8 字节</text>\n<rect class=\"ev-box\" x=\"40\" y=\"82\" width=\"316\" height=\"40\" rx=\"6\"/><text class=\"ev-val\" x=\"198\" y=\"107\">源端口（2B）</text>\n<rect class=\"ev-box\" x=\"364\" y=\"82\" width=\"316\" height=\"40\" rx=\"6\"/><text class=\"ev-val\" x=\"522\" y=\"107\">目的端口（2B）</text>\n<rect class=\"ev-box\" x=\"40\" y=\"128\" width=\"316\" height=\"40\" rx=\"6\"/><text class=\"ev-val\" x=\"198\" y=\"153\">UDP 长度（2B）</text>\n<rect class=\"ev-box\" x=\"364\" y=\"128\" width=\"316\" height=\"40\" rx=\"6\"/><text class=\"ev-val\" x=\"522\" y=\"153\">UDP 检验和（2B）</text>\n<rect class=\"ev-box\" x=\"24\" y=\"182\" width=\"672\" height=\"48\" rx=\"8\"/><text class=\"ev-label\" x=\"360\" y=\"211\">数据（如果有）</text>\n<rect class=\"ev-warnbox\" x=\"24\" y=\"244\" width=\"672\" height=\"60\" rx=\"8\"/>\n<text style=\"text-anchor:start\" class=\"ev-warn\" x=\"40\" y=\"266\">易错 · 首部 8B 固定，无差错控制、无序号</text>\n<text class=\"ev-note\" x=\"40\" y=\"288\" style=\"text-anchor:start\">尽最大努力交付；检验和覆盖伪首部，出错丢弃也不重传</text>\n</svg></figure>"
+    },
+    {
+     "n": "UDP 检验和计算：伪首部 12B + UDP 数据报",
+     "order": "伪首部（源IP/目的IP/0/17/UDP长度）仅参与计算不发送；把伪首部+UDP 首部+数据按 16 位字反码求和，结果取反为检验和。",
+     "sec": "5.2.2",
+     "inline": "<figure class=\"struct-fig ev-fig\"><svg class=\"struct-svg\" viewBox=\"0 0 720 430\" xmlns=\"http://www.w3.org/2000/svg\">\n<text class=\"ev-title\" x=\"360\" y=\"26\">UDP 检验和计算：伪首部 12B + UDP 数据报</text>\n<rect class=\"ev-box2\" x=\"24\" y=\"46\" width=\"672\" height=\"150\" rx=\"10\"/>\n<text style=\"text-anchor:start\" class=\"ev-label\" x=\"40\" y=\"70\">伪首部（12B，仅用于计算检验和，不发送）</text>\n<rect class=\"ev-box\" x=\"40\" y=\"82\" width=\"316\" height=\"42\" rx=\"6\"/><text class=\"ev-val\" x=\"198\" y=\"108\">源 IP 地址（4B）</text>\n<rect class=\"ev-box\" x=\"364\" y=\"82\" width=\"316\" height=\"42\" rx=\"6\"/><text class=\"ev-val\" x=\"522\" y=\"108\">目的 IP 地址（4B）</text>\n<rect class=\"ev-box\" x=\"40\" y=\"130\" width=\"200\" height=\"42\" rx=\"6\"/><text class=\"ev-val\" x=\"140\" y=\"156\">0（1B）</text>\n<rect class=\"ev-box\" x=\"248\" y=\"130\" width=\"200\" height=\"42\" rx=\"6\"/><text class=\"ev-val\" x=\"348\" y=\"156\">17（协议号）</text>\n<rect class=\"ev-box\" x=\"456\" y=\"130\" width=\"224\" height=\"42\" rx=\"6\"/><text class=\"ev-val\" x=\"568\" y=\"156\">UDP 长度</text>\n<rect class=\"ev-box\" x=\"24\" y=\"208\" width=\"672\" height=\"94\" rx=\"10\"/>\n<text style=\"text-anchor:start\" class=\"ev-label\" x=\"40\" y=\"232\">UDP 数据报（实际发送）</text>\n<rect class=\"ev-box\" x=\"40\" y=\"244\" width=\"200\" height=\"44\" rx=\"6\"/><text class=\"ev-val\" x=\"140\" y=\"271\">UDP 首部 8B</text>\n<rect class=\"ev-box\" x=\"248\" y=\"244\" width=\"432\" height=\"44\" rx=\"6\"/><text class=\"ev-val\" x=\"464\" y=\"271\">数据</text>\n<rect class=\"ev-keybox\" x=\"24\" y=\"316\" width=\"672\" height=\"100\" rx=\"8\"/>\n<text style=\"text-anchor:start\" class=\"ev-key\" x=\"40\" y=\"338\">重点 · 计算步骤</text>\n<text class=\"ev-note\" x=\"40\" y=\"360\" style=\"text-anchor:start\">① 检验和字段先置 0；② 伪首部 + UDP 按 16 位字反码求和</text>\n<text class=\"ev-note\" x=\"40\" y=\"381\" style=\"text-anchor:start\">③ 结果取反码填入检验和字段；接收方重算，全 1 则无错</text>\n<text style=\"text-anchor:start\" class=\"ev-warn\" x=\"40\" y=\"404\">易错 · 伪首部不随数据报发送，只参与检验和计算</text>\n</svg></figure>"
+    },
+    {
+     "n": "UDP 检验和具体计算流程（16 位反码求和 · 回卷）",
+     "order": "数据切 16 位字 → 逐字相加 → 最高位进位回卷加到最低位 → 取反；接收端把全部字（含检验和）相加，结果为 0xFFFF 则无错。",
+     "sec": "5.2.2",
+     "inline": "<figure class=\"struct-fig ev-fig\"><svg class=\"struct-svg\" viewBox=\"0 0 720 470\" xmlns=\"http://www.w3.org/2000/svg\">\n<text class=\"ev-title\" x=\"360\" y=\"26\">UDP 检验和：具体计算流程（16 位反码求和 · 回卷）</text>\n<text class=\"ev-label\" style=\"text-anchor:start\" x=\"40\" y=\"48\">① 数据切分为 16 位字（十六进制示意，等价二进制反码求和）</text>\n<rect class=\"ev-box\" x=\"40\" y=\"56\" width=\"150\" height=\"32\" rx=\"7\"/><text class=\"ev-val\" x=\"115\" y=\"78\">字1 = 1234</text>\n<rect class=\"ev-box\" x=\"205\" y=\"56\" width=\"150\" height=\"32\" rx=\"7\"/><text class=\"ev-val\" x=\"280\" y=\"78\">字2 = 5678</text>\n<rect class=\"ev-box\" x=\"370\" y=\"56\" width=\"150\" height=\"32\" rx=\"7\"/><text class=\"ev-val\" x=\"445\" y=\"78\">字3 = 9ABC</text>\n<rect class=\"ev-box\" x=\"535\" y=\"56\" width=\"150\" height=\"32\" rx=\"7\"/><text class=\"ev-val\" x=\"610\" y=\"78\">字4 = 000F</text>\n<text class=\"ev-note\" style=\"text-anchor:start\" x=\"40\" y=\"104\">伪首部(12B) + UDP首部(8B，检验和先清 0) + 数据 → 按 16 位字切分；奇数字节末尾补 0（补位不发送）</text>\n<text class=\"ev-label\" style=\"text-anchor:start\" x=\"40\" y=\"128\">② 逐字反码求和，最高位进位回卷加到最低位</text>\n<rect class=\"ev-box2\" x=\"40\" y=\"136\" width=\"640\" height=\"120\" rx=\"9\"/>\n<text class=\"ev-val\" style=\"text-anchor:start;font-family:monospace;font-size:13px\" x=\"58\" y=\"164\">1234 + 5678 = 68AC</text>\n<text class=\"ev-val\" style=\"text-anchor:start;font-family:monospace;font-size:13px\" x=\"58\" y=\"190\">68AC + 9ABC = 1 0368　（最高位溢出进位 1）</text>\n<text class=\"ev-val\" style=\"text-anchor:start;font-family:monospace;font-size:13px\" x=\"58\" y=\"216\">回卷：0368 + 1 = 0369　（进位补到最低位）</text>\n<text class=\"ev-val\" style=\"text-anchor:start;font-family:monospace;font-size:13px\" x=\"58\" y=\"242\">0369 + 000F = 0378 = S　（累加和）</text>\n<text class=\"ev-label\" style=\"text-anchor:start\" x=\"40\" y=\"278\">③ 取反填入　④ 接收端校验</text>\n<rect class=\"ev-keybox\" x=\"40\" y=\"288\" width=\"310\" height=\"48\" rx=\"8\"/>\n<text class=\"ev-key\" style=\"text-anchor:start\" x=\"54\" y=\"309\">③ 取反：~ 0378 = FC87</text>\n<text class=\"ev-note\" style=\"text-anchor:start\" x=\"54\" y=\"327\">填入检验和字段后发送</text>\n<rect class=\"ev-okbox\" x=\"370\" y=\"288\" width=\"310\" height=\"48\" rx=\"8\"/>\n<text class=\"ev-oktxt\" style=\"text-anchor:start\" x=\"384\" y=\"309\">④ 0378 + FC87 = FFFF</text>\n<text class=\"ev-note\" style=\"text-anchor:start\" x=\"384\" y=\"327\">结果全 1 → 无错，接收</text>\n<rect class=\"ev-keybox\" x=\"40\" y=\"356\" width=\"640\" height=\"48\" rx=\"8\"/>\n<text class=\"ev-key\" style=\"text-anchor:start\" x=\"54\" y=\"377\">重点</text>\n<text class=\"ev-note\" style=\"text-anchor:start\" x=\"98\" y=\"377\">最高位一旦产生进位，必须回卷加到最低位；取反后才填入检验和字段</text>\n<text class=\"ev-note\" style=\"text-anchor:start\" x=\"98\" y=\"395\">接收端把检验和字段本身也一起求和，正确时必然得全 1（0xFFFF）</text>\n<rect class=\"ev-warnbox\" x=\"40\" y=\"412\" width=\"640\" height=\"48\" rx=\"8\"/>\n<text class=\"ev-warn\" style=\"text-anchor:start\" x=\"54\" y=\"433\">易错</text>\n<text class=\"ev-note\" style=\"text-anchor:start\" x=\"98\" y=\"433\">伪首部、补位的 0 都只参与计算，不随 UDP 数据报发送</text>\n<text class=\"ev-note\" style=\"text-anchor:start\" x=\"98\" y=\"451\">算出检验和恰为 0 时填全 1（避免与「未启用检验和」混淆）</text>\n</svg></figure>"
+    },
+    {
      "n": "TCP 报文段首部",
      "order": "源/目的端口、序号、确认号、首部长度、标志(URG/ACK/PSH/RST/SYN/FIN)、窗口、校验和、紧急指针 · 序号指本报文第一个字节，确认号指期望收到的下一个字节",
      "sec": "5.3.2",
@@ -288,6 +342,12 @@
      "order": "cwnd 从 1 开始指数增长（慢开始）→ 达 ssthresh 后线性增长（拥塞避免）→ 超时则 ssthresh=cwnd/2、cwnd=1 → 3 冗余 ACK 则快恢复 cwnd=ssthresh+3",
      "sec": "5.3.6",
      "src": "img/cn_fig_tcp_cwnd.svg"
+    },
+    {
+     "n": "TCP 拥塞控制 · 四算法与增长口径",
+     "order": "慢开始 cwnd 从 1 指数增长 → 达 ssthresh 转拥塞避免线性增长 → 超时 ssthresh=cwnd/2、cwnd=1 → 3 冗余 ACK 快恢复 cwnd=ssthresh+3。",
+     "sec": "5.3.6",
+     "inline": "<figure class=\"struct-fig ev-fig\"><svg class=\"struct-svg\" viewBox=\"0 0 720 470\" xmlns=\"http://www.w3.org/2000/svg\">\n<text class=\"ev-title\" x=\"360\" y=\"26\">TCP 拥塞控制 · 四算法与增长口径</text>\n<rect class=\"ev-head\" x=\"40\" y=\"46\" width=\"180\" height=\"44\" rx=\"8\"/><text class=\"ev-headtxt\" x=\"130\" y=\"73\">慢开始</text>\n<path class=\"ev-line\" d=\"M224 68 H246\" marker-end=\"url(#evArr)\"/>\n<rect class=\"ev-head\" x=\"250\" y=\"46\" width=\"170\" height=\"44\" rx=\"8\"/><text class=\"ev-headtxt\" x=\"335\" y=\"73\">拥塞避免</text>\n<path class=\"ev-line\" d=\"M424 68 H446\" marker-end=\"url(#evArr)\"/>\n<rect class=\"ev-head\" x=\"450\" y=\"46\" width=\"230\" height=\"44\" rx=\"8\"/><text class=\"ev-headtxt\" x=\"565\" y=\"73\">快重传 / 快恢复</text>\n<rect class=\"ev-keybox\" x=\"24\" y=\"104\" width=\"330\" height=\"104\" rx=\"10\"/>\n<text style=\"text-anchor:start\" class=\"ev-key\" x=\"40\" y=\"128\">cwnd &lt; ssthresh · 慢启动</text>\n<text class=\"ev-val\" x=\"40\" y=\"154\" style=\"text-anchor:start\">每个 ACK：cwnd + 1 MSS</text>\n<text class=\"ev-note\" x=\"40\" y=\"176\" style=\"text-anchor:start\">一个 RTT 收 cwnd 个 ACK → cwnd 翻倍</text>\n<text class=\"ev-note\" x=\"40\" y=\"196\" style=\"text-anchor:start\">指数增长；起点小不代表增长慢</text>\n<rect class=\"ev-keybox\" x=\"366\" y=\"104\" width=\"330\" height=\"104\" rx=\"10\"/>\n<text class=\"ev-key\" x=\"382\" y=\"128\">cwnd ≥ ssthresh · 拥塞避免</text>\n<text class=\"ev-val\" x=\"382\" y=\"154\" style=\"text-anchor:start\">每 RTT 才 + 1 MSS</text>\n<text class=\"ev-note\" x=\"382\" y=\"176\" style=\"text-anchor:start\">每个 ACK 只加 MSS²/cwnd，累积一 RTT</text>\n<text class=\"ev-note\" x=\"382\" y=\"196\" style=\"text-anchor:start\">线性增长；不再每个 ACK +1</text>\n<rect class=\"ev-box\" x=\"24\" y=\"222\" width=\"330\" height=\"86\" rx=\"10\"/>\n<text style=\"text-anchor:start\" class=\"ev-label\" x=\"40\" y=\"246\">超时（严重拥塞）</text>\n<text class=\"ev-val\" x=\"40\" y=\"270\" style=\"text-anchor:start\">ssthresh = cwnd/2，cwnd = 1</text>\n<text style=\"text-anchor:start\" class=\"ev-warn\" x=\"40\" y=\"294\">回到慢开始（打回 1）</text>\n<rect class=\"ev-box\" x=\"366\" y=\"222\" width=\"330\" height=\"86\" rx=\"10\"/>\n<text class=\"ev-label\" x=\"382\" y=\"246\">3 个重复 ACK（轻度丢包）</text>\n<text class=\"ev-val\" x=\"382\" y=\"270\" style=\"text-anchor:start\">ssthresh = cwnd/2，cwnd = ssthresh</text>\n<text class=\"ev-warn\" x=\"382\" y=\"294\">快恢复，直接线性增长不回 1</text>\n<rect class=\"ev-box2\" x=\"24\" y=\"322\" width=\"672\" height=\"44\" rx=\"8\"/>\n<text class=\"ev-note\" x=\"40\" y=\"349\" style=\"text-anchor:start\">ssthresh 门限：慢开始/拥塞避免的切换点；AIMD 思想＝加性增大 + 乘性减小</text>\n<rect class=\"ev-warnbox\" x=\"24\" y=\"380\" width=\"672\" height=\"72\" rx=\"8\"/>\n<text style=\"text-anchor:start\" class=\"ev-warn\" x=\"40\" y=\"403\">易错 · 只有超时才把 cwnd 打回 1；3 个重复 ACK 走快恢复，不回 1</text>\n<text class=\"ev-key\" x=\"40\" y=\"426\" style=\"text-anchor:start\">重点 · 慢开始每 ACK +1MSS，拥塞避免每 RTT +1MSS —— 别混淆</text>\n<text class=\"ev-note\" x=\"40\" y=\"445\" style=\"text-anchor:start\">慢开始跨门限取 ssthresh 而非 2×cwnd（例：8 → 12，不是 16）</text>\n</svg></figure>"
     }
    ]
   },
@@ -299,6 +359,12 @@
      "order": "客户主动发起请求、服务器被动等待 · 服务器可并发处理多客户 · P2P 中每个结点既是客户又是服务器",
      "sec": "6.1.1",
      "src": "img/cn_fig_cs_model.svg"
+    },
+    {
+     "n": "层次域名空间 · DNS 树",
+     "order": "根 → 顶级域 → 二级域 → 三级域，从右向左读；域名服务器按层级分布式解析，本地域名服务器不在层级内但查询必经。",
+     "sec": "6.2.1",
+     "inline": "<figure class=\"struct-fig ev-fig\"><svg class=\"struct-svg\" viewBox=\"0 0 720 380\" xmlns=\"http://www.w3.org/2000/svg\">\n<text class=\"ev-title\" x=\"360\" y=\"26\">层次域名空间 · DNS 树</text>\n<text class=\"ev-sub\" x=\"360\" y=\"46\">根 → 顶级域 → 二级域 → 三级域，从右向左读</text>\n<circle class=\"ev-head\" cx=\"360\" cy=\"90\" r=\"26\"/><text class=\"ev-headtxt\" x=\"360\" y=\"96\">根 .</text>\n<path class=\"ev-line\" d=\"M360 116 L170 168\" marker-end=\"url(#evArr)\"/>\n<path class=\"ev-line\" d=\"M360 116 L360 168\" marker-end=\"url(#evArr)\"/>\n<path class=\"ev-line\" d=\"M360 116 L550 168\" marker-end=\"url(#evArr)\"/>\n<rect class=\"ev-box2\" x=\"110\" y=\"172\" width=\"120\" height=\"42\" rx=\"6\"/><text class=\"ev-val\" x=\"170\" y=\"198\">com</text>\n<rect class=\"ev-box2\" x=\"300\" y=\"172\" width=\"120\" height=\"42\" rx=\"6\"/><text class=\"ev-val\" x=\"360\" y=\"198\">org</text>\n<rect class=\"ev-box2\" x=\"490\" y=\"172\" width=\"120\" height=\"42\" rx=\"6\"/><text class=\"ev-val\" x=\"550\" y=\"198\">net</text>\n<path class=\"ev-line\" d=\"M170 214 L150 254\" marker-end=\"url(#evArr)\"/>\n<path class=\"ev-line\" d=\"M170 214 L280 254\" marker-end=\"url(#evArr)\"/>\n<rect class=\"ev-box\" x=\"90\" y=\"258\" width=\"120\" height=\"42\" rx=\"6\"/><text class=\"ev-label\" x=\"150\" y=\"284\">baidu</text>\n<rect class=\"ev-box\" x=\"220\" y=\"258\" width=\"120\" height=\"42\" rx=\"6\"/><text class=\"ev-label\" x=\"280\" y=\"284\">icann</text>\n<path class=\"ev-line\" d=\"M150 300 L360 336\" marker-end=\"url(#evArr)\"/>\n<rect class=\"ev-keybox\" x=\"250\" y=\"318\" width=\"220\" height=\"46\" rx=\"6\"/><text class=\"ev-key\" x=\"360\" y=\"346\" style=\"text-anchor:middle\">www.baidu.com</text>\n<text class=\"ev-note\" x=\"40\" y=\"368\" style=\"text-anchor:start\">csdn 等也在 com 下；域名的树状层次，从右向左读：顶级→二级→三级</text>\n</svg></figure>"
     },
     {
      "n": "域名服务器层级",
@@ -336,16 +402,28 @@
    "name": "6 · 体系结构：分层 / 封装 / 服务",
    "items": [
     {
-     "n": "OSI 七层 / TCP/IP 四层 / 五层对照",
-     "order": "物理层 → 数据链路层 → 网络层 → 传输层 → 应用层 · 路由器到网络层，交换机到链路层，网关到应用层",
-     "sec": "1.2.3",
-     "src": "img/cn_fig_encap_eff.svg"
+     "n": "三种交换方式：电路交换 / 报文交换 / 分组交换",
+     "order": "电路交换独占通路、建立连接后直通；报文交换存储转发整报文；分组交换切小包独立转发，时延小、线路利用率高。",
+     "sec": "1.1.4",
+     "inline": "<figure class=\"struct-fig ev-fig\"><svg class=\"struct-svg\" viewBox=\"0 0 720 440\" xmlns=\"http://www.w3.org/2000/svg\">\n<text class=\"ev-title\" x=\"360\" y=\"26\">三种交换方式对比</text>\n<text class=\"ev-sub\" x=\"360\" y=\"46\">电路交换独占通路；报文/分组交换存储转发</text>\n<rect class=\"ev-box\" x=\"24\" y=\"62\" width=\"672\" height=\"94\" rx=\"10\"/>\n<text style=\"text-anchor:start\" class=\"ev-label\" x=\"40\" y=\"84\">电路交换 · 独占通路</text>\n<rect class=\"ev-head\" x=\"40\" y=\"94\" width=\"150\" height=\"34\" rx=\"6\"/><text class=\"ev-headtxt\" x=\"115\" y=\"116\">建立连接</text>\n<path class=\"ev-line\" d=\"M196 111 H240\" marker-end=\"url(#evArr)\"/>\n<rect class=\"ev-head\" x=\"246\" y=\"94\" width=\"170\" height=\"34\" rx=\"6\"/><text class=\"ev-headtxt\" x=\"331\" y=\"116\">传输（独占）</text>\n<path class=\"ev-line\" d=\"M422 111 H466\" marker-end=\"url(#evArr)\"/>\n<rect class=\"ev-head\" x=\"472\" y=\"94\" width=\"150\" height=\"34\" rx=\"6\"/><text class=\"ev-headtxt\" x=\"547\" y=\"116\">释放连接</text>\n<text class=\"ev-note\" x=\"690\" y=\"84\" style=\"text-anchor:end\">先建专线，全程占用</text>\n<rect class=\"ev-box\" x=\"24\" y=\"166\" width=\"672\" height=\"94\" rx=\"10\"/>\n<text style=\"text-anchor:start\" class=\"ev-label\" x=\"40\" y=\"188\">报文交换 · 整包存储转发</text>\n<rect class=\"ev-box2\" x=\"40\" y=\"198\" width=\"120\" height=\"42\" rx=\"6\"/><text class=\"ev-val\" x=\"100\" y=\"224\">发送方</text>\n<path class=\"ev-line\" d=\"M164 219 H206\" marker-end=\"url(#evArr)\"/>\n<rect class=\"ev-box2\" x=\"212\" y=\"198\" width=\"230\" height=\"42\" rx=\"6\"/><text class=\"ev-label\" x=\"327\" y=\"224\">节点存储转发</text>\n<path class=\"ev-line\" d=\"M446 219 H488\" marker-end=\"url(#evArr)\"/>\n<rect class=\"ev-box2\" x=\"494\" y=\"198\" width=\"120\" height=\"42\" rx=\"6\"/><text class=\"ev-val\" x=\"554\" y=\"224\">接收方</text>\n<text class=\"ev-warn\" x=\"690\" y=\"188\" style=\"text-anchor:end\">整包转发，时延大</text>\n<rect class=\"ev-box\" x=\"24\" y=\"270\" width=\"672\" height=\"94\" rx=\"10\"/>\n<text style=\"text-anchor:start\" class=\"ev-label\" x=\"40\" y=\"292\">分组交换 · 分组存储转发</text>\n<rect class=\"ev-box2\" x=\"40\" y=\"302\" width=\"130\" height=\"42\" rx=\"6\"/><text class=\"ev-label\" x=\"105\" y=\"328\">分组 1 2 3</text>\n<path class=\"ev-line\" d=\"M174 323 H216\" marker-end=\"url(#evArr)\"/>\n<rect class=\"ev-box2\" x=\"222\" y=\"302\" width=\"230\" height=\"42\" rx=\"6\"/><text class=\"ev-label\" x=\"337\" y=\"328\">逐个存储转发</text>\n<path class=\"ev-line\" d=\"M456 323 H498\" marker-end=\"url(#evArr)\"/>\n<rect class=\"ev-box2\" x=\"504\" y=\"302\" width=\"110\" height=\"42\" rx=\"6\"/><text class=\"ev-val\" x=\"559\" y=\"328\">重组</text>\n<text class=\"ev-key\" x=\"690\" y=\"292\" style=\"text-anchor:end\">分组更小、可并行</text>\n<rect class=\"ev-concl\" x=\"24\" y=\"380\" width=\"672\" height=\"44\" rx=\"8\"/><text style=\"text-anchor:start\" class=\"ev-concltxt\" x=\"40\" y=\"407\">电路交换＝先建立专线；报文/分组交换＝存储转发（分组更小、可并行转发）</text>\n</svg></figure>"
     },
     {
      "n": "协议、服务、接口三概念",
      "order": "协议＝对等层之间通信规则（水平）· 服务＝下层向上层提供（垂直）· 接口＝服务访问点 SAP · 服务原语：请求/指示/响应/确认",
      "sec": "1.2.2",
      "src": "img/cn_fig_proto_svc.svg"
+    },
+    {
+     "n": "OSI 七层 / TCP/IP 四层 / 五层对照",
+     "order": "物理层 → 数据链路层 → 网络层 → 传输层 → 应用层 · 路由器到网络层，交换机到链路层，网关到应用层",
+     "sec": "1.2.3",
+     "src": "img/cn_fig_encap_eff.svg"
+    },
+    {
+     "n": "OSI 七层 vs TCP/IP 五层模型",
+     "order": "OSI 七层（物理/链路/网络/传输/会话/表示/应用）→ TCP/IP 四层；五层模型把会话层+表示层并入应用层，便于教学。",
+     "sec": "1.2.3",
+     "inline": "<figure class=\"struct-fig ev-fig\"><svg class=\"struct-svg\" viewBox=\"0 0 720 380\" xmlns=\"http://www.w3.org/2000/svg\">\n<text class=\"ev-title\" x=\"360\" y=\"26\">OSI 七层 vs TCP/IP 五层</text>\n<text class=\"ev-sub\" x=\"360\" y=\"46\">五层模型把表示层+会话层并入应用层</text>\n<text class=\"ev-label\" x=\"176\" y=\"72\">OSI 七层</text><text class=\"ev-label\" x=\"540\" y=\"72\">TCP/IP 五层</text>\n<rect class=\"ev-box\" x=\"24\" y=\"84\" width=\"300\" height=\"222\" rx=\"10\"/>\n<rect class=\"ev-box2\" x=\"396\" y=\"84\" width=\"300\" height=\"222\" rx=\"10\"/>\n<text class=\"ev-val\" x=\"40\" y=\"112\" style=\"text-anchor:start\">应用层</text>\n<text class=\"ev-val\" x=\"412\" y=\"112\" style=\"text-anchor:start\">应用层</text>\n<text class=\"ev-val\" x=\"40\" y=\"142\" style=\"text-anchor:start\">表示层</text>\n<text class=\"ev-val\" x=\"412\" y=\"148\" style=\"text-anchor:start\">运输层 (含端到端可靠)</text>\n<text class=\"ev-val\" x=\"40\" y=\"172\" style=\"text-anchor:start\">会话层</text>\n<text class=\"ev-val\" x=\"412\" y=\"184\" style=\"text-anchor:start\">网络层</text>\n<text class=\"ev-val\" x=\"40\" y=\"202\" style=\"text-anchor:start\">传输层</text>\n<text class=\"ev-val\" x=\"412\" y=\"220\" style=\"text-anchor:start\">数据链路层</text>\n<text class=\"ev-val\" x=\"40\" y=\"232\" style=\"text-anchor:start\">网络层</text>\n<text class=\"ev-val\" x=\"412\" y=\"256\" style=\"text-anchor:start\">物理层</text>\n<text class=\"ev-val\" x=\"40\" y=\"262\" style=\"text-anchor:start\">数据链路层</text>\n<text class=\"ev-val\" x=\"40\" y=\"292\" style=\"text-anchor:start\">物理层</text>\n<path class=\"ev-line\" d=\"M330 128 H390\" marker-end=\"url(#evArr)\"/>\n<path class=\"ev-line\" d=\"M330 158 H390\" marker-end=\"url(#evArr)\"/>\n<text class=\"ev-warn\" x=\"360\" y=\"148\" style=\"text-anchor:middle\">合并</text>\n<rect class=\"ev-warnbox\" x=\"24\" y=\"320\" width=\"672\" height=\"52\" rx=\"8\"/>\n<text style=\"text-anchor:start\" class=\"ev-warn\" x=\"40\" y=\"342\">易错 · 七层：物理/数据链路/网络/传输/会话/表示/应用</text>\n<text class=\"ev-note\" x=\"40\" y=\"362\" style=\"text-anchor:start\">五层合并表示+会话进应用；运输层＝传输层，只是叫法不同</text>\n</svg></figure>"
     }
    ]
   }

@@ -16,13 +16,21 @@ const allItems = flow.groups.flatMap(g => g.items);
 
 check('cn_flow 标题', flow.title, '计算机网络 · 流程图速查');
 check('置顶组是握手/挥手/DNS/DHCP/ARP/路由协议', /^0 · 必考流程置顶/.test(flow.groups[0].name), true);
-check('置顶组 8 项', flow.groups[0].items.length, 8);
-check('总项数 52（51 图 + 1 内联握手）', allItems.length, 52);
+check('置顶组 9 项', flow.groups[0].items.length, 9);
+check('总项数 65（52 图 + 13 内联讲义图）', allItems.length, 65);
 check('副标题张数一致', flow.subtitle.includes(`共 ${allItems.length} 张`), true);
+const inlineItems = allItems.filter(i => i.inline);
+check('13 张讲义内联图全收录', inlineItems.length, 13);
+check('内联图均含 figure+svg', inlineItems.every(i => /<figure/.test(i.inline) && /<svg/.test(i.inline)), true);
+check('讲义 13 个内联标题全在 flow',
+  ['三种交换方式','OSI 七层 vs','五种基带编码','零比特填充','停等协议','IPv6 基本首部',
+   '距离向量算法','UDP 数据报','UDP 检验和计算：伪首部','UDP 检验和具体计算流程',
+   'TCP 三次握手','TCP 拥塞控制','层次域名空间']
+    .every(k => inlineItems.some(i => i.n.includes(k))), true);
 
 const srcs = allItems.filter(i => i.src).map(i => i.src);
 const allImg = fs.readdirSync(path.join(ROOT, 'pwa/img')).filter(f => f.startsWith('cn_fig_'));
-check('51 张 cn_fig 全收录', srcs.length, 51);
+check('52 张 cn_fig 全收录', srcs.length, 52);
 check('无遗漏 cn_fig', allImg.filter(f => !srcs.includes('img/' + f)), []);
 check('无重复引用', srcs.length - new Set(srcs).size, 0);
 check('所有 src 文件存在', srcs.every(s => fs.existsSync(path.join(ROOT, 'pwa', s))), true);
@@ -34,8 +42,19 @@ check('置顶含四次挥手', [top[1].n, top[1].src], ['TCP 四次挥手 · 为
 check('置顶含 DNS 解析', top[2].src, 'img/cn_fig_dns_query.svg');
 check('置顶含 DHCP DORA', top[3].src, 'img/cn_fig_dhcp_dora.svg');
 check('置顶含 ARP 解析', top[4].src, 'img/cn_fig_arp_resolve.svg');
-check('置顶含 RIP / OSPF / BGP', top.slice(5).map(i => i.src), [
-  'img/cn_fig_rip_count2inf.svg', 'img/cn_fig_ospf.svg', 'img/cn_fig_as_route.svg']);
+check('置顶含 RIP / OSPF / BGP（AS 层级 + 报文选路）', top.slice(5, 9).map(i => i.src), [
+  'img/cn_fig_rip_count2inf.svg', 'img/cn_fig_ospf.svg', 'img/cn_fig_as_route.svg',
+  'img/cn_fig_bgp_packet.svg']);
+check('BGP AS 层级节号修正为 4.4.5',
+  top.find(i => i.src === 'img/cn_fig_as_route.svg').sec, '4.4.5');
+check('BGP 报文图四报文+路径向量齐全',
+  ['OPEN','UPDATE','KEEPALIVE','NOTIFICATION','AS-PATH','TCP 179']
+    .every(k => top.find(i => i.src === 'img/cn_fig_bgp_packet.svg').order.includes(k)), true);
+const bgpSvg = read('pwa/img/cn_fig_bgp_packet.svg');
+check('BGP 图 680 画布 + 四报文 + 易错红框',
+  /viewBox="0 0 680 512"/.test(bgpSvg)
+  && ['OPEN','UPDATE','KEEPALIVE','NOTIFICATION','易错','#fef2f2'].every(k => bgpSvg.includes(k)), true);
+check('BGP 图无 HTML 标签污染', !/<(div|style|script|p|span)\b/i.test(bgpSvg), true);
 
 check('链路层六算法/介质访问收录',
   ['csma_cd', 'csma_ca', 'gbn_sr', 'crc', 'channel_util', 'switch_learn']
