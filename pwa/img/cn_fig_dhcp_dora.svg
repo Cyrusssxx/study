@@ -16,23 +16,23 @@
 
   <g font-size="12.5">
     <text x="390" y="102" text-anchor="middle" fill="#b06a12" font-weight="700">① DHCP Discover（发现 · 广播）</text>
-    <line x1="135" y1="110" x2="638" y2="110" stroke="#d98b1f" stroke-width="2" marker-end="url(#arwOrange)"/>
-    <text x="390" y="127" text-anchor="middle" fill="#4a5568">源 0.0.0.0:68 → 目的 255.255.255.255:67　帧目的 MAC = 全 F</text>
-    <text x="390" y="143" text-anchor="middle" fill="#8a6a2a" font-size="11.5">客户无 IP、也不知服务器在哪；只有 DHCP 服务器响应</text>
+    <line x1="135" y1="110" x2="638" y2="118" stroke="#d98b1f" stroke-width="2" marker-end="url(#arwOrange)"/>
+    <text x="390" y="137" text-anchor="middle" fill="#4a5568">源 0.0.0.0:68 → 目的 255.255.255.255:67　帧目的 MAC = 全 F</text>
+    <text x="390" y="153" text-anchor="middle" fill="#8a6a2a" font-size="11.5">客户无 IP、也不知服务器在哪；只有 DHCP 服务器响应</text>
 
     <text x="390" y="169" text-anchor="middle" fill="#33618f" font-weight="700">② DHCP Offer（提供 · 广播或单播）</text>
-    <line x1="645" y1="177" x2="142" y2="177" stroke="#4a7ab8" stroke-width="2" marker-end="url(#arwBlue)"/>
-    <text x="390" y="194" text-anchor="middle" fill="#4a5568">源 服务器IP:67 → 目的 255.255.255.255:68（或单播给客户）</text>
-    <text x="390" y="210" text-anchor="middle" fill="#33618f" font-size="11.5">从地址池预选 IP 写入 yiaddr，附掩码 / 网关 / DNS / 租期</text>
+    <line x1="645" y1="177" x2="142" y2="185" stroke="#4a7ab8" stroke-width="2" marker-end="url(#arwBlue)"/>
+    <text x="390" y="204" text-anchor="middle" fill="#4a5568">源 服务器IP:67 → 目的 255.255.255.255:68（或单播给客户）</text>
+    <text x="390" y="220" text-anchor="middle" fill="#33618f" font-size="11.5">从地址池预选 IP 写入 yiaddr，附掩码 / 网关 / DNS / 租期</text>
 
     <text x="390" y="236" text-anchor="middle" fill="#b06a12" font-weight="700">③ DHCP Request（请求 · 广播）</text>
-    <line x1="135" y1="244" x2="638" y2="244" stroke="#d98b1f" stroke-width="2" marker-end="url(#arwOrange)"/>
-    <text x="390" y="261" text-anchor="middle" fill="#4a5568">源 0.0.0.0:68 → 目的 255.255.255.255:67　帧目的 MAC = 全 F</text>
-    <text x="390" y="277" text-anchor="middle" fill="#8a6a2a" font-size="11.5">广播告知「我选了哪台服务器」，让其它服务器收回 Offer</text>
+    <line x1="135" y1="244" x2="638" y2="252" stroke="#d98b1f" stroke-width="2" marker-end="url(#arwOrange)"/>
+    <text x="390" y="271" text-anchor="middle" fill="#4a5568">源 0.0.0.0:68 → 目的 255.255.255.255:67　帧目的 MAC = 全 F</text>
+    <text x="390" y="287" text-anchor="middle" fill="#8a6a2a" font-size="11.5">广播告知「我选了哪台服务器」，让其它服务器收回 Offer</text>
 
     <text x="390" y="303" text-anchor="middle" fill="#33618f" font-weight="700">④ DHCP ACK（确认 · 广播或单播）</text>
-    <line x1="645" y1="311" x2="142" y2="311" stroke="#4a7ab8" stroke-width="2" marker-end="url(#arwBlue)"/>
-    <text x="390" y="328" text-anchor="middle" fill="#4a5568">源 服务器IP:67 → 目的 255.255.255.255:68（或单播）；客户此时才正式启用该 IP</text>
+    <line x1="645" y1="311" x2="142" y2="319" stroke="#4a7ab8" stroke-width="2" marker-end="url(#arwBlue)"/>
+    <text x="390" y="338" text-anchor="middle" fill="#4a5568">源 服务器IP:67 → 目的 255.255.255.255:68（或单播）；客户此时才正式启用该 IP</text>
   </g>
 
   <rect x="46" y="346" width="688" height="124" rx="8" fill="#eef4fb" stroke="#c9d9ec"/>

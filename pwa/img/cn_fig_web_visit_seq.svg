@@ -48,15 +48,15 @@
   <rect x="256" y="164" width="310" height="14" fill="#fbfcfe"/><text x="258" y="174" fill="#059669" font-size="9.5">＋ H1 的 cc → 端口 4；查表无全 F 表项 → 向 1/2/3 泛洪</text>
 
   <text x="88" y="204" fill="#2c4a6b" font-size="11">② ARP 应答「DNS 的 MAC 是 bb」 · 单播</text>
-  <line x1="433" y1="213" x2="87" y2="213" stroke="#4a7ab8" stroke-width="1.6" marker-end="url(#wvB)"/>
+  <line x1="433" y1="213" x2="87" y2="225" stroke="#4a7ab8" stroke-width="1.6" marker-end="url(#wvB)"/>
   <circle cx="250" cy="213" r="3" fill="#059669"/>
   <text x="258" y="232" fill="#059669" font-size="9.5">＋ DNS 的 bb → 端口 1</text>
 
   <text x="88" y="262" fill="#2c4a6b" font-size="11">③ DNS 查询 www.abc.com（UDP / IP）· 单播</text>
-  <line x1="87" y1="271" x2="433" y2="271" stroke="#4a7ab8" stroke-width="1.6" marker-end="url(#wvB)"/>
+  <line x1="87" y1="271" x2="433" y2="283" stroke="#4a7ab8" stroke-width="1.6" marker-end="url(#wvB)"/>
 
   <text x="88" y="320" fill="#2c4a6b" font-size="11">④ DNS 应答，返回 Web 服务器 IP（UDP / IP）· 单播</text>
-  <line x1="433" y1="329" x2="87" y2="329" stroke="#4a7ab8" stroke-width="1.6" marker-end="url(#wvB)"/>
+  <line x1="433" y1="329" x2="87" y2="341" stroke="#4a7ab8" stroke-width="1.6" marker-end="url(#wvB)"/>
 
   <text x="88" y="378" fill="#b45309" font-size="11">⑤ ARP 请求「谁是默认网关的 IP」 · 广播（目的 IP 不在本网段）</text>
   <line x1="80" y1="387" x2="243" y2="387" stroke="#d97706" stroke-width="1.8" marker-end="url(#wvO)"/>
@@ -66,12 +66,12 @@
   <rect x="256" y="396" width="336" height="14" fill="#fbfcfe"/><text x="258" y="406" fill="#8a6d3b" font-size="9.5">H1 的 cc 已在表中 → 不新增表项，但目的 MAC 是全 F，仍须泛洪</text>
 
   <text x="88" y="436" fill="#2c4a6b" font-size="11">⑥ ARP 应答「网关的 MAC 是 aa」 · 单播</text>
-  <line x1="575" y1="445" x2="87" y2="445" stroke="#4a7ab8" stroke-width="1.6" marker-end="url(#wvB)"/>
+  <line x1="575" y1="445" x2="87" y2="457" stroke="#4a7ab8" stroke-width="1.6" marker-end="url(#wvB)"/>
   <circle cx="250" cy="445" r="3" fill="#059669"/>
   <text x="258" y="464" fill="#059669" font-size="9.5">＋ 网关的 aa → 端口 2</text>
 
   <text x="88" y="494" fill="#2c4a6b" font-size="11">⑦ HTTP 请求封装成以太网帧 → 目的 MAC 是网关 aa · 单播</text>
-  <line x1="87" y1="503" x2="575" y2="503" stroke="#4a7ab8" stroke-width="2.2" marker-end="url(#wvB)"/>
+  <line x1="87" y1="503" x2="575" y2="515" stroke="#4a7ab8" stroke-width="2.2" marker-end="url(#wvB)"/>
   <text x="596" y="507" fill="#4a7ab8" font-size="10" font-weight="700">t1</text>
 
   <rect x="20" y="566" width="740" height="24" fill="#4a7ab8"/>

@@ -180,9 +180,9 @@ if (!JSDOM || !IDBFactory) {
     check('图块被误标行号 = 0',
       [...d.querySelectorAll('.anno-line')]
         .filter(e => e.hasAttribute('data-fig') || e.closest('[data-fig]')).length, 0);
-    // 第十七批：2.1.3 编码波形图改内联 SVG，struct-fig 由 11 增至 12。
-    check('内联 struct-fig 共 12 张（含 2.1.3 波形图）',
-      d.querySelectorAll('figure.struct-fig').length, 12);
+    // 第十七批：2.1.3 编码波形图改内联 SVG，struct-fig 由 11 增至 13。
+    check('内联 struct-fig 共 13 张（含 2.1.3 波形图）',
+      d.querySelectorAll('figure.struct-fig').length, 13);
     check('其余四张外链新图在 DOM 里都能找到 src',
       ['delay_4', 'csma_ca', 'ppp_frame', 'tcp_fastretx']
         .every(n => !!d.querySelector('img[src*="cn_fig_' + n + '"]')), true);

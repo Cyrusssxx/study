@@ -19,26 +19,26 @@
   <text x="706" y="76" text-anchor="middle" fill="#2c4a6b" font-size="11.5">example.com 权限</text>
 
   <g font-size="11.5">
-    <line x1="82" y1="104" x2="244" y2="104" stroke="#4a7ab8" stroke-width="2" marker-end="url(#dAsk)"/>
+    <line x1="82" y1="104" x2="244" y2="110" stroke="#4a7ab8" stroke-width="2" marker-end="url(#dAsk)"/>
     <text x="163" y="98" text-anchor="middle" fill="#33618f" font-weight="700">① 递归查询</text>
     <text x="163" y="121" text-anchor="middle" fill="#4a5568">「帮我查到底，给我最终 IP」</text>
 
-    <line x1="250" y1="146" x2="441" y2="146" stroke="#4a7ab8" stroke-width="2" marker-end="url(#dAsk)"/>
+    <line x1="250" y1="146" x2="441" y2="152" stroke="#4a7ab8" stroke-width="2" marker-end="url(#dAsk)"/>
     <text x="345" y="140" text-anchor="middle" fill="#33618f" font-weight="700">② 迭代：问根</text>
-    <line x1="447" y1="162" x2="256" y2="162" stroke="#d98b1f" stroke-width="1.6" marker-end="url(#dAns)"/>
-    <text x="345" y="178" text-anchor="middle" fill="#8a6a2a">返 .com 顶级服务器地址（不给最终答案）</text>
+    <line x1="447" y1="162" x2="256" y2="172" stroke="#d98b1f" stroke-width="1.6" marker-end="url(#dAns)"/>
+    <text x="345" y="190" text-anchor="middle" fill="#8a6a2a">← 返 .com 地址</text>
 
-    <line x1="250" y1="204" x2="573" y2="204" stroke="#4a7ab8" stroke-width="2" marker-end="url(#dAsk)"/>
-    <text x="412" y="198" text-anchor="middle" fill="#33618f" font-weight="700">③ 迭代：问 .com 顶级</text>
-    <line x1="579" y1="220" x2="256" y2="220" stroke="#d98b1f" stroke-width="1.6" marker-end="url(#dAns)"/>
-    <text x="412" y="236" text-anchor="middle" fill="#8a6a2a">返 example.com 权限服务器地址</text>
+    <line x1="250" y1="204" x2="573" y2="210" stroke="#4a7ab8" stroke-width="2" marker-end="url(#dAsk)"/>
+    <text x="412" y="174" text-anchor="middle" fill="#33618f" font-weight="700">③ 迭代：问 .com 顶级</text>
+    <line x1="579" y1="220" x2="256" y2="230" stroke="#d98b1f" stroke-width="1.6" marker-end="url(#dAns)"/>
+    <text x="412" y="248" text-anchor="middle" fill="#8a6a2a">← 返权限服务器地址</text>
 
-    <line x1="250" y1="262" x2="700" y2="262" stroke="#4a7ab8" stroke-width="2" marker-end="url(#dAsk)"/>
-    <text x="470" y="256" text-anchor="middle" fill="#33618f" font-weight="700">④ 迭代：问权限服务器</text>
-    <line x1="706" y1="278" x2="256" y2="278" stroke="#d98b1f" stroke-width="1.6" marker-end="url(#dAns)"/>
-    <text x="470" y="294" text-anchor="middle" fill="#8a6a2a">终于得到 www 的 IP 地址</text>
+    <line x1="250" y1="262" x2="700" y2="268" stroke="#4a7ab8" stroke-width="2" marker-end="url(#dAsk)"/>
+    <text x="470" y="232" text-anchor="middle" fill="#33618f" font-weight="700">④ 迭代：问权限服务器</text>
+    <line x1="706" y1="278" x2="256" y2="288" stroke="#d98b1f" stroke-width="1.6" marker-end="url(#dAns)"/>
+    <text x="470" y="306" text-anchor="middle" fill="#8a6a2a">← 返 www 的 IP</text>
 
-    <line x1="250" y1="320" x2="88" y2="320" stroke="#d98b1f" stroke-width="2" marker-end="url(#dAns)"/>
+    <line x1="250" y1="320" x2="88" y2="330" stroke="#d98b1f" stroke-width="2" marker-end="url(#dAns)"/>
     <text x="169" y="314" text-anchor="middle" fill="#b06a12" font-weight="700">⑤ 本地 DNS 回给客户机（递归兑现）</text>
   </g>
 

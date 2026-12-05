@@ -16,8 +16,8 @@ const allItems = flow.groups.flatMap(g => g.items);
 
 check('cn_flow 标题', flow.title, '计算机网络 · 流程图速查');
 check('置顶组是握手/挥手/DNS/DHCP/ARP/路由协议', /^0 · 必考流程置顶/.test(flow.groups[0].name), true);
-check('置顶组 9 项', flow.groups[0].items.length, 9);
-check('总项数 65（52 图 + 13 内联讲义图）', allItems.length, 65);
+check('置顶组 10 项', flow.groups[0].items.length, 10);
+check('总项数 66（53 图 + 13 内联讲义图）', allItems.length, 66);
 check('副标题张数一致', flow.subtitle.includes(`共 ${allItems.length} 张`), true);
 const inlineItems = allItems.filter(i => i.inline);
 check('13 张讲义内联图全收录', inlineItems.length, 13);
@@ -30,7 +30,7 @@ check('讲义 13 个内联标题全在 flow',
 
 const srcs = allItems.filter(i => i.src).map(i => i.src);
 const allImg = fs.readdirSync(path.join(ROOT, 'pwa/img')).filter(f => f.startsWith('cn_fig_'));
-check('52 张 cn_fig 全收录', srcs.length, 52);
+check('53 张 cn_fig 全收录', srcs.length, 53);
 check('无遗漏 cn_fig', allImg.filter(f => !srcs.includes('img/' + f)), []);
 check('无重复引用', srcs.length - new Set(srcs).size, 0);
 check('所有 src 文件存在', srcs.every(s => fs.existsSync(path.join(ROOT, 'pwa', s))), true);
@@ -38,13 +38,21 @@ check('所有 src 文件存在', srcs.every(s => fs.existsSync(path.join(ROOT, '
 const top = flow.groups[0].items;
 check('置顶含三次握手（内联 figure）', /TCP 三次握手/.test(top[0].n) && /<figure/.test(top[0].inline || ''), true);
 check('三次握手 SVG inline 非 HTML 标签污染', /<svg/.test(top[0].inline) && /三次握手/.test(top[0].inline), true);
+check('三次握手含序号消耗重点',
+  ['x → x+1', 'y → y+1', '纯 ACK 不消耗', '序号 +1', '原地踏步'].every(k => top[0].inline.includes(k)), true);
+check('三次握手箭头已改斜线', /d="M180 128 L536 158"/.test(top[0].inline), true);
 check('置顶含四次挥手', [top[1].n, top[1].src], ['TCP 四次挥手 · 为什么多等 2MSL', 'img/cn_fig_tcp_wave.svg']);
 check('置顶含 DNS 解析', top[2].src, 'img/cn_fig_dns_query.svg');
-check('置顶含 DHCP DORA', top[3].src, 'img/cn_fig_dhcp_dora.svg');
-check('置顶含 ARP 解析', top[4].src, 'img/cn_fig_arp_resolve.svg');
-check('置顶含 RIP / OSPF / BGP（AS 层级 + 报文选路）', top.slice(5, 9).map(i => i.src), [
+check('置顶含 RTS/CTS 预约信道', top[3].src, 'img/cn_fig_rts_cts_nav.svg');
+check('置顶含 DHCP DORA', top[4].src, 'img/cn_fig_dhcp_dora.svg');
+check('置顶含 ARP 解析', top[5].src, 'img/cn_fig_arp_resolve.svg');
+check('置顶含 RIP / OSPF / BGP（AS 层级 + 报文选路）', top.slice(6, 10).map(i => i.src), [
   'img/cn_fig_rip_count2inf.svg', 'img/cn_fig_ospf.svg', 'img/cn_fig_as_route.svg',
   'img/cn_fig_bgp_packet.svg']);
+const rtsSvg = read('pwa/img/cn_fig_rts_cts_nav.svg');
+check('RTS/CTS 图含隐藏站/NAV/IFS/真题',
+  ['隐藏站', 'NAV', 'SIFS', 'PIFS', 'DIFS', 'Q215', 'Q220'].every(k => rtsSvg.includes(k)), true);
+check('RTS/CTS 置顶 order 含 NAV 公式', top[3].order.includes('SIFS+DATA+SIFS+ACK'), true);
 check('BGP AS 层级节号修正为 4.4.5',
   top.find(i => i.src === 'img/cn_fig_as_route.svg').sec, '4.4.5');
 check('BGP 报文图四报文+路径向量齐全',
