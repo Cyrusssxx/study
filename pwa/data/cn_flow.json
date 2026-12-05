@@ -1,0 +1,353 @@
+{
+ "title": "计算机网络 · 流程图速查",
+ "subtitle": "从讲义图解精选，按五层体系归类 · 共 52 张 · 三次握手/四次挥手/DNS/DHCP/ARP/RIP/OSPF/BGP 置顶 · 点图放大 / 点节号跳回讲义",
+ "groups": [
+  {
+   "name": "0 · 必考流程置顶：握手 / 挥手 / DNS / DHCP / ARP / 路由协议",
+   "items": [
+    {
+     "n": "TCP 三次握手 · 状态变迁",
+     "order": "SYN=1,seq=x → SYN+ACK(seq=y,ack=x+1) → ACK(seq=x+1,ack=y+1) · 同步初始序号、防失效连接请求 · SYN/FIN/携带数据才消耗序号，纯 ACK 不消耗 · SYN 洪泛与 SYN Cookie",
+     "sec": "5.3.3",
+     "inline": "<figure class=\"struct-fig ev-fig\"><svg class=\"struct-svg\" viewBox=\"0 0 720 450\" xmlns=\"http://www.w3.org/2000/svg\">\n<text class=\"ev-title\" x=\"360\" y=\"26\">TCP 三次握手 · 状态变迁</text>\n<text class=\"ev-sub\" x=\"360\" y=\"46\">主动打开（客户端 A） / 被动打开（服务器 B）</text>\n<text class=\"ev-label\" x=\"176\" y=\"70\">客户端 A</text><text class=\"ev-label\" x=\"544\" y=\"70\">服务器 B</text>\n<line x1=\"360\" y1=\"80\" x2=\"360\" y2=\"330\" stroke=\"var(--border)\" stroke-dasharray=\"4 4\"/>\n<rect class=\"ev-box\" x=\"24\" y=\"88\" width=\"150\" height=\"42\" rx=\"6\"/><text class=\"ev-val\" x=\"99\" y=\"114\">CLOSED</text>\n<rect class=\"ev-box\" x=\"546\" y=\"88\" width=\"150\" height=\"42\" rx=\"6\"/><text class=\"ev-val\" x=\"621\" y=\"114\">LISTEN</text>\n<path class=\"ev-line\" d=\"M180 155 H536\" marker-end=\"url(#evArr)\"/>\n<text class=\"ev-key\" x=\"358\" y=\"146\" style=\"text-anchor:middle\">① SYN=1, seq=x</text>\n<rect class=\"ev-box2\" x=\"24\" y=\"166\" width=\"150\" height=\"42\" rx=\"6\"/><text class=\"ev-val\" x=\"99\" y=\"192\">SYN-SENT</text>\n<path class=\"ev-line\" d=\"M536 226 H180\" marker-end=\"url(#evArr)\"/>\n<text class=\"ev-key\" x=\"358\" y=\"217\" style=\"text-anchor:middle\">② SYN=1, ACK=1, seq=y, ack=x+1</text>\n<rect class=\"ev-box2\" x=\"546\" y=\"236\" width=\"150\" height=\"42\" rx=\"6\"/><text class=\"ev-val\" x=\"621\" y=\"262\">SYN-RCVD</text>\n<path class=\"ev-line\" d=\"M180 297 H536\" marker-end=\"url(#evArr)\"/>\n<text class=\"ev-key\" x=\"358\" y=\"288\" style=\"text-anchor:middle\">③ ACK=1, ack=y+1</text>\n<rect class=\"ev-okbox\" x=\"24\" y=\"308\" width=\"180\" height=\"42\" rx=\"6\"/><text class=\"ev-oktxt\" x=\"114\" y=\"334\">ESTABLISHED</text>\n<rect class=\"ev-okbox\" x=\"516\" y=\"308\" width=\"180\" height=\"42\" rx=\"6\"/><text class=\"ev-oktxt\" x=\"606\" y=\"334\">ESTABLISHED</text>\n<rect class=\"ev-warnbox\" x=\"24\" y=\"368\" width=\"672\" height=\"66\" rx=\"8\"/>\n<text style=\"text-anchor:start\" class=\"ev-warn\" x=\"40\" y=\"390\">易错 · 两次握手不能防止失效的旧连接请求（半连接）</text>\n<text class=\"ev-note\" x=\"40\" y=\"411\" style=\"text-anchor:start\">三次握手后双方都确认了自己的收发能力与对方的收发能力</text>\n</svg></figure>"
+    },
+    {
+     "n": "TCP 四次挥手 · 为什么多等 2MSL",
+     "order": "FIN → ACK → （被动方数据发完）FIN → ACK · 主动方 TIME_WAIT 等 2MSL：确保最后 ACK 到达、让旧报文段在网络中消散 · 被动方收到 FIN 先回 ACK，故比建立连接多一次",
+     "sec": "5.3.3",
+     "src": "img/cn_fig_tcp_wave.svg"
+    },
+    {
+     "n": "DNS 域名解析：递归 + 迭代",
+     "order": "主机→本地域名服务器（递归）→ 根 → 顶级域 → 权威域（迭代）→ 逐级返回 · DNS 主要用 UDP 53，区域传送用 TCP 53 · 浏览器/系统/本地缓存命中可提前结束",
+     "sec": "6.2.3",
+     "src": "img/cn_fig_dns_query.svg"
+    },
+    {
+     "n": "DHCP 四步广播 DORA",
+     "order": "Discover（客户广播 68→67）→ Offer（服务器提供 IP）→ Request（客户广播选择）→ ACK（确认并给租期）· 基于 UDP，租期到期需续租，跨网段用 DHCP 中继代理",
+     "sec": "4.2.3",
+     "src": "img/cn_fig_dhcp_dora.svg"
+    },
+    {
+     "n": "ARP 地址解析：IP → MAC",
+     "order": "查 ARP 缓存 → 命中直接用；未命中广播 ARP 请求（谁是 x.x.x.x）→ 目标单播回应 MAC → 写入缓存 · ARP 属于网络层与链路层之间，考研通常归网络层",
+     "sec": "4.2.3",
+     "src": "img/cn_fig_arp_resolve.svg"
+    },
+    {
+     "n": "RIP：距离向量与计数到无穷",
+     "order": "基于 UDP 520 · 跳数≤15，16 表示不可达 · 每 30s 广播整个路由表 · 坏消息传播慢（计数到无穷），好消息传播快",
+     "sec": "4.4.3",
+     "src": "img/cn_fig_rip_count2inf.svg"
+    },
+    {
+     "n": "OSPF：链路状态与区域划分",
+     "order": "基于 IP 协议号 89 · 洪泛 LSA 建全网拓扑 → Dijkstra 算最短路径 · 区域划分（骨干 Area 0 + 非骨干）减少 LSA 规模 · 收敛快、无计数到无穷",
+     "sec": "4.4.4",
+     "src": "img/cn_fig_ospf.svg"
+    },
+    {
+     "n": "BGP：自治系统间路由 · AS 层级",
+     "order": "RIP/OSPF 管 AS 内部（IGP），BGP 管 AS 之间（EGP）· 基于 TCP 179 · 路径-向量协议，选路看策略而非单纯跳数",
+     "sec": "4.4.2",
+     "src": "img/cn_fig_as_route.svg"
+    }
+   ]
+  },
+  {
+   "name": "1 · 物理层：信道 / 编码 / 传输介质",
+   "items": [
+    {
+     "n": "四种时延与分组传输时序",
+     "order": "发送时延 = 数据长度/发送速率 · 传播时延 = 信道长度/传播速率 · 排队时延 + 处理时延 · 高速链路只减发送时延，不减传播时延",
+     "sec": "1.1.6",
+     "src": "img/cn_fig_delay_4.svg"
+    },
+    {
+     "n": "奈奎斯特与香农极限",
+     "order": "奈氏：理想低通信道最高码元速率 2W Baud，C=2W·log₂V · 香农：有噪信道 C=W·log₂(1+S/N) · 前者看码元种类，后者看信噪比",
+     "sec": "2.1.2",
+     "src": "img/cn_fig_nyquist_shannon.svg"
+    },
+    {
+     "n": "编码与调制",
+     "order": "数字→数字：NRZ / 曼彻斯特 / 差分曼彻斯特 · 数字→模拟：ASK / FSK / PSK · 模拟→数字：PCM（采样→量化→编码）",
+     "sec": "2.1.3",
+     "src": "img/cn_fig_2_3.png"
+    },
+    {
+     "n": "传输介质",
+     "order": "双绞线（UTP/STP）· 同轴电缆 · 光纤（单模/多模）· 无线介质 · 光纤带宽最大、抗干扰最强",
+     "sec": "2.2.1",
+     "src": "img/cn_fig_media.svg"
+    }
+   ]
+  },
+  {
+   "name": "2 · 数据链路层：差错 / 流量 / 介质访问 / 交换",
+   "items": [
+    {
+     "n": "数据链路层功能与帧边界",
+     "order": "封装成帧（SOH/ETX）· 透明传输（字符/零比特填充）· 差错控制 · 流量控制 · 点到点/广播信道",
+     "sec": "3.1.1",
+     "src": "img/cn_fig_dll_frame.svg"
+    },
+    {
+     "n": "CRC 循环冗余校验",
+     "order": "发送端：数据后加 FCS（模 2 除法余数）· 接收端：用生成多项式除，余数为 0 则无错 · 只能检错不能纠错",
+     "sec": "3.3.1",
+     "src": "img/cn_fig_crc.svg"
+    },
+    {
+     "n": "信道利用率与滑动窗口",
+     "order": "停止-等待 U=1/(1+2a) · 滑动窗口 U=W/(1+2a)，W≥1+2a 时可达 100% · a=传播时延/发送时延",
+     "sec": "3.4.1",
+     "src": "img/cn_fig_channel_util.svg"
+    },
+    {
+     "n": "GBN 与 SR 对比",
+     "order": "GBN：累计确认、出错回退 N 帧、接收窗口=1 · SR：逐帧确认、只重传出错帧、收发窗口均>1 · 序号位数要求 GBN≥W+1，SR≥2W",
+     "sec": "3.4.1",
+     "src": "img/cn_fig_gbn_sr.svg"
+    },
+    {
+     "n": "信道划分介质访问：多路复用",
+     "order": "FDM / TDM / WDM / CDM · 静态划分，无冲突但信道利用率低",
+     "sec": "3.5.1",
+     "src": "img/cn_fig_multiplex.svg"
+    },
+    {
+     "n": "CSMA/CD 载波监听多路访问",
+     "order": "先听后发、边发边听、冲突停发、随机重发 · 二进制指数退避 · 最短帧长=2τ×速率（保证冲突可检测）",
+     "sec": "3.5.2",
+     "src": "img/cn_fig_csma_cd.svg"
+    },
+    {
+     "n": "以太网帧格式",
+     "order": "目的 MAC(6) + 源 MAC(6) + 类型(2) + 数据(46~1500) + FCS(4) · 最小帧 64B、最大 1518B · 类型字段 0x0800=IPv4，0x0806=ARP",
+     "sec": "3.6.2",
+     "src": "img/cn_fig_eth_frame.svg"
+    },
+    {
+     "n": "CSMA/CA 无线局域网",
+     "order": "802.11 用 CA 不用 CD（无法同时收发）· 帧间间隔 IFS + 退避 · RTS/CTS 解决隐蔽站",
+     "sec": "3.6.3",
+     "src": "img/cn_fig_csma_ca.svg"
+    },
+    {
+     "n": "广域网与 PPP 帧",
+     "order": "PPP：标志 7E + 地址 FF + 控制 03 + 协议 + 数据 + FCS · 面向字节，零比特/字节填充实现透明传输 · 支持 PAP/CHAP 认证",
+     "sec": "3.7.2",
+     "src": "img/cn_fig_ppp_frame.svg"
+    },
+    {
+     "n": "广域网基本概念",
+     "order": "广域网由结点交换机和链路组成 · 结点交换机只转发、不关心应用 · 与局域网的区别：覆盖范围、协议层次、设备管理",
+     "sec": "3.7.1",
+     "src": "img/cn_fig_wan.svg"
+    },
+    {
+     "n": "以太网交换机自学习",
+     "order": "收到帧：源 MAC↔端口 写入交换表 → 查目的 MAC：命中则定向转发，未命中则广播 · 交换表有老化时间 · 隔离冲突域，不隔离广播域",
+     "sec": "3.8.2",
+     "src": "img/cn_fig_switch_learn.svg"
+    },
+    {
+     "n": "共享式以太网 vs 交换式",
+     "order": "共享式（集线器）：同一冲突域、半双工、CSMA/CD · 交换式（交换机）：每端口一个冲突域、可全双工",
+     "sec": "3.8.3",
+     "src": "img/cn_fig_shared_eth.svg"
+    }
+   ]
+  },
+  {
+   "name": "3 · 网络层：IP / 子网 / 转发 / 多播",
+   "items": [
+    {
+     "n": "异构网络互连",
+     "order": "网络层屏蔽下层异构性，使上层看到统一 IP 网络 · 路由器是网络层互连设备",
+     "sec": "4.1.1",
+     "src": "img/cn_fig_hetero.svg"
+    },
+    {
+     "n": "路由与转发分工",
+     "order": "路由选择：分布式算法计算最优路径、生成路由表 · 分组转发：查表把分组从输入端口送到输出端口 · 路由表由路由协议维护",
+     "sec": "4.1.2",
+     "src": "img/cn_fig_route_fwd.svg"
+    },
+    {
+     "n": "虚电路与数据报服务",
+     "order": "虚电路：先建连接、沿固定路径转发、顺序保证 · 数据报：每分组独立选路、无连接、可能乱序丢失 · Internet 用数据报",
+     "sec": "4.1.3",
+     "src": "img/cn_fig_vc_datagram.svg"
+    },
+    {
+     "n": "IPv4 首部格式",
+     "order": "20B 固定首部：版本/首部长度/总长度/标识/标志/片偏移/TTL/协议/首部校验和/源IP/目的IP · TTL 每过路由器减 1，为 0 丢弃并发 ICMP 超时",
+     "sec": "4.2.1",
+     "src": "img/cn_fig_ipv4_header.svg"
+    },
+    {
+     "n": "IP 分片与重组",
+     "order": "超过 MTU 则分片：标识相同、片偏移按 8B 单位、MF 标志表示还有后续片 · 目的主机重组，路由器不重组",
+     "sec": "4.2.1",
+     "src": "img/cn_fig_ip_fragment.svg"
+    },
+    {
+     "n": "子网划分与 CIDR",
+     "order": "子网掩码按位与 IP 得网络地址 · CIDR 用 /n 表示前缀长度 · 路由聚合减少路由表项",
+     "sec": "4.2.2",
+     "src": "img/cn_fig_subnet.svg"
+    },
+    {
+     "n": "NAT / NAPT",
+     "order": "专用地址 → 公网地址转换 · NAPT 用「IP+端口」区分内部主机，缓解 IPv4 地址不足 · 外部主机无法主动访问内部主机",
+     "sec": "4.2.3",
+     "src": "img/cn_fig_nat_napt.svg"
+    },
+    {
+     "n": "一次完整 Web 访问的分层时序",
+     "order": "DNS 解析 → TCP 三次握手 → HTTP 请求/响应 → 四次挥手 · 每层各司其职，数据逐层封装逐层解封",
+     "sec": "4.2",
+     "src": "img/cn_fig_web_visit_seq.svg"
+    },
+    {
+     "n": "IP 地址到 MAC 的逐跳转发",
+     "order": "同一局域网内用 ARP 得下一跳 MAC · 跨网则发给默认网关 · IP 地址不变、MAC 地址逐跳改变",
+     "sec": "4.2.3",
+     "src": "img/cn_fig_ip_mac_hop.svg"
+    },
+    {
+     "n": "ICMP 报文",
+     "order": "差错报告（终点不可达、源点抑制、时间超过、参数问题、改变路由）+ 询问（回送请求/回答、时间戳）· ping 用回送请求/回答，traceroute 用 TTL 超时",
+     "sec": "4.3",
+     "src": "img/cn_fig_icmp.svg"
+    },
+    {
+     "n": "IPv6 与过渡技术",
+     "order": "128 位地址、首部定长 40B、取消首部校验和、扩展首部 · 过渡：双栈、隧道、NAT-PT",
+     "sec": "4.6",
+     "src": "img/cn_fig_ipv6_transition.svg"
+    },
+    {
+     "n": "硬件多播 MAC 映射",
+     "order": "IP 多播地址低 23 位映射到 MAC 01:00:5E:00:00:00~7F:FFFF · 映射不唯一，需 IP 层过滤",
+     "sec": "4.5.3",
+     "src": "img/cn_fig_multicast_mac.svg"
+    },
+    {
+     "n": "冲突域与广播域",
+     "order": "交换机隔离冲突域、不隔离广播域 · 路由器既隔离冲突域也隔离广播域 · 集线器两者都不隔离",
+     "sec": "4.7.1",
+     "src": "img/cn_fig_domain.svg"
+    },
+    {
+     "n": "路由器组成与功能",
+     "order": "输入端口（查表转发）· 交换结构 · 输出端口（排队）· 路由处理器（运行路由协议、维护路由表）",
+     "sec": "4.7.2",
+     "src": "img/cn_fig_router.svg"
+    },
+    {
+     "n": "最长前缀匹配 LPM",
+     "order": "路由表按目的地址前缀匹配 · 多条匹配时选前缀最长的（最具体）· 默认路由 0.0.0.0/0 优先级最低",
+     "sec": "4.7.3",
+     "src": "img/cn_fig_lpm.svg"
+    }
+   ]
+  },
+  {
+   "name": "4 · 传输层：TCP 可靠 / 流量 / 拥塞",
+   "items": [
+    {
+     "n": "传输层功能与端口",
+     "order": "端到端通信（进程到进程）· UDP 无连接不可靠、TCP 面向连接可靠 · 端口 16 位：0~1023 熟知端口，1024~49151 登记端口",
+     "sec": "5.1.1",
+     "src": "img/cn_fig_transport.svg"
+    },
+    {
+     "n": "TCP 报文段首部",
+     "order": "源/目的端口、序号、确认号、首部长度、标志(URG/ACK/PSH/RST/SYN/FIN)、窗口、校验和、紧急指针 · 序号指本报文第一个字节，确认号指期望收到的下一个字节",
+     "sec": "5.3.2",
+     "src": "img/cn_fig_tcp_header.svg"
+    },
+    {
+     "n": "TCP 快速重传",
+     "order": "收到 3 个冗余 ACK 即重传对应报文段，不等超时 · 超时重传 RTO 用自适应算法（加权平均 RTT + 4 倍偏差）",
+     "sec": "5.3.4",
+     "src": "img/cn_fig_tcp_fastretx.svg"
+    },
+    {
+     "n": "TCP 零窗口与死锁避免",
+     "order": "接收窗口=0 时发送方停止发送 · 为避免死锁，发送方 periodically 发零窗口探测报文段 · 糊涂窗口综合症用延迟确认/窗口通告阈值避免",
+     "sec": "5.3.5",
+     "src": "img/cn_fig_tcp_zerowin.svg"
+    },
+    {
+     "n": "TCP 拥塞控制：慢开始 / 拥塞避免 / 快重传 / 快恢复",
+     "order": "cwnd 从 1 开始指数增长（慢开始）→ 达 ssthresh 后线性增长（拥塞避免）→ 超时则 ssthresh=cwnd/2、cwnd=1 → 3 冗余 ACK 则快恢复 cwnd=ssthresh+3",
+     "sec": "5.3.6",
+     "src": "img/cn_fig_tcp_cwnd.svg"
+    }
+   ]
+  },
+  {
+   "name": "5 · 应用层：DNS / HTTP / FTP / 邮件",
+   "items": [
+    {
+     "n": "C/S 客户服务器模型",
+     "order": "客户主动发起请求、服务器被动等待 · 服务器可并发处理多客户 · P2P 中每个结点既是客户又是服务器",
+     "sec": "6.1.1",
+     "src": "img/cn_fig_cs_model.svg"
+    },
+    {
+     "n": "域名服务器层级",
+     "order": "根域名服务器 → 顶级域服务器 → 权威域名服务器 → 本地域名服务器 · 本地域名服务器不属于层次结构，但查询必经",
+     "sec": "6.2.2",
+     "src": "img/cn_fig_dns_servers.svg"
+    },
+    {
+     "n": "FTP 文件传输",
+     "order": "控制连接（端口 21，全程保持）+ 数据连接（端口 20，每传一个文件重建）· 带外传输",
+     "sec": "6.3.1",
+     "src": "img/cn_fig_ftp.svg"
+    },
+    {
+     "n": "电子邮件系统组成",
+     "order": "用户代理 → 邮件服务器（SMTP 发送/投递）→ 邮件服务器 · 客户端读取用 POP3（下载）或 IMAP（在线管理）",
+     "sec": "6.4.1",
+     "src": "img/cn_fig_mail_sys.svg"
+    },
+    {
+     "n": "邮件格式与 MIME",
+     "order": "邮件头（From/To/Subject/Date）+ 邮件体 · MIME 支持非 ASCII 内容和多媒体扩展",
+     "sec": "6.4.2",
+     "src": "img/cn_fig_mail.svg"
+    },
+    {
+     "n": "HTTP 请求响应与 RTT",
+     "order": "非持久连接每个对象 2 RTT（1 建连 + 1 请求响应）· 持久连接可复用 · 流水线非持久 1 RTT 起 · 建连算 1 RTT，忽略传输与处理时延",
+     "sec": "6.5.2",
+     "src": "img/cn_fig_http_rtt.svg"
+    }
+   ]
+  },
+  {
+   "name": "6 · 体系结构：分层 / 封装 / 服务",
+   "items": [
+    {
+     "n": "OSI 七层 / TCP/IP 四层 / 五层对照",
+     "order": "物理层 → 数据链路层 → 网络层 → 传输层 → 应用层 · 路由器到网络层，交换机到链路层，网关到应用层",
+     "sec": "1.2.3",
+     "src": "img/cn_fig_encap_eff.svg"
+    },
+    {
+     "n": "协议、服务、接口三概念",
+     "order": "协议＝对等层之间通信规则（水平）· 服务＝下层向上层提供（垂直）· 接口＝服务访问点 SAP · 服务原语：请求/指示/响应/确认",
+     "sec": "1.2.2",
+     "src": "img/cn_fig_proto_svc.svg"
+    }
+   ]
+  }
+ ]
+}

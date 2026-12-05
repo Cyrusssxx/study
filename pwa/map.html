@@ -601,12 +601,13 @@
             renderAll();
         }
 
-        // ==================== 流程图专页（OS / CO） ====================
-        // subject=os 渲染讲义精选流程图（os_flow.json）；subject=co 渲染全部计组图解 + ISA 说明卡（co_flow.json）。
+        // ==================== 流程图专页（OS / CO / CN） ====================
+        // subject=os 渲染讲义精选流程图（os_flow.json）；subject=co 渲染全部计组图解 + ISA 说明卡（co_flow.json）；
+        // subject=cn 渲染计网五层流程图（cn_flow.json，含三次握手内联图）。
         // 独立图存路径、内联图存 <figure> 原文，二者都走 lightbox 放大委托；body 卡片是纯文字流程说明。
-        const IS_FLOW = () => SUBJECT === 'os' || SUBJECT === 'co';
-        const FLOW_FILE = () => SUBJECT === 'co' ? 'data/co_flow.json' : 'data/os_flow.json';
-        const FLOW_TITLE = () => SUBJECT === 'co' ? '计算机组成原理 · 流程图速查' : '操作系统 · 流程图速查';
+        const IS_FLOW = () => SUBJECT === 'os' || SUBJECT === 'co' || SUBJECT === 'cn';
+        const FLOW_FILE = () => SUBJECT === 'co' ? 'data/co_flow.json' : SUBJECT === 'cn' ? 'data/cn_flow.json' : 'data/os_flow.json';
+        const FLOW_TITLE = () => SUBJECT === 'co' ? '计算机组成原理 · 流程图速查' : SUBJECT === 'cn' ? '计算机网络 · 流程图速查' : '操作系统 · 流程图速查';
         let FLOW = null;
 
         function flowCardHtml(it) {
@@ -690,7 +691,9 @@
                 document.getElementById('mapAnnoTip').style.display = 'none';
                 document.getElementById('mapSearch').placeholder = SUBJECT === 'co'
                     ? '🔍 搜索 ISA / 寻址 / 数据通路 / 流水线 / DMA…'
-                    : '🔍 搜索流程（如 系统调用、缺页、DMA、置换）…';
+                    : SUBJECT === 'cn'
+                        ? '🔍 搜索流程（如 握手、挥手、DNS、DHCP、ARP、OSPF、CSMA）…'
+                        : '🔍 搜索流程（如 系统调用、缺页、DMA、置换）…';
                 renderFlow();
                 PS.restoreScroll();
             } catch (err) {
