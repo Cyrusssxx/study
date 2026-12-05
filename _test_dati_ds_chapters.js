@@ -1,4 +1,4 @@
-// 大题专项：数据结构分章 + 算法题单列回归（2026-12-01）
+// 大题专项：教材章节分类回归（2026-12-01 建，2026-12-05 改为 goto 真源全量校验）
 // 用法：NODE_PATH=<workspace>/node_modules node _test_dati_ds_chapters.js
 const fs = require('fs');
 const path = require('path');
@@ -17,15 +17,70 @@ function check(name, got, want) {
 const sleep = ms => new Promise(r => setTimeout(r, ms));
 
 const EXPECT = [
-  ['算法题（代码设计）', { '顺序表': 7, '链表': 4, '二叉树': 4, '图': 3 }],
-  ['第3章 栈、队列和数组', { '第 42 题': 2 }],
-  ['第5章 树与二叉树', { '第 42 题': 2 }],
-  ['第6章 图', { '第 41 题': 2, '第 42 题': 5 }],
-  ['第7章 查找', { '第 41 题': 1, '第 42 题': 2 }],
-  ['第8章 排序', { '第 41 题': 1, '第 42 题': 3 }],
+  ['算法题（代码设计）', { '顺序表': 10, '二叉树': 3, '图': 3, '查找': 1, '排序': 1 }],
+  ['第3章 栈、队列和数组', { '3.1 栈': 1, '3.2 队列': 1 }],
+  ['第5章 树与二叉树', { '5.1 树的基本概念': 1, '5.5 树与二叉树的应用': 1 }],
+  ['第6章 图', { '6.2 图的存储及基本操作': 2, '6.4 图的应用': 5 }],
+  ['第7章 查找', { '7.2 顺序查找和折半查找': 1, '7.5 散列（Hash）表': 2 }],
+  ['第8章 排序', { '8.4 选择排序': 1, '8.6 各种内部排序算法的比较及应用': 1, '8.7 外部排序': 2 }],
 ];
 
+// 全量校验：每道题的章/节都必须与真题页「知识点跳转」的 goto 教材分类一致。
+const KP = JSON.parse(fs.readFileSync(path.join(ROOT, 'pwa/data/zt_bigq_kp.json'), 'utf8'));
+const CH_NAME = {}, SEC_NAME = {};
+for (const sid of ['ds', 'co', 'os', 'cn']) {
+  const n = JSON.parse(fs.readFileSync(path.join(ROOT, `pwa/data/notes/${sid}_notes.json`), 'utf8'));
+  for (const c of n.chapters || []) {
+    const cm = /^第\s*(\d+)\s*章/.exec(c.title || c.chapter || '');
+    if (!cm) continue;
+    CH_NAME[sid + '|' + cm[1]] = (c.title || c.chapter).trim();
+    for (const s of c.sections || []) {
+      const sm = /^(\d+\.\d+)\s+/.exec(s.section || '');
+      if (sm) SEC_NAME[sid + '|' + sm[1]] = s.section.trim();
+    }
+  }
+}
+const ALG_SEC = { '2': '顺序表', '3': '栈和队列', '5': '二叉树', '6': '图', '7': '查找', '8': '排序' };
+const DS_FIX = { '2014|42': ['第6章 图', '6.4 图的应用'] };
+
 (async () => {
+  console.log('--- 零、教材分类全量校验 ---');
+  const wrong = [];
+  for (const s of ZT.subjects) for (const c of s.chapters) for (const sec of c.sections) for (const q of sec.questions) {
+    const node = (KP[String(q.year)] || {})[String(q.num)] || {};
+    const fixKey = q.year + '|' + q.num;
+    let go = node.goto || '';
+    if (node.sub && node.sub !== q.sid && !DS_FIX[fixKey]) go = '';
+    let want;
+    if (q.sid === 'ds' && DS_FIX[fixKey]) {
+      want = DS_FIX[fixKey];
+    } else if (!go || !CH_NAME[q.sid + '|' + go.split('.')[0]]) {
+      want = ['真题综合（未分章）', '第 ' + q.num + ' 题'];
+    } else {
+      const parts = go.split('.');
+      const isAlg = q.sid === 'ds' && q.variant === 'daka';
+      want = [isAlg ? '算法题（代码设计）' : CH_NAME[q.sid + '|' + parts[0]],
+        isAlg
+          ? ALG_SEC[parts[0]] || '算法题'
+          : SEC_NAME[q.sid + '|' + parts.slice(0, 2).join('.')] || ('第 ' + q.num + ' 题')];
+    }
+    if (c.name !== want[0] || sec.name !== want[1])
+      wrong.push(`${q.id}: ${c.name}/${sec.name} ≠ ${want[0]}/${want[1]}`);
+  }
+  check('126 题章节与 goto 教材分类全部一致', wrong, []);
+  check('无「真题综合（未分章）」残留', ZT.subjects.flatMap(s => s.chapters)
+    .filter(c => c.name.includes('未分章')).length, 0);
+  check('抽查 2018-43 归 I/O 方式', ZT.subjects.find(s => s.key === 'co').chapters
+    .find(c => c.name === '第7章 输入/输出系统').sections[0].questions
+    .some(q => q.year === 2018 && q.num === 43), true);
+  check('抽查 2022-45 归索引节点', ZT.subjects.find(s => s.key === 'os').chapters
+    .find(c => c.name === '第4章 文件管理').sections
+    .find(x => x.name === '4.2 目录与文件').questions
+    .some(q => q.year === 2022 && q.num === 45), true);
+  check('抽查 2026-41 二叉搜索树归查找', ZT.subjects.find(s => s.key === 'ds').chapters
+    .find(c => c.name === '算法题（代码设计）').sections
+    .find(x => x.name === '查找').questions.some(q => q.year === 2026 && q.num === 41), true);
+
   console.log('--- 一、数据源分组 ---');
   const ds = ZT.subjects.find(s => s.key === 'ds');
   check('DS 章顺序固定，算法题排第一',
@@ -101,10 +156,10 @@ const EXPECT = [
   check('选算法章 → 只剩 18 道代码题', w.eval('flatItems().length'), 18);
   check('选算法章 → 列表分组标题只有算法章',
     [...doc.querySelectorAll('.daka-group-title')].map(x => x.textContent.trim()),
-    ['算法题（代码设计）（4 节）']);
+    ['算法题（代码设计）（5 节）']);
   check('选算法章 → 小节标题是数据结构类型',
     [...doc.querySelectorAll('.dati-section-name')].map(x => x.textContent.trim()),
-    ['顺序表', '链表', '二叉树', '图']);
+    ['顺序表', '二叉树', '图', '查找', '排序']);
 
   w.setChapter('第6章 图');
   await sleep(150);

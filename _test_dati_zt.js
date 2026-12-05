@@ -39,6 +39,12 @@ const allQ = () => {
     return out;
 };
 const QS = allQ();
+// 产物上直接修正过、上游 zt 真源尚未同步的题；同源断言跳过这些题：
+// 2026 三道大题题干/解析按原卷重写；2020-43/2022-44/2017-44/2026-44 清中文间 <br/> 或挂手工图解。
+const PRODUCT_FIX = new Set([
+  'co_zt2017_44', 'co_zt2020_43', 'co_zt2022_44', 'co_zt2026_44',
+  'os_zt2026_45', 'os_zt2026_46', 'cn_zt2026_47',
+]);
 
 console.log('=== A. dati_zt.json 数据一致性 ===');
 check('题量 = 126（18 年 × 7 大题）', QS.length, 126);
@@ -66,7 +72,8 @@ check('空 qid / 空 num 的题数', QS.filter(q => !q.id || !q.num).length, 0);
             if (!hit) { bad.push(iid); continue; }
             if (hit.year !== y || hit.num !== it.i || hit.sid !== it.sid) bad.push(iid + '(meta)');
             // 题干/答案与真题卷逐字一致（打卡表版本除外）
-            if (hit.variant === 'zt' && (hit.q !== (it.q || '') || hit.a !== (it.an || ''))) bad.push(iid + '(html)');
+            if (hit.variant === 'zt' && !PRODUCT_FIX.has(iid)
+                && (hit.q !== (it.q || '') || hit.a !== (it.an || ''))) bad.push(iid + '(html)');
         }
     }
     check('zhenti 全量大题 id 均存在于 dati_zt，且元数据/HTML 同源', bad.slice(0, 5), []);
@@ -243,7 +250,7 @@ console.log('\n=== B3. 年份分组核查：2016/2017 无排错 ===');
             const iid = it.qid || `${it.sid}_zt${y}_${it.i}`;
             const q = QS.find(x => x.id === iid);
             if (!q) { drift.push([iid, '缺失']); continue; }
-            if (q.variant === 'daka') continue;
+            if (q.variant === 'daka' || PRODUCT_FIX.has(iid)) continue;
             if (strip(it.q).slice(0, 60) !== strip(q.q).slice(0, 60)) drift.push([iid, '题干串位']);
         }
     }

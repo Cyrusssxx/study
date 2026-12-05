@@ -6,7 +6,7 @@
 //   3) 点「不会」→ 与「不熟」互斥（旧标记被清）；再点一次取消
 //   4) 筛选 chip 计数（cntUnfam / cntDontknow）与筛选生效（unfam / dontknow）
 //   5) 在「不熟」筛选下取消标记 → 该题移出列表（重渲染）；筛选状态持久化
-//   6) 全站 17 页顶栏链接集合与顺序完全一致（12 项）+ 知识点笔记下拉四科一致
+//   6) 全站 18 页顶栏链接集合与顺序完全一致（12 项）+ 知识点笔记下拉四科一致
 //
 // 用法：NODE_PATH=<workspace>/node_modules node _test_dati_marks.js
 const fs = require('fs');
@@ -172,7 +172,7 @@ function flat(subKey) {
   w.setView('single');
   await sleep(80);
 
-  console.log('\n--- 8) 全站顶栏统一（17 页 12 项 + 知识点笔记下拉） ---');
+  console.log('\n--- 8) 全站顶栏统一（18 页 12 项 + 知识点笔记下拉） ---');
   // 「首页」链接已移除：logo「408刷题」本身就能跳首页，原位置改为四科知识点笔记下拉。
   const EXPECT = ['刷题|quiz.html', '真题套卷|zhenti.html', '每日一题|daily.html', '记忆卡|cards.html',
     '打卡表|daka.html', '大题专项|dati.html', '算法讲义|algo.html',
@@ -191,15 +191,15 @@ function flat(subKey) {
     const got = [...m[1].matchAll(/<a href="([^"]+)" class="nav-link[^"]*">([^<]+)<\/a>/g)]
       .map(x => `${x[2].trim()}|${x[1]}`);
     if (JSON.stringify(got) !== JSON.stringify(EXPECT)) bad.push(f);
-    // 下拉在 nav-links 之外（避开 overflow-x:auto 裁剪），单独校验 17 页一致
+    // 下拉在 nav-links 之外（避开 overflow-x:auto 裁剪），单独校验 18 页一致
     const dd = [...src.matchAll(/<a href="(notes\.html\?subject=[a-z]+)">([^<]+)<\/a>/g)]
       .map(x => `${x[1]}|${x[2].trim()}`);
     if (JSON.stringify(dd) !== JSON.stringify(DD_EXPECT)) ddBad.push(f + '(四科)');
     if (!/class="nav-dd"/.test(src)) ddBad.push(f + '(缺 details)');
   }
-  check('含顶栏的页面数 = 17', checked, 17);
+  check('含顶栏的页面数 = 18', checked, 18);
   check('全部页面链接集合与顺序一致（12 项）', bad, []);
-  check('17 页下拉四科及顺序一致', ddBad, []);
+  check('18 页下拉四科及顺序一致', ddBad, []);
   const idx = fs.readFileSync(path.join(ROOT, 'pwa/index.html'), 'utf8');
   check('logo「408刷题」仍可跳首页', /<a href="index\.html" class="nav-brand">408刷题<\/a>/.test(idx), true);
   check('顶栏不再有冗余「首页」链接', /<a href="index\.html" class="nav-link[^"]*">首页<\/a>/.test(idx), false);

@@ -43,20 +43,69 @@ SUBJ_ORDER = ['ds', 'co', 'os', 'cn']
 # DS 大题分章（2026-12-01）：算法题（代码设计）单列一章；其余真题按
 # zt_bigq_kp.json 的 goto 章号归入教材章，与真题页「知识点跳转」同一口径。
 DS_ALG_CH = '算法题（代码设计）'
-DS_CH_BY_CODE = {
-    '2': '第2章 线性表',
-    '3': '第3章 栈、队列和数组',
-    '4': '第4章 串',
-    '5': '第5章 树与二叉树',
-    '6': '第6章 图',
-    '7': '第7章 查找',
-    '8': '第8章 排序',
-}
-DS_CH_ORDER = ([DS_ALG_CH] + [DS_CH_BY_CODE[c] for c in ('2', '3', '4', '5', '6', '7', '8')]
-               + ['真题综合（未分章）'])
 DS_ALG_SEC_ORDER = ['顺序表', '链表', '栈和队列', '二叉树', '树', '图', '查找', '排序']
+# 算法题的节按 goto 章号归并（原来按 card.kaodian，出现「2016-43 排序题却排在顺序表」等错分）
+DS_ALG_SEC_BY_CH = {
+    '2': '顺序表', '3': '栈和队列', '5': '二叉树',
+    '6': '图', '7': '查找', '8': '排序',
+}
 # 2014-42（OSPF 拓扑→图+链式存储）在 zt_bigq_kp 里被误标成 cn/4.4.4，单点纠正
 DS_ZT_CH_FIX = {(2014, 42): '第6章 图'}
+
+# 章/节真源＝各科讲义（notes/*.json）的原始教材分类。
+# 旧 dati.json 的章节是早期人工截图分类，抽查大量错分（如 2018-43 I/O 查询题
+# 被标成「虚拟存储器」、2022-45 inode 题被标成「同步与互斥」），不再作为分类依据；
+# 它只保留 oldIds 用于迁移做题记录。
+_NOTES_CH = {}
+_NOTES_SEC = {}
+
+
+def load_notes_index():
+    """一次性读四科讲义，建 章号→章名 / 科·节号→节名 索引。"""
+    global _NOTES_CH, _NOTES_SEC
+    if _NOTES_CH:
+        return
+    for sid in SUBJ_ORDER:
+        notes = read_json('data/notes/%s_notes.json' % sid)
+        for c in notes.get('chapters') or []:
+            m = re.match(r'^第\s*(\d+)\s*章', c.get('title') or c.get('chapter') or '')
+            if not m:
+                continue
+            _NOTES_CH[(sid, m.group(1))] = (c.get('title') or c['chapter']).strip()
+            for s in c.get('sections') or []:
+                sm = re.match(r'^(\d+\.\d+)\s+', s.get('section') or '')
+                if sm:
+                    _NOTES_SEC[(sid, sm.group(1))] = s['section'].strip()
+
+
+def classify(sid, y, num, variant, kp):
+    """按真题页「知识点跳转」的 goto（精确到小节）分章分节。
+
+    返回 (章名, 节名)；goto 缺失时回退「真题综合（未分章）」，
+    保证任何一年新增大题都不会静默丢失分类。
+    """
+    load_notes_index()
+    node = (kp.get(str(y)) or {}).get(str(num)) or {}
+    goto = node.get('goto') or ''
+    if node.get('sub') and node['sub'] != sid and (y, num) not in DS_ZT_CH_FIX:
+        goto = ''          # 跨科误标（如 2014-42 曾标到 cn/4.4.4）不当分类依据
+    if sid == 'ds' and (y, num) in DS_ZT_CH_FIX:
+        ch = DS_ZT_CH_FIX[(y, num)]
+        parts = goto.split('.')
+        sec = _NOTES_SEC.get(('ds', '.'.join(parts[:2])), '6.4 图的应用')
+        return ch, sec
+    if not goto:
+        return '真题综合（未分章）', '第 %d 题' % num
+    parts = goto.split('.')
+    ch_no = parts[0]
+    ch = _NOTES_CH.get((sid, ch_no), '真题综合（未分章）')
+    if ch == '真题综合（未分章）':
+        return ch, '第 %d 题' % num
+    if sid == 'ds' and variant == 'daka':
+        # 用户要求算法题单列一章；节按 goto 章号归并到数据结构类型
+        return DS_ALG_CH, DS_ALG_SEC_BY_CH.get(ch_no, '算法题')
+    sec = _NOTES_SEC.get((sid, '.'.join(parts[:2])), '第 %d 题' % num)
+    return ch, sec
 
 
 def read_json(rel):
@@ -208,24 +257,20 @@ def build():
     extra = read_json('data/ds_code_extra.json')
     bigq_kp = read_json('data/zt_bigq_kp.json')   # 大题知识点→教材章号（DS 分章依据）
 
-    # 手工补的 explainHtml（如 co_zt2024_44 的 3 张题目图解）不在上游 zt 数据里。
-    # 重建必须从旧产物继承，否则会被静默冲掉。
-    prev_explain = {}
+    # 重建只更新「章/节归属」，题目对象一律继承旧产物：
+    #   - 手工补的 explainHtml（co_zt2024_44 的 3 张题目图解）不在上游 zt 数据里；
+    #   - 2026 三道大题的题干/解析、旧卷中文之间 <br/> 的清理都是产物上的直接修正，
+    #     重跑上游 build_zt.py 会被冲掉，这里必须整对象继承，不能只继承 explainHtml。
+    prev_items = {}
     if os.path.exists(os.path.join(DATA, 'dati_zt.json')):
         for s in (read_json('data/dati_zt.json').get('subjects') or []):
             for ch in (s.get('chapters') or []):
                 for sec in (ch.get('sections') or []):
                     for q in (sec.get('questions') or []):
-                        if q.get('explainHtml'):
-                            prev_explain[q['id']] = q['explainHtml']
+                        prev_items[q['id']] = q
 
-    # 旧 dati_* → 规范键；顺手记下它原来的章/节，便于「按章节」浏览延续旧口径
-    old_info = {}
-    for s in old['subjects']:
-        for ch in s['chapters']:
-            for sec in ch['sections']:
-                for q in sec['questions']:
-                    old_info[q['id']] = (ch['name'], sec['name'])
+    # 旧 dati_* → 规范键：只用于迁移做题记录，不再作为章节分类依据
+    # （旧截图分类经抽查大量错分，真正的原始教材分类在 notes/*.json + zt_bigq_kp.goto）
     spec2old = {}
     for k, v in alias.items():
         if k.startswith('dati_') and v:
@@ -275,28 +320,7 @@ def build():
                 variant = 'zt'
 
             old_ids = spec2old.get(spec, [])
-            ch_name, sec_name = None, None
-            for oid in old_ids:
-                if oid in old_info:
-                    ch_name, sec_name = old_info[oid]
-                    break
-            if not ch_name:
-                ch_name, sec_name = '真题综合（未分章）', '第 %d 题' % num
-            if sid == 'ds':
-                # 算法题（有完整代码讲义）单独成章，节＝数据结构类型；
-                # 其余真题用知识点映射的章号分章，节保留卷面题号。
-                if variant == 'daka':
-                    ch_name = DS_ALG_CH
-                    sec_name = ((lecture or {}).get('kaodian')
-                                or (card or {}).get('kaodian') or '算法题')
-                else:
-                    kp = (bigq_kp.get(str(y)) or {}).get(str(num)) or {}
-                    if kp.get('sub') == 'ds':
-                        ch_name = DS_CH_BY_CODE.get(
-                            str(kp.get('goto') or '').split('.')[0], '真题综合（未分章）')
-                    else:
-                        ch_name = DS_ZT_CH_FIX.get((y, num), '真题综合（未分章）')
-                    sec_name = '第 %d 题' % num
+            ch_name, sec_name = classify(sid, y, num, variant, bigq_kp)
 
             svgs = sorted(set(re.findall(r'data-svg="([^"]+)"', q_html + a_html)))
             item = {
@@ -305,8 +329,6 @@ def build():
                 'q': q_html, 'a': a_html, 'svgs': svgs,
                 'old_ids': old_ids, 'ch': ch_name, 'sec': sec_name,
             }
-            if iid in prev_explain:
-                item['explainHtml'] = prev_explain[iid]
             items.append(item)
 
     if len(items) != sum(idx['counts'].values()) - 40 * len(years):
@@ -322,8 +344,12 @@ def build():
     # 章顺序沿用旧 dati.json（用户熟悉的章节顺序），未匹配的题统一进「真题综合」。
     subjects = []
     for key in SUBJ_ORDER:
-        sub_old = next((s for s in old['subjects'] if s['key'] == key), None)
-        ch_order = DS_CH_ORDER[:] if key == 'ds' else [c['name'] for c in (sub_old or {}).get('chapters', [])]
+        load_notes_index()
+        ch_order = [name for (sid, no), name in sorted(
+            _NOTES_CH.items(), key=lambda kv: (kv[0][0], int(kv[0][1]))) if sid == key]
+        if key == 'ds':
+            ch_order = [DS_ALG_CH] + ch_order
+        ch_order.append('真题综合（未分章）')
         ch_map = {}
         for it in [x for x in items if x['sid'] == key]:
             ch_map.setdefault(it['ch'], {}).setdefault(it['sec'], []).append(it)
@@ -336,22 +362,26 @@ def build():
                 qs.sort(key=lambda x: (-x['year'], x['num']))
                 questions = []
                 for x in qs:
-                    qout = {
-                        'id': x['iid'],
-                        'num': x['num'],
-                        'year': x['year'],
-                        'real': True,
-                        'sid': x['sid'],
-                        'score': x['score'],
-                        'variant': x['variant'],
-                        'label': '%02d-%d' % (x['year'] % 100, x['num']),
-                        'q': x['q'],
-                        'a': x['a'],
-                        'svgs': x['svgs'],
-                        'oldIds': x['old_ids'],
-                    }
-                    if x.get('explainHtml'):
-                        qout['explainHtml'] = x['explainHtml']
+                    if x['iid'] in prev_items:
+                        # 整对象继承：题干/答案/解析/图解/标记全部保留，只换章节归属
+                        qout = dict(prev_items[x['iid']])
+                    else:
+                        qout = {
+                            'id': x['iid'],
+                            'num': x['num'],
+                            'year': x['year'],
+                            'real': True,
+                            'sid': x['sid'],
+                            'score': x['score'],
+                            'variant': x['variant'],
+                            'label': '%02d-%d' % (x['year'] % 100, x['num']),
+                            'q': x['q'],
+                            'a': x['a'],
+                            'svgs': x['svgs'],
+                            'oldIds': x['old_ids'],
+                        }
+                        if x.get('explainHtml'):
+                            qout['explainHtml'] = x['explainHtml']
                     questions.append(qout)
                 sections.append({'name': sec_name, 'questions': questions})
             if key == 'ds' and ch_name == DS_ALG_CH:
