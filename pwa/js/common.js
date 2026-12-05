@@ -467,6 +467,40 @@ window.addEventListener('load', () => {
     }
 })();
 
+// ============ 顶栏滚轮横向滑动 ============
+// 鼠标停在顶栏上滚滚轮 → .nav-links 横向滚动（顶栏链接多时不用拖滚动条）。
+// 只在链接确实溢出且还能继续滚时拦截；到头/没溢出时把滚轮还给页面竖向滚动。
+(function () {
+    let initialized = false;
+    function init() {
+        if (initialized) return;
+        const nav = document.querySelector('.navbar');
+        const links = nav && nav.querySelector('.nav-links');
+        if (!links) return;
+        initialized = true;
+        nav.addEventListener('wheel', function (e) {
+            if (e.ctrlKey || nav.classList.contains('is-collapsed')) return;   // 缩放 / 收起态不管
+            if (Math.abs(e.deltaX) > Math.abs(e.deltaY)) return;               // 触控板原生横向滚动
+            const max = links.scrollWidth - links.clientWidth;
+            if (max <= 0) return;
+            let dy = e.deltaY;
+            if (e.deltaMode === 1) dy *= 16;                                  // 行模式
+            else if (e.deltaMode === 2) dy *= (links.clientWidth || 300);     // 页模式
+            if (!dy) return;
+            const next = Math.max(0, Math.min(max, links.scrollLeft + dy));
+            if (next === links.scrollLeft) return;                            // 到头：让页面竖向滚
+            links.scrollLeft = next;
+            e.preventDefault();
+        }, { passive: false });
+    }
+    const run = () => { try { init(); } catch (e) { console.error('navbar wheel init failed', e); } };
+    if (document.readyState === 'loading') {
+        document.addEventListener('DOMContentLoaded', run, { once: true });
+    } else {
+        run();
+    }
+})();
+
 // ============ 滚动条宽度变量 --sbw（供 .toc-fixed 的 --bleed 精确贴边） ============
 // 背景：CSS 的 100vw 包含竖向滚动条宽度（Windows 约 17px），而容器居中留白是按
 // clientWidth（不含滚动条）算的。两者相差一个滚动条宽度 → 侧栏负 margin 贴边时
