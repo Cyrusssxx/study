@@ -6623,6 +6623,11 @@ a.chapter-badge-link:hover {
     padding-top: 10px;
     border-top: 1px dashed var(--border);
 }
+/* 说明文字重点：蓝=关键口径/数值，红=易错陷阱；只加字重和语义色，不用色块 */
+.fl-order .fl-key { color: var(--primary); font-weight: 700; }
+.fl-order .fl-warn { color: #c0392b; font-weight: 700; }
+.dark .fl-order .fl-key { color: #a9c9ef; }
+.dark .fl-order .fl-warn { color: #fca5a5; }
 .dark .fl-group-title {
     background: linear-gradient(90deg, rgba(143, 176, 217, .14), transparent);
 }

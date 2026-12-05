@@ -610,6 +610,12 @@
         const FLOW_TITLE = () => SUBJECT === 'co' ? '计算机组成原理 · 流程图速查' : SUBJECT === 'cn' ? '计算机网络 · 流程图速查' : '操作系统 · 流程图速查';
         let FLOW = null;
 
+        // 说明文字里的 [[k:...]] / [[w:...]] 只放行这两种标记（蓝=关键口径，红=易错陷阱）；
+        // 其余内容先整体转义，数据里写 HTML 也进不来。搜索时把标记壳去掉，只留原文字。
+        function fmtFlowOrder(s) {
+            return esc(s || '').replace(/\[\[([kw]):([\s\S]*?)\]\]/g,
+                (_, c, t) => `<b class="fl-${c === 'k' ? 'key' : 'warn'}">${t}</b>`);
+        }
         function flowCardHtml(it) {
             // 图：独立图用 img.fig-img（自动触发放大委托）；内联图直接注入 figure.struct-fig；说明卡走 body
             const fig = it.body
@@ -620,7 +626,7 @@
             const jump = it.sec
                 ? `<a class="fl-jump" href="notes.html?subject=${SUBJECT}&goto=${encodeURIComponent(it.sec)}" title="跳回讲义该小节">${esc(it.sec)} 节 ↗</a>`
                 : '';
-            const hay = (it.n + ' ' + it.order + ' ' + (it.sec || '') + ' ' + (it.src || '')
+            const hay = (it.n + ' ' + String(it.order || '').replace(/\[\[[kw]:|\]\]/g, '') + ' ' + (it.sec || '') + ' ' + (it.src || '')
                 + ' ' + String(it.body || '').replace(/<[^>]+>/g, ' ')).toLowerCase();
             return `<article class="fl-card" data-search="${esc(hay)}">
                 <div class="fl-card-head">
@@ -628,7 +634,7 @@
                     ${jump}
                 </div>
                 ${fig}
-                <p class="fl-order">${esc(it.order)}</p>
+                <p class="fl-order">${fmtFlowOrder(it.order)}</p>
             </article>`;
         }
 
