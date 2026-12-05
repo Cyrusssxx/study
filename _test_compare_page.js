@@ -19,18 +19,24 @@ const html = read('pwa/compare.html');
 const js = read('pwa/js/compare.js');
 
 console.log('--- 一、专题表数据 ---');
-check('专题表 104 张', extra.tables.length, 104);
+check('专题表 105 张', extra.tables.length, 105);
 check('四科都有专题或表格卡', ['os', 'co', 'ds', 'cn'].every(s =>
   extra.tables.some(t => t.subject === s) || (cards.cards[s] || []).some(c => c.tables && c.tables.length)), true);
 const ids = extra.tables.map(t => t.id);
 check('表 id 唯一', new Set(ids).size, ids.length);
-check('四科专题表数 CO29/OS26/DS19/CN30',
-  ['co', 'os', 'ds', 'cn'].map(s => extra.tables.filter(t => t.subject === s).length), [29, 26, 19, 30]);
+check('四科专题表数 CO29/OS26/DS20/CN30',
+  ['co', 'os', 'ds', 'cn'].map(s => extra.tables.filter(t => t.subject === s).length), [29, 26, 20, 30]);
 check('ISA 界面表存在', ids.includes('co_isa_boundary'), true);
 check('虚拟存储分工表存在', ids.includes('os_vmem_responsibility'), true);
 check('微程序四问表存在', ids.includes('co_microprogram_4q'), true);
 check('inode 对比记忆表存在', ids.includes('os_inode_vs_pagetable'), true);
-check('DS 易错表齐全', ['ds_list_bounds', 'ds_stack_queue', 'ds_tree_traps', 'ds_graph_traps', 'ds_sort_traps'].every(id => ids.includes(id)), true);
+check('DS 易错表齐全', ['ds_list_bounds', 'ds_stack_queue', 'ds_tree_traps', 'ds_graph_traps', 'ds_shortest_path_algorithms', 'ds_sort_traps'].every(id => ids.includes(id)), true);
+const spTbl = extra.tables.find(t => t.id === 'ds_shortest_path_algorithms');
+check('最短路分工表 6 行且不超纲', spTbl.rows.length === 6
+  && !/Bellman|SPFA|负权回路/.test(JSON.stringify(spTbl)), true);
+check('最短路表覆盖 BFS / Dijkstra / Floyd / DFS / MST / 拓扑排序',
+  ['BFS', 'Dijkstra', 'Floyd', 'DFS', 'Prim / Kruskal', '拓扑排序']
+    .every(k => spTbl.rows.some(r => r[0] === k)), true);
 check('CN 易错表齐全', ['cn_layer_device', 'cn_gbn_sr', 'cn_tcp_cc', 'cn_ipv4_traps', 'cn_calc_traps'].every(id => ids.includes(id)), true);
 check('每张表头/行列数一致', extra.tables.every(t => t.rows.every(r =>
   Array.isArray(r) && r.length === t.headers.length)), true);
@@ -291,7 +297,11 @@ console.log('--- 四、jsdom 渲染 ---');
   check('切科后 URL 同步', w.location.search, '?subject=os');
   d.querySelector('#cmpTabs button[data-subj="ds"]').click();
   await new Promise(r => setTimeout(r, 20));
-  check('切到 DS 后专题表 19 张', d.querySelectorAll('.cmp-featured').length, 19);
+  check('切到 DS 后专题表 20 张', d.querySelectorAll('.cmp-featured').length, 20);
+  check('DS 最短路分工表已渲染且红蓝重点生效',
+    !!d.querySelector('[data-cmp-id="ds_shortest_path_algorithms"]')
+    && d.querySelectorAll('[data-cmp-id="ds_shortest_path_algorithms"] .cmp-warn').length > 0
+    && d.querySelectorAll('[data-cmp-id="ds_shortest_path_algorithms"] .cmp-key').length > 0, true);
   check('DS 易错表有内容', d.querySelectorAll('.cmp-featured tbody tr').length >= 25, true);
   d.querySelector('#cmpTabs button[data-subj="cn"]').click();
   await new Promise(r => setTimeout(r, 20));
