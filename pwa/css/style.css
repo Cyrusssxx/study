@@ -6547,8 +6547,9 @@ a.chapter-badge-link:hover {
 }
 .fl-grid {
     display: grid;
-    grid-template-columns: repeat(auto-fill, minmax(320px, 1fr));
-    gap: 16px;
+    grid-template-columns: repeat(auto-fill, minmax(450px, 1fr));
+    gap: 18px;
+    align-items: start;   /* 卡片按自身内容定高，避免等高拉伸后底部大片留白 */
 }
 .fl-card {
     background: var(--card-bg);
@@ -6604,13 +6605,21 @@ a.chapter-badge-link:hover {
     margin: 0 auto;
     cursor: zoom-in;
 }
-.fl-card figure.struct-fig .struct-svg { margin: 0 auto; }
+/* 讲义 ev-fig 有 min-width:600px（为讲义页横向滚动设计），流程图卡片里必须解除，
+   否则内联图撑破 491px 卡片被裁掉右侧状态框；放大仍由 lightbox 展示原始大图 */
+.fl-card figure.struct-fig .struct-svg,
+.fl-card figure.struct-fig.ev-fig .struct-svg {
+    margin: 0 auto;
+    min-width: 0;
+    max-width: 100%;
+    width: 100%;
+}
 .fl-order {
-    font-size: .82rem;
-    line-height: 1.65;
+    font-size: .86rem;
+    line-height: 1.7;
     color: var(--text-light);
-    margin: auto 0 0;
-    padding-top: 8px;
+    margin: 10px 0 0;
+    padding-top: 10px;
     border-top: 1px dashed var(--border);
 }
 .dark .fl-group-title {
