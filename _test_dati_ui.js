@@ -51,8 +51,9 @@ const allQ = key => subject(key).chapters.flatMap(ch => ch.sections.flatMap(sec 
   check('题卡头部输出所属小节 .dati-qsec', /class="dati-qsec" title="\$\{secName\}"/.test(HTML), true);
   check('小节名徽标用主色高亮（不再是灰字）',
     /\.dati-qsec \{[\s\S]{0,240}color: var\(--primary\)/.test(HTML), true);
-  check('显示区新增「题目数据」按钮 fData', /id="fData" onclick="setView\('data'\)"/.test(HTML), true);
-  check('渲染分派含 data 视图', /viewMode === 'data'\) renderData\(\)/.test(HTML), true);
+  check('显示区只有「单题 / 列表」两档（无多余表格视图）',
+    [/id="fSingle"/.test(HTML), /id="fList"/.test(HTML), /id="fData"/.test(HTML)], [true, true, false]);
+  check('章节分组标题显示题目数而非节数', /\$\{ch\.name\}（\$\{qCount\} 题）/.test(HTML), true);
   check('题卡有状态汇总条 .dati-state', /class="dati-state" data-state="\$\{qid\}"/.test(HTML), true);
   check('afterRender 填充状态条', /querySelectorAll\('\.dati-state\[data-state\]'\)/.test(HTML), true);
   check('setFilter 点已选中项回「全部」', /if \(f !== 'all' && f === filter\) f = 'all';/.test(HTML), true);
@@ -143,6 +144,7 @@ const allQ = key => subject(key).chapters.flatMap(ch => ch.sections.flatMap(sec 
   await sleep(200);
   const listTitles = [...root().querySelectorAll('.daka-group-title')].map(x => x.textContent);
   check('选章后列表分组只剩该章', listTitles.length === 1 && listTitles[0].includes(ch0.name), true);
+  check('列表组标题题数与当前筛选题数一致', listTitles[0].includes(`（${ch0Q} 题）`), true);
   w.setView('single');
   await sleep(200);
 
@@ -199,21 +201,27 @@ const allQ = key => subject(key).chapters.flatMap(ch => ch.sections.flatMap(sec 
   check('切科目后 flatItems 恢复该科全量', w.eval('flatItems().length'),
     other.chapters.reduce((n, ch) => n + ch.sections.reduce((m, sec) => m + sec.questions.length, 0), 0));
 
-  console.log('\n--- 七、题目数据视图 ---');
-  w.setView('data');
-  await sleep(120);
-  check('切到题目数据 → 视图持久化', w.localStorage.getItem('datiView'), 'data');
-  check('数据视图按钮高亮', doc.getElementById('fData').classList.contains('active'), true);
-  check('表格行数 = 当前筛选题数',
-    root().querySelectorAll('.dati-data-table tbody tr').length, w.eval('flatItems().length'));
-  check('表格含 章 / 节 两列',
-    [...root().querySelectorAll('.dati-data-table th')].map(x => x.textContent.trim()).slice(2, 4), ['章', '节']);
-  check('表格节名落地高亮 class',
-    root().querySelectorAll('.dati-data-table .dd-sec').length > 0, true);
-  check('数据视图隐藏「展开全部」', doc.getElementById('datiExpandAll').style.display, 'none');
-  w.setView('single');
-  await sleep(120);
-  check('切回单题 → 题卡恢复', root().querySelectorAll('.dati-qcard').length, 1);
+  console.log('\n--- 七、旧数据视图兼容 ---');
+  const vc2 = new VirtualConsole(); vc2.on('jsdomError', () => { });
+  const dom2 = new JSDOM(html, {
+    runScripts: 'dangerously', pretendToBeVisual: true,
+    url: 'https://x.test/dati.html', virtualConsole: vc2,
+    beforeParse(w2) {
+      w2.indexedDB = new IDBFactory(); w2.IDBKeyRange = IDBKeyRange;
+      w2.alert = () => { }; w2.confirm = () => true; w2.scrollTo = () => { };
+      w2.Element.prototype.scrollIntoView = function () { };
+      w2.CSS = { escape: s => String(s).replace(/[^a-zA-Z0-9_-]/g, c => '\\' + c) };
+      w2.fetch = async url => String(url).includes('data/dati.json')
+        ? { ok: true, status: 200, json: async () => JSON.parse(JSON.stringify(DATA)) }
+        : { ok: true, status: 200, json: async () => ({}) };
+      w2.localStorage.setItem('datiView', 'data');
+    }
+  });
+  await sleep(300);
+  check('旧 data 视图偏好自动回退单题', dom2.window.localStorage.getItem('datiView'), 'single');
+  check('旧 data 视图偏好下仍渲染题卡',
+    dom2.window.document.querySelectorAll('.dati-qcard').length > 0, true);
+  dom2.window.close();
 
   w.close();
   console.log(`\n结果: ${pass} / ${pass + fail}，${fail ? '有失败' : '全部通过'}`);

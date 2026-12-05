@@ -156,7 +156,7 @@ const DS_FIX = { '2014|42': ['第6章 图', '6.4 图的应用'] };
   check('选算法章 → 只剩 18 道代码题', w.eval('flatItems().length'), 18);
   check('选算法章 → 列表分组标题只有算法章',
     [...doc.querySelectorAll('.daka-group-title')].map(x => x.textContent.trim()),
-    ['算法题（代码设计）（5 节）']);
+    ['算法题（代码设计）（18 题）']);
   check('选算法章 → 小节标题是数据结构类型',
     [...doc.querySelectorAll('.dati-section-name')].map(x => x.textContent.trim()),
     ['顺序表', '二叉树', '图', '查找', '排序']);
@@ -165,7 +165,7 @@ const DS_FIX = { '2014|42': ['第6章 图', '6.4 图的应用'] };
   await sleep(150);
   check('选图章 → 7 题（含 2014-42）', w.eval('flatItems().length'), 7);
   check('选图章 → 列表标题与题数一致',
-    doc.querySelector('.daka-group-title').textContent.trim(), '第6章 图（2 节）');
+    doc.querySelector('.daka-group-title').textContent.trim(), '第6章 图（7 题）');
 
   w.switchSubject('co');
   await sleep(250);
