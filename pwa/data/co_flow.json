@@ -1,0 +1,448 @@
+{
+ "title": "计算机组成原理 · 流程图速查",
+ "subtitle": "ISA 作用与全流程置顶 · 全部 63 张讲义图解 + 4 张 ISA 说明卡 · 按章归类 · 点图放大 / 点节号跳回讲义",
+ "groups": [
+  {
+   "name": "0 · ISA：作用与完整执行流程",
+   "items": [
+    {
+     "n": "ISA 是什么：软件看得见的机器契约",
+     "order": "ISA 说明卡 · 点节号跳回讲义",
+     "sec": "4.1.1",
+     "body": "<p class=\"fl-tip\">ISA（Instruction Set Architecture，指令集体系结构）是<b>软件与硬件的分界线</b>：编译器、汇编程序、操作系统按它生成机器码，CPU 必须按它解释执行并保证结果一致。</p><ol class=\"fl-steps\"><li><b>对上（软件）</b>：约定指令格式、操作码、寻址方式、通用寄存器、数据类型、存储编址、异常/中断与 I/O 端口等程序员可见的属性。</li><li><b>对下（硬件）</b>：只规定「执行结果是什么」，不规定「怎么做」——不规定时钟周期、控制信号、加法器进位方式、单总线还是专用通路、微程序还是硬布线。</li><li><b>同一 ISA，多种实现</b>：同一套机器码可以跑在不同微体系结构上，速度不同但运行结果相同。</li><li><b>易错</b>：MAR / MDR / IR、暂存器 Y / Z、Cache 行数属于微体系结构，不是 ISA 规定的内容。</li></ol>"
+    },
+    {
+     "n": "ISA 管什么：六类可见约定",
+     "order": "ISA 说明卡 · 点节号跳回讲义",
+     "sec": "1.2.4",
+     "body": "<ol class=\"fl-steps\"><li><b>指令格式</b>：指令字长、操作码长度、地址码个数、扩展操作码。</li><li><b>寻址方式</b>：立即、寄存器、直接、间接、相对、基址/变址、堆栈等，以及有效地址怎么算。</li><li><b>寄存器与数据类型</b>：通用寄存器个数/位数、PC、标志寄存器；定点、浮点、字符的编码与长度。</li><li><b>存储编址</b>：按字节/按字编址、地址空间大小、大端/小端、边界对齐。</li><li><b>异常与中断</b>：哪些异常要报告给软件、返回点在哪、中断向量与屏蔽规则。</li><li><b>I/O 视角</b>：端口地址空间、I/O 指令或统一编址的访存方式。</li></ol><p class=\"fl-tip\">口诀：<b>看不见的就不归 ISA 管</b>。汇编指令写不出名字的部件，属于实现细节。</p>"
+    },
+    {
+     "n": "完整流程：从源程序到机器执行",
+     "order": "ISA 说明卡 · 点节号跳回讲义",
+     "sec": "5.2.1",
+     "body": "<ol class=\"fl-steps\"><li><b>编译</b>：高级语言 → 汇编语言；变量名、语句结构逐步变成 ISA 认得的指令与寻址方式。</li><li><b>汇编</b>：汇编语言 → 机器码；操作码、寄存器号、形式地址按 ISA 的指令格式编码。</li><li><b>链接 / 装载</b>：解析符号地址并重定位，OS 建进程、把代码和数据装入主存；这一步由 OS/工具链完成，<b>不是 ISA 本身</b>，但生成的机器码必须符合 ISA。</li><li><b>取指</b>：PC → MAR → 主存 → MDR → IR，同时 PC 增量指向下一条。</li><li><b>译码 / 取操作数</b>：IR 操作码送控制器，寻址方式决定有效地址，按地址取操作数。</li><li><b>执行</b>：ALU 运算 / 移位 / 转移 / 访存，结果写回寄存器或主存，标志位置位。</li><li><b>中断检测</b>：每条指令末尾检查中断/异常；有则保护断点、转中断服务程序，返回后继续下一条。</li></ol><p class=\"fl-tip\">ISA 卡在第 2 步与第 4 步之间：<b>机器码是 ISA 的语言，取指执行是 ISA 规定的行为</b>。</p>"
+    },
+    {
+     "n": "一条指令的硬件全流程：取指 → 间址 → 执行 → 中断",
+     "order": "ISA 说明卡 · 点节号跳回讲义",
+     "sec": "5.3.4",
+     "body": "<ol class=\"fl-steps\"><li><b>取指周期（必有）</b>：PCout → MARin；发读命令；MDRout → IRin；PC 增量。</li><li><b>间址周期（按需）</b>：若指令含间接寻址，按形式地址再次访存取出真实操作数地址。</li><li><b>执行周期（必有）</b>：取操作数 → ALU/移位/比较 → 写回；控制信号由 IR 操作码 + 时序 + 标志共同决定。</li><li><b>中断周期（按需）</b>：中断隐指令由硬件关中断、保存断点、转中断向量；软件再保存通用寄存器。</li></ol><p class=\"fl-tip\">单总线里所有 <b>Xout / Xin 成对出现</b>，一拍只能送一个数；ALU 输入先锁 Y、输出先锁 Z。时钟周期 = 状态 → 组合逻辑 → 状态三段延迟之和。</p>"
+    }
+   ]
+  },
+  {
+   "name": "1 · 计算机系统概述",
+   "items": [
+    {
+     "n": "冯·诺依曼结构五大部件",
+     "order": "输入设备 → 存储器（程序与数据同存） → 运算器 / 控制器 → 输出设备；按地址顺序执行",
+     "sec": "1.2.2",
+     "src": "img/co_fig_von_neumann.svg"
+    },
+    {
+     "n": "多级层次结构：ISA 是软硬件分界线，下层是上层的基础",
+     "order": "多级层次（图上从上往下读，下层是上层的基础）",
+     "sec": "1.2.4",
+     "src": "img/co_fig_layer_lang.svg"
+    },
+    {
+     "n": "CPU 执行时间的三要素分解（指令条数 × CPI ÷ 主频）",
+     "order": "主频只是三要素之一 —— 主频涨、CPI 与指令条数也在动，所以「主频高」不等于「跑得快」",
+     "sec": "1.3.1",
+     "src": "img/co_fig_perf_metrics.svg"
+    }
+   ]
+  },
+  {
+   "name": "2 · 数据的表示与运算",
+   "items": [
+    {
+     "n": "四种码的对应关系 · 4 位（含符号位）从小到大的 16 个编码",
+     "order": "补码与移码都是 0 唯一、多表示一个最小负数；移码 = 补码符号位取反，便于比较大小",
+     "sec": "2.1.2",
+     "src": "img/co_fig_code_numberline.svg"
+    },
+    {
+     "n": "C 语言整数类型转换：三种情形，看位模式到底变没变",
+     "order": "① 长 → 短（位截断）：直接丢弃高位、保留低位",
+     "sec": "2.1.4",
+     "src": "img/co_fig_int_cast.svg"
+    },
+    {
+     "n": "UTF-8 变长编码：首字节前缀定长度，续字节一律 10 开头",
+     "order": "红色位＝长度前缀，灰色 10＝续字节标记（不是数据位，只用来认出「这是续字节」）",
+     "sec": "2.1.5",
+     "src": "img/co_fig_utf8.svg"
+    },
+    {
+     "n": "运算部件与溢出判别 · 从一位全加器到 ALU",
+     "order": "硬件只做加法；减法靠补码，乘除靠「加法 + 移位」迭代",
+     "sec": "2.2.1",
+     "src": "img/co_fig_alu_overflow.svg"
+    },
+    {
+     "n": "三种移位的位流对照 · 补 0 还是补符号位，只有「右移」才分道",
+     "order": "8 位字长示意：蓝框＝操作前，绿框＝操作后，红框＝被移出 / 特殊位；左移 1 位＝×2、右移 1 位＝÷2",
+     "sec": "2.2.2",
+     "src": "img/co_fig_shift_ops.svg"
+    },
+    {
+     "n": "存储单符号、运算双符号 · 模 4 补码与 C 语言符号扩展",
+     "order": "同一套加法器、两种解释：位级结果一致，有符号看 OF / SF，无符号看 CF，ZF 两类通用（Q79、Q93 2009）",
+     "sec": "2.2.3",
+     "src": "img/co_fig_sign_extend.svg"
+    },
+    {
+     "n": "原码一位乘法 · n 次「加 / 不加 + 右移」迭代",
+     "order": "符号位单独异或，数值部分用绝对值；[P:Y] 联合右移 n 次得 2n 位乘积",
+     "sec": "2.2.4",
+     "src": "img/co_fig_mul_flow.svg"
+    },
+    {
+     "n": "乘法与除法的溢出判据：无符号看 CF，有符号看 OF",
+     "order": "下面所有例子取 n = 4（结果 8 位），真实机器 n = 32 或 64，判据完全相同",
+     "sec": "2.2.4",
+     "src": "img/co_fig_muldiv_overflow.svg"
+    },
+    {
+     "n": "IEEE 754 单精度浮点数 · 32 位布局与隐藏位",
+     "order": "一位符号、八位移码阶码、二十三位原码尾数；最高位的 1 隐含不存",
+     "sec": "2.3.1",
+     "src": "img/co_fig_ieee754.svg"
+    },
+    {
+     "n": "浮点加减五步骤 · 阶码与尾数分开处理",
+     "order": "对阶 → 尾数加减 → 规格化 → 舍入 → 溢出判断，顺序不能换",
+     "sec": "2.3.2",
+     "src": "img/co_fig_float_add.svg"
+    },
+    {
+     "n": "大端 / 小端、边界对齐与结构体填充",
+     "order": "字节编址下每地址存 1 字节，多字节数据占连续单元 —— 排法有两种，对齐规则只有一条：起始地址是自己的整数倍",
+     "sec": "2.3.4",
+     "src": "img/co_fig_endian.svg"
+    }
+   ]
+  },
+  {
+   "name": "3 · 存储系统",
+   "items": [
+    {
+     "n": "存储层次结构",
+     "order": "容量更大 · 位价更低",
+     "sec": "3.1.3",
+     "src": "img/co_fig_mem_hierarchy.svg"
+    },
+    {
+     "n": "SRAM 与 DRAM 存储元 · 结构决定一切差异",
+     "order": "触发器存信息 vs 电容电荷存信息：读出是否破坏、要不要刷新，全由结构决定",
+     "sec": "3.2.1",
+     "src": "img/co_fig_sram_dram.svg"
+    },
+    {
+     "n": "四体低位交叉编址 · 轮流启动的流水访问时序",
+     "order": "低位地址选模块、高位地址选体内位置：连续地址落在相邻模块，才能并行流水",
+     "sec": "3.2.3",
+     "src": "img/co_fig_interleave.svg"
+    },
+    {
+     "n": "主存容量扩展 · 位扩展 / 字扩展 / 字位同时扩展",
+     "order": "判断口诀：数据线拆开＝位扩展，地址高位经译码器分选＝字扩展",
+     "sec": "3.3.2",
+     "src": "img/co_fig_mem_expand.svg"
+    },
+    {
+     "n": "磁盘地址怎么排 · 16 位地址＝柱面 8 位 ＋ 盘面 4 位 ＋ 扇区 4 位",
+     "order": "按「16 个盘面、每面 256 条磁道、每道 16 个扇区」推出来的；柱面号排在最前面是为了少寻道",
+     "sec": "3.4.1",
+     "src": "img/co_fig_disk_addr.svg"
+    },
+    {
+     "n": "SSD 的三大限制 · 全部源于闪存「页读块擦」",
+     "order": "读/写以页为单位，擦除以块为单位 —— 先擦整块、再按序写页、且擦写次数有限",
+     "sec": "3.4.2",
+     "src": "img/co_fig_ssd_limits.svg"
+    },
+    {
+     "n": "局部性原理：访问顺序决定命中，块不是越大越好",
+     "order": "同一个二维数组，按行走与按列走的空间局部性差一个数量级",
+     "sec": "3.5.1",
+     "src": "img/co_fig_locality.svg"
+    },
+    {
+     "n": "一次访存的命中判断 · 命中直接取，缺失才动主存",
+     "order": "全程硬件完成、对程序员透明；调入以「块」为单位，不是单个字",
+     "sec": "3.5.2",
+     "src": "img/co_fig_cache_hit.svg"
+    },
+    {
+     "n": "Cache 三种映射方式",
+     "order": "块号 mod 行数 = 唯一行号",
+     "sec": "3.5.3",
+     "src": "img/co_fig_cache_map.svg"
+    },
+    {
+     "n": "Cache 写入策略 · 命中与不命中各两种，交叉成四种组合",
+     "order": "写命中问「改不改主存」，写不命中问「要不要先把块调进来」",
+     "sec": "3.5.5",
+     "src": "img/co_fig_cache_write.svg"
+    },
+    {
+     "n": "分离 Cache 与多级 Cache · 取指和取数各走自己的 L1",
+     "order": "L1 最近、最快、最小；L2 较远、较慢、较大 —— 脏块逐级写回，不是每级都写主存",
+     "sec": "3.5.7",
+     "src": "img/co_fig_cache_multi.svg"
+    },
+    {
+     "n": "页式虚存：虚地址 → TLB / 页表 → 物理地址",
+     "order": "TLB 命中就不必访存查页表；页表项有效位为 0 触发缺页异常，OS 调页后重新执行同一条指令",
+     "sec": "3.6.2",
+     "src": "img/co_fig_vm_page.svg"
+    },
+    {
+     "n": "段页式虚存：虚地址 三段 ，地址变换 两次查表",
+     "order": "程序先按逻辑分段、每段再划分固定大小的页；调入调出仍以页为单位 —— 每个程序一张段表、每段一张页表",
+     "sec": "3.6.4",
+     "src": "img/co_fig_segpage.svg"
+    },
+    {
+     "n": "CPU 访存全链路 · 虚地址 → TLB → 页表 → Cache → 主存",
+     "order": "先做虚实地址变换，再拿物理地址访 Cache；顺序反了就是常见错题",
+     "sec": "3.6.6",
+     "src": "img/co_fig_cpu_mem_path.svg"
+    },
+    {
+     "n": "两级页表 · 用页目录把「大页表」拆开装",
+     "order": "虚页号再切成「页目录号 + 页表号」，两级查表；页内偏移始终原样拷到物理地址低位",
+     "sec": "3.6.6",
+     "src": "img/co_fig_two_level_page.svg"
+    }
+   ]
+  },
+  {
+   "name": "4 · 指令系统",
+   "items": [
+    {
+     "n": "扩展操作码：16 位字长，地址码越少操作码越长",
+     "order": "4 位基本操作码 + 3 个 4 位地址字段；每级留 1111 作「向下一级扩展」的标志",
+     "sec": "4.1.2",
+     "src": "img/co_fig_instr_format.svg"
+    },
+    {
+     "n": "取指后 PC 已指向下一条 · 相对转移以「下一条」为基准",
+     "order": "相对寻址公式里的 PC 是取指之后的值，不是转移指令自己的地址 —— 这是这条线里唯一的坑",
+     "sec": "4.2.1",
+     "src": "img/co_fig_pc_rel.svg"
+    },
+    {
+     "n": "十种数据寻址方式 · 有效地址 EA 一图汇总",
+     "order": "A = 形式地址，R = 寄存器号，(X) = X 中的内容；访存次数均不含「取本条指令」",
+     "sec": "4.2.2",
+     "src": "img/co_fig_addressing.svg"
+    },
+    {
+     "n": "相对转移落点 = 取指后 PC + 偏移量 · Q332 逐字节推演",
+     "order": "jle 共 2 字节（操作码 1 B + 偏移 1 B），偏移 = 0dH，指令首地址 804846cH",
+     "sec": "4.3.1",
+     "src": "img/co_fig_x86_asm.svg"
+    },
+    {
+     "n": "三种循环其实是同一个骨架：全部化归为 do-while（后测试）+ 一次前置判断",
+     "order": "左：三种写法各自的 goto 形态（橙色＝回到循环头的回边） 右：右边这段就是 for(i=1;i<=n;i++) result+=i; 的汇编",
+     "sec": "4.3.3",
+     "src": "img/co_fig_loop_asm.svg"
+    },
+    {
+     "n": "caller 调用 add 时的运行栈：局部变量在上，实参 + 返回地址 + 旧 EBP 在下",
+     "order": "状态：add 刚执行完 push ebp; mov ebp,esp 。ebp 是 caller 的基址指针，ebp′ 是 add 的（ebp′ = ebp − 32）",
+     "sec": "4.3.4",
+     "src": "img/co_fig_stack_frame.svg"
+    }
+   ]
+  },
+  {
+   "name": "5 · 中央处理器",
+   "items": [
+    {
+     "n": "CPU 基本结构与寄存器的「可见 / 不可见」",
+     "order": "蓝色实线框＝汇编指令能直接指名（可见）；灰色虚线框＝CPU 内部工作寄存器（不可见，程序无法触及）",
+     "sec": "5.1.2",
+     "src": "img/co_fig_cpu_regs.svg"
+    },
+    {
+     "n": "CPU 里的寄存器 · 一条线分开「汇编程序员可见」与「不可见」",
+     "order": "分界只看一件事：汇编指令能不能直接点名读写它 —— 不是看它在 CPU 内部还是外部",
+     "sec": "5.1.3",
+     "src": "img/co_fig_regs.svg"
+    },
+    {
+     "n": "指令执行的一般流程 · 取指—译码—执行—中断检测",
+     "order": "CPU 不断循环「取指令 + 执行指令」，每条指令末尾都要检测中断/异常",
+     "sec": "5.2.1",
+     "src": "img/co_fig_instr_exec_flow.svg"
+    },
+    {
+     "n": "取指周期（不考虑 PC 增量）· 控制信号序列",
+     "order": "2022-43 第(4)问：主存读命令到数据送 MDR 需 5 个时钟周期 → 取指至少几个周期？",
+     "sec": "5.2.3",
+     "inline": "<figure class=\"struct-fig ev-fig\" data-fig=\"1\"><svg class=\"struct-svg\" viewBox=\"0 0 720 398\" xmlns=\"http://www.w3.org/2000/svg\"><defs><marker id=\"evArr\" markerWidth=\"9\" markerHeight=\"9\" refX=\"7\" refY=\"4.5\" orient=\"auto\"><path d=\"M0,0 L8,4.5 L0,9 Z\" fill=\"var(--primary)\"/></marker><marker id=\"evArrR\" markerWidth=\"9\" markerHeight=\"9\" refX=\"7\" refY=\"4.5\" orient=\"auto\"><path d=\"M0,0 L8,4.5 L0,9 Z\" fill=\"#dc2626\"/></marker></defs><text class=\"ev-title\" x=\"360\" y=\"26\">取指周期（不考虑 PC 增量）· 控制信号序列</text><text class=\"ev-sub\" x=\"360\" y=\"46\">2022-43 第(4)问：主存读命令到数据送 MDR 需 5 个时钟周期 → 取指至少几个周期？</text><rect class=\"ev-box\" x=\"40\" y=\"66\" width=\"640\" height=\"52\" rx=\"8\"/><rect class=\"ev-head\" x=\"48\" y=\"75\" width=\"34\" height=\"34\" rx=\"17\"/><text class=\"ev-headtxt\" x=\"65\" y=\"98\">①</text><text class=\"ev-val\" x=\"96\" y=\"89\" style=\"text-anchor:start\">PCout, MARin</text><text class=\"ev-note\" x=\"96\" y=\"108\" style=\"text-anchor:start\">PC 内容 → 总线 → MAR（地址送地址寄存器）</text><rect class=\"ev-box\" x=\"40\" y=\"124\" width=\"640\" height=\"52\" rx=\"8\"/><rect class=\"ev-head\" x=\"48\" y=\"133\" width=\"34\" height=\"34\" rx=\"17\"/><text class=\"ev-headtxt\" x=\"65\" y=\"156\">②</text><text class=\"ev-val\" x=\"96\" y=\"147\" style=\"text-anchor:start\">Read</text><text class=\"ev-note\" x=\"96\" y=\"166\" style=\"text-anchor:start\">发主存读命令（访存开始，此段耗时最长）</text><rect class=\"ev-box\" x=\"40\" y=\"182\" width=\"640\" height=\"52\" rx=\"8\"/><rect class=\"ev-head\" x=\"48\" y=\"191\" width=\"34\" height=\"34\" rx=\"17\"/><text class=\"ev-headtxt\" x=\"65\" y=\"214\">③</text><text class=\"ev-val\" x=\"96\" y=\"205\" style=\"text-anchor:start\">（主存读出→MDR）</text><text class=\"ev-note\" x=\"96\" y=\"224\" style=\"text-anchor:start\">读出数据经总线写入 MDR，共需 5 个时钟周期</text><rect class=\"ev-box\" x=\"40\" y=\"240\" width=\"640\" height=\"52\" rx=\"8\"/><rect class=\"ev-head\" x=\"48\" y=\"249\" width=\"34\" height=\"34\" rx=\"17\"/><text class=\"ev-headtxt\" x=\"65\" y=\"272\">④</text><text class=\"ev-val\" x=\"96\" y=\"263\" style=\"text-anchor:start\">MDRout, IRin</text><text class=\"ev-note\" x=\"96\" y=\"282\" style=\"text-anchor:start\">MDR 内容 → 总线 → IR（指令字进入指令寄存器）</text><rect class=\"ev-warnbox\" x=\"40\" y=\"300\" width=\"640\" height=\"46\" rx=\"8\"/><text class=\"ev-warn\" x=\"54\" y=\"319\">易错 · 时钟周期计数：访存那一步占 5 个周期</text><text class=\"ev-note\" x=\"54\" y=\"337\" style=\"text-anchor:start\">取指至少 = PCout/MARin(1) + Read→MDR(5) + MDRout/IRin(1) = 7 个时钟周期</text><rect class=\"ev-concl\" x=\"40\" y=\"354\" width=\"640\" height=\"32\" rx=\"6\"/><text class=\"ev-concltxt\" x=\"54\" y=\"375\">控制信号由「控制单元/控制器」产生：输入来自 指令操作码(IR)、时序信号、标志(FR)、PC 等</text></svg></figure>"
+    },
+    {
+     "n": "指令周期 · 四个机器周期与定长 / 变长",
+     "order": "取指必有，间址与中断按需插入，执行必有",
+     "sec": "5.2.3",
+     "src": "img/co_fig_instr_cycle.svg"
+    },
+    {
+     "n": "一个时钟周期里发生了什么：状态 → 操作 → 状态，三段延迟相加",
+     "order": "绿＝时序元件（受时钟控制、有记忆）；橙＝组合逻辑（无记忆、不受时钟控制）；三段色带与下方波形的上升沿严格对齐",
+     "sec": "5.3.2",
+     "src": "img/co_fig_datapath_timing.svg"
+    },
+    {
+     "n": "单总线数据通路 · 部件与控制信号（2022-43 / 2015-43）",
+     "order": "同名 \"Xout / Xin\" 成对出现：Xout 送总线、Xin 从总线写入。一拍总线只能传一个数据",
+     "sec": "5.3.4",
+     "inline": "<figure class=\"struct-fig ev-fig\" data-fig=\"1\"><svg class=\"struct-svg\" viewBox=\"0 0 720 440\" xmlns=\"http://www.w3.org/2000/svg\"><defs><marker id=\"evArr\" markerWidth=\"9\" markerHeight=\"9\" refX=\"7\" refY=\"4.5\" orient=\"auto\"><path d=\"M0,0 L8,4.5 L0,9 Z\" fill=\"var(--primary)\"/></marker><marker id=\"evArrR\" markerWidth=\"9\" markerHeight=\"9\" refX=\"7\" refY=\"4.5\" orient=\"auto\"><path d=\"M0,0 L8,4.5 L0,9 Z\" fill=\"#dc2626\"/></marker></defs><text class=\"ev-title\" x=\"360\" y=\"26\">单总线数据通路 · 部件与控制信号（2022-43 / 2015-43）</text><text class=\"ev-sub\" x=\"360\" y=\"46\">同名 \"Xout / Xin\" 成对出现：Xout 送总线、Xin 从总线写入。一拍总线只能传一个数据</text><rect class=\"ev-head\" x=\"40\" y=\"196\" width=\"640\" height=\"20\" rx=\"4\"/><text class=\"ev-headtxt\" x=\"360\" y=\"211\">内 部 总 线   BUS</text><rect class=\"ev-box2\" x=\"70\" y=\"96\" width=\"96\" height=\"46\" rx=\"8\"/><text class=\"ev-label\" x=\"118.0\" y=\"118\">PC</text><text class=\"ev-note\" x=\"118.0\" y=\"134\">PCout / PCin</text><line class=\"ev-line\" x1=\"118.0\" y1=\"142\" x2=\"118.0\" y2=\"196\" marker-end=\"url(#evArr)\"/><rect class=\"ev-box2\" x=\"215\" y=\"96\" width=\"96\" height=\"46\" rx=\"8\"/><text class=\"ev-label\" x=\"263.0\" y=\"118\">MAR</text><text class=\"ev-note\" x=\"263.0\" y=\"134\">MARin</text><line class=\"ev-line\" x1=\"263.0\" y1=\"142\" x2=\"263.0\" y2=\"196\" marker-end=\"url(#evArr)\"/><rect class=\"ev-box2\" x=\"360\" y=\"96\" width=\"96\" height=\"46\" rx=\"8\"/><text class=\"ev-label\" x=\"408.0\" y=\"118\">MDR</text><text class=\"ev-note\" x=\"408.0\" y=\"134\">MDRout / MDRin</text><line class=\"ev-line\" x1=\"408.0\" y1=\"142\" x2=\"408.0\" y2=\"196\" marker-end=\"url(#evArr)\"/><rect class=\"ev-box2\" x=\"505\" y=\"96\" width=\"96\" height=\"46\" rx=\"8\"/><text class=\"ev-label\" x=\"553.0\" y=\"118\">IR</text><text class=\"ev-note\" x=\"553.0\" y=\"134\">IRin</text><line class=\"ev-line\" x1=\"553.0\" y1=\"142\" x2=\"553.0\" y2=\"196\" marker-end=\"url(#evArr)\"/><rect class=\"ev-box2\" x=\"620\" y=\"96\" width=\"96\" height=\"46\" rx=\"8\"/><text class=\"ev-label\" x=\"668.0\" y=\"118\">FR</text><text class=\"ev-note\" x=\"668.0\" y=\"134\">←ALU标志</text><line class=\"ev-line\" x1=\"668.0\" y1=\"142\" x2=\"668.0\" y2=\"196\" marker-end=\"url(#evArr)\"/><rect class=\"ev-box2\" x=\"60\" y=\"262\" width=\"120\" height=\"48\" rx=\"8\"/><text class=\"ev-label\" x=\"120.0\" y=\"284\">GPRs</text><text class=\"ev-note\" x=\"120.0\" y=\"300\">rs/rd 编号</text><line class=\"ev-line\" x1=\"120.0\" y1=\"216\" x2=\"120.0\" y2=\"262\" marker-end=\"url(#evArr)\"/><rect class=\"ev-box2\" x=\"240\" y=\"262\" width=\"130\" height=\"48\" rx=\"8\"/><text class=\"ev-label\" x=\"305.0\" y=\"284\">Y（暂存）</text><text class=\"ev-note\" x=\"305.0\" y=\"300\">锁存左操作数</text><line class=\"ev-line\" x1=\"305.0\" y1=\"216\" x2=\"305.0\" y2=\"262\" marker-end=\"url(#evArr)\"/><rect class=\"ev-box2\" x=\"420\" y=\"262\" width=\"110\" height=\"48\" rx=\"8\"/><text class=\"ev-label\" x=\"475.0\" y=\"284\">ALU</text><text class=\"ev-note\" x=\"475.0\" y=\"300\">A+B / A−B</text><line class=\"ev-line\" x1=\"475.0\" y1=\"216\" x2=\"475.0\" y2=\"262\" marker-end=\"url(#evArr)\"/><rect class=\"ev-box2\" x=\"560\" y=\"262\" width=\"130\" height=\"48\" rx=\"8\"/><text class=\"ev-label\" x=\"625.0\" y=\"284\">Z（暂存）</text><text class=\"ev-note\" x=\"625.0\" y=\"300\">锁存 ALU 结果</text><line class=\"ev-line\" x1=\"625.0\" y1=\"216\" x2=\"625.0\" y2=\"262\" marker-end=\"url(#evArr)\"/><rect class=\"ev-warnbox\" x=\"415\" y=\"330\" width=\"290\" height=\"46\" rx=\"8\"/><text class=\"ev-warn\" x=\"425\" y=\"349\">易错 · ALU 输出不能直接上总线</text><text class=\"ev-note\" x=\"425\" y=\"367\" style=\"text-anchor:start\">必须先存 Z 再 Zout 送总线。Y 锁存首操作数</text><rect class=\"ev-concl\" x=\"40\" y=\"392\" width=\"640\" height=\"34\" rx=\"6\"/><text class=\"ev-concltxt\" x=\"54\" y=\"414\">暂存器 Y/Z 存在的理由：ALU 无存储能力且单总线一拍只能送一个操作数 → 需分拍锁存</text></svg></figure>"
+    },
+    {
+     "n": "单总线数据通路 · 部件与控制信号",
+     "order": "PC/MAR/MDR/IR/GPRs/Y/Z 经三态门挂同一总线；Xout/Xin 成对，一拍只传一个数",
+     "sec": "5.3.4",
+     "src": "img/co_fig_single_bus.svg"
+    },
+    {
+     "n": "专用数据通路 · 为每条路径专门拉线，可并行传输",
+     "order": "以单周期处理器为例：取指与访存走各自通路，互不争用",
+     "sec": "5.3.5",
+     "src": "img/co_fig_dedicated_path.svg"
+    },
+    {
+     "n": "微程序控制器 · 用「存微指令」代替「拉逻辑」",
+     "order": "执行一条机器指令 = 顺序执行 CM 中对应的一段微程序",
+     "sec": "5.4.3",
+     "src": "img/co_fig_microprogram.svg"
+    },
+    {
+     "n": "异常和中断的唯一分水岭：处理完 回到哪条指令",
+     "order": "故障回 当前这条 重执行；自陷与外部中断都回 下一条 ；终止根本不返回 —— 记住这一条，断点题全对",
+     "sec": "5.5.2",
+     "src": "img/co_fig_exception_class.svg"
+    },
+    {
+     "n": "中断现场保存 · 谁保存、怎么保存、存哪里",
+     "order": "分界线：断点与状态由硬件自动存，通用寄存器与其余现场由操作系统软件存",
+     "sec": "5.5.3",
+     "src": "img/co_fig_int_save_owner.svg"
+    },
+    {
+     "n": "五段流水线时空图",
+     "order": "IF → ID → EX → MEM → WB 五段重叠；k 段流水 n 条指令共 k+n−1 个时钟周期",
+     "sec": "5.6.1",
+     "src": "img/co_fig_pipeline.svg"
+    },
+    {
+     "n": "三类流水线冒险：撞部件、撞数据、撞指令流",
+     "order": "判断时必须写清「哪两条指令的哪两段相撞」，不能只写「有相关」",
+     "sec": "5.6.4",
+     "src": "img/co_fig_pipeline_hazard.svg"
+    },
+    {
+     "n": "Flynn 分类：只看 两个维度 —— 指令流单/多 × 数据流单/多",
+     "order": "SIMD 是「一条指令同时算多个数据」（数据级并行）；MIMD 是「各核各有自己的指令流」（线程/任务级并行）",
+     "sec": "5.7.1",
+     "src": "img/co_fig_flynn.svg"
+    }
+   ]
+  },
+  {
+   "name": "6 · 总线",
+   "items": [
+    {
+     "n": "总线带宽只有一个算法 · 宽度(位) ÷ 8 × 工作频率",
+     "order": "时钟频率 ≠ 工作频率；宽度是位、带宽是字节 —— 中间那个 ÷ 8 漏掉，答案就差 8 倍",
+     "sec": "6.1.3",
+     "src": "img/co_fig_bus_bw.svg"
+    },
+    {
+     "n": "总线结构演进 · 从单总线到片上集成",
+     "order": "每一次演进都在解决同一个矛盾：所有设备抢一条总线",
+     "sec": "6.1.4",
+     "src": "img/co_fig_bus_structure.svg"
+    },
+    {
+     "n": "突发传输省的是「地址开销」· 一次地址，多次数据",
+     "order": "非突发每传一个单元都要重发地址；突发只发首地址，后续地址由硬件自增，总线不释放",
+     "sec": "6.2.1",
+     "src": "img/co_fig_burst.svg"
+    },
+    {
+     "n": "总线定时 · 一次总线事务的时间协议",
+     "order": "同步快但按最慢设备定节拍；异步靠握手；分离式解决「等数据时总线空转」",
+     "sec": "6.2.2",
+     "src": "img/co_fig_bus_timing.svg"
+    }
+   ]
+  },
+  {
+   "name": "7 · 输入/输出系统",
+   "items": [
+    {
+     "n": "I/O 接口的基本结构 · 主机侧接总线，设备侧接外设",
+     "order": "接口 = 三类寄存器 + 控制逻辑；端口是接口内可寻址的寄存器，端口 ≠ 接口",
+     "sec": "7.2.2",
+     "src": "img/co_fig_io_interface.svg"
+    },
+    {
+     "n": "I/O 端口编址 · 统一编址靠「地址码」分家，独立编址靠「指令」分家",
+     "order": "端口是接口内部可被 CPU 直接访问的寄存器；端口 ≠ 接口，接口是整块电路",
+     "sec": "7.2.4",
+     "src": "img/co_fig_port_addr.svg"
+    },
+    {
+     "n": "程序查询方式 · CPU 执行程序全程控制 I/O",
+     "order": "接口含数据缓冲寄存器（数据端口）+ 设备状态寄存器（状态端口）；CPU 读状态决定传不传",
+     "sec": "7.3.1",
+     "src": "img/co_fig_program_query_io.svg"
+    },
+    {
+     "n": "中断响应与处理全流程：硬件三步 + 软件六步",
+     "order": "中断隐指令不是指令系统中的真实指令，①②③ 全部由硬件自动完成",
+     "sec": "7.3.2",
+     "src": "img/co_fig_int_flow.svg"
+    },
+    {
+     "n": "中断屏蔽字与多重中断嵌套（2017 真题风格）",
+     "order": "硬件响应优先级 A>B>C>D，要求处理优先级改为 A>D>C>B；屏蔽位置 1＝屏蔽，置 0＝允许",
+     "sec": "7.3.2",
+     "src": "img/co_fig_int_mask.svg"
+    },
+    {
+     "n": "一次磁盘数据传送 · 各阶段配哪种 I/O 方式",
+     "order": "不是全程只用一种方式：控制类阶段用查询/中断，成块数据搬运才交给 DMA",
+     "sec": "7.3.3",
+     "src": "img/co_fig_disk_io_stages.svg"
+    },
+    {
+     "n": "DMA 三阶段：只有首尾要 CPU，中间整块搬运全由硬件自己干",
+     "order": "同一根时间轴上叠加两条泳道 —— 数据传送期间 CPU 与 DMA 是 真正并行 的，这是 DMA 比中断方式快的根本原因",
+     "sec": "7.3.3",
+     "src": "img/co_fig_dma_phase.svg"
+    },
+    {
+     "n": "字 / 字节 vs 块 · 数据通路三件套",
+     "order": "I/O 端口 · CPU 通用寄存器 · DMA 控制器 —— 谁在搬，决定一次传多少",
+     "sec": "7.3.3",
+     "src": "img/co_fig_io_dma_datapath.svg"
+    },
+    {
+     "n": "三种 I/O 方式 · CPU 与外设并行度对比",
+     "order": "同一段时间内 CPU 被占用多少，决定了三种方式的效率差别",
+     "sec": "7.3.3",
+     "src": "img/co_fig_io_modes.svg"
+    }
+   ]
+  }
+ ]
+}

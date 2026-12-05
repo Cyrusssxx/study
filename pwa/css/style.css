@@ -334,7 +334,7 @@ body {
 }
 
 /* 科目卡内：知识笔记 / 配图 / 导图 / 对比表 入口框。
-   两列等宽对齐；按钮数为奇数时最后一个占满整行（CO 卡有第 5 个「数据通路图」）。 */
+   两列等宽对齐；按钮数为奇数时最后一个占满整行。 */
 .card-note-row {
     margin-top: 14px;
     padding-top: 12px;
@@ -6617,6 +6617,19 @@ a.chapter-badge-link:hover {
     background: linear-gradient(90deg, rgba(143, 176, 217, .14), transparent);
 }
 .dark .fl-fig, .dark .fl-card figure.struct-fig { background: #fff; }
+
+/* 流程图页的纯文字说明卡（ISA 作用 / 完整流程） */
+.fl-card .fl-body { margin: 0 0 12px; font-size: .86rem; line-height: 1.72; color: var(--text); }
+.fl-body .fl-steps { margin: 0 0 10px; padding-left: 1.25rem; }
+.fl-body .fl-steps li { margin: 0 0 7px; }
+.fl-body b { color: var(--primary); font-weight: 700; }
+.fl-body .fl-tip {
+    margin: 0 0 10px; padding: 8px 10px;
+    border-left: 3px solid var(--primary); border-radius: 0 6px 6px 0;
+    background: rgba(74, 122, 184, .07); color: var(--text);
+}
+.dark .fl-body b { color: #a9c9ef; }
+.dark .fl-body .fl-tip { background: rgba(143, 176, 217, .1); }
 
 /* 布局：左导航 + 内容 */
 .ol-layout {

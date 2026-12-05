@@ -162,14 +162,13 @@
                         <div class="card-note-row">
                             <a href="notes.html?subject=${key}" class="btn btn-note">📖 知识笔记</a>
                             <a href="figs.html?subject=${key}" class="btn btn-secondary" title="只看图：按章节浏览本科目全部自绘配图">🖼 配图图集</a>
-                            ${key === 'co'
-                                ? `<a href="figs.html?subject=co#fig-co-5.3.4-1" class="btn btn-rel" title="直达图集：单总线数据通路 · 三态门、Y/Z 暂存器与取指/执行数据流">🔗 数据通路图</a>`
-                                : ''}
                             ${key === 'cn'
                                 ? `<a href="cn_graph.html" class="btn btn-map" title="计网分层考点图谱：自顶向下五层贯通 · OSI七层/四层/五层对照 · 全是考点">🧭 分层考点图谱</a>`
                                 : key === 'os'
                                     ? `<a href="map.html?subject=os" class="btn btn-map" title="操作系统流程图：open→mmap→缺页→落盘全链路置顶 · 按章节分类 · 点图放大">🔀 流程图</a>`
-                                    : `<a href="map.html?subject=${key}" class="btn btn-map" title="思维导图：大纲式阅读 + 划词高亮批注">🗺️ 思维导图</a>`}
+                                    : key === 'co'
+                                        ? `<a href="map.html?subject=co" class="btn btn-map" title="计组流程图：ISA 作用与完整执行流程置顶 · 全部讲义图解按章分类 · 点图放大">🔀 流程图</a>`
+                                        : `<a href="map.html?subject=${key}" class="btn btn-map" title="思维导图：大纲式阅读 + 划词高亮批注">🗺️ 思维导图</a>`}
                             <a href="compare.html?subject=${key}" class="btn btn-compare" title="知识对比表：本科目易混考点表格速查，含专题易错表">📊 知识对比表</a>
                         </div>
                     </div>`;
@@ -197,18 +196,6 @@
                             <a href="daka.html" class="btn btn-primary">进入打卡</a>
                             <a href="code.html" class="btn btn-secondary" title="全部数据结构代码真题(2009-2026)与教材习题，含完整讲义">💻 代码题</a>
                         </div>
-                    </div>
-                </div>
-                <div class="subject-card">
-                    <div class="card-header">
-                        <h2>🗓 考研冲刺计划</h2>
-                        <span class="badge">10/12 – 12/18</span>
-                    </div>
-                    <div class="card-stats">
-                        <p class="progress-text">68 天冲刺节奏：408 套卷一刷/二刷 · 数学每日 30 题 · 英语阅读重做 / 翻译 / 作文</p>
-                    </div>
-                    <div class="card-actions">
-                        <a href="plan.html" class="btn btn-primary">打开计划</a>
                     </div>
                 </div>`;
                 document.getElementById('subjectsGrid').innerHTML = cards;

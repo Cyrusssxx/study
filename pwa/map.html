@@ -601,21 +601,26 @@
             renderAll();
         }
 
-        // ==================== OS 流程图专页 ====================
-        // subject=os 时不再渲染思维导图，改渲染从讲义配图精选的流程图（data/os_flow.json）。
-        // 独立图引用讲义图片路径，内联图抽 <figure> 原文注入，二者都走 lightbox 放大委托。
-        const IS_FLOW = () => SUBJECT === 'os';
+        // ==================== 流程图专页（OS / CO） ====================
+        // subject=os 渲染讲义精选流程图（os_flow.json）；subject=co 渲染全部计组图解 + ISA 说明卡（co_flow.json）。
+        // 独立图存路径、内联图存 <figure> 原文，二者都走 lightbox 放大委托；body 卡片是纯文字流程说明。
+        const IS_FLOW = () => SUBJECT === 'os' || SUBJECT === 'co';
+        const FLOW_FILE = () => SUBJECT === 'co' ? 'data/co_flow.json' : 'data/os_flow.json';
+        const FLOW_TITLE = () => SUBJECT === 'co' ? '计算机组成原理 · 流程图速查' : '操作系统 · 流程图速查';
         let FLOW = null;
 
         function flowCardHtml(it) {
-            // 图：独立图用 img.fig-img（自动触发放大委托）；内联图直接注入 figure.struct-fig
-            const fig = it.inline
-                ? it.inline
-                : `<div class="fl-fig"><img class="fig-img" loading="lazy" src="${esc(it.src)}" alt="${esc(it.n)}"></div>`;
+            // 图：独立图用 img.fig-img（自动触发放大委托）；内联图直接注入 figure.struct-fig；说明卡走 body
+            const fig = it.body
+                ? `<div class="fl-body">${it.body}</div>`
+                : it.inline
+                    ? it.inline
+                    : `<div class="fl-fig"><img class="fig-img" loading="lazy" src="${esc(it.src)}" alt="${esc(it.n)}"></div>`;
             const jump = it.sec
-                ? `<a class="fl-jump" href="notes.html?subject=os&goto=${encodeURIComponent(it.sec)}" title="跳回讲义该小节">${esc(it.sec)} 节 ↗</a>`
+                ? `<a class="fl-jump" href="notes.html?subject=${SUBJECT}&goto=${encodeURIComponent(it.sec)}" title="跳回讲义该小节">${esc(it.sec)} 节 ↗</a>`
                 : '';
-            const hay = (it.n + ' ' + it.order + ' ' + (it.sec || '') + ' ' + (it.src || '')).toLowerCase();
+            const hay = (it.n + ' ' + it.order + ' ' + (it.sec || '') + ' ' + (it.src || '')
+                + ' ' + String(it.body || '').replace(/<[^>]+>/g, ' ')).toLowerCase();
             return `<article class="fl-card" data-search="${esc(hay)}">
                 <div class="fl-card-head">
                     <h4 class="fl-title">${esc(it.n)}</h4>
@@ -668,22 +673,24 @@
             const hint = document.getElementById('mapSearchHint');
             if (q) {
                 hint.style.display = '';
-                hint.textContent = `🔍 找到 ${shown} 张流程图`;
+                hint.textContent = `🔍 找到 ${shown} 项流程/图解`;
             } else {
                 hint.style.display = 'none';
             }
         }
 
         async function loadFlow() {
-            setMapTitle(FLOW_TITLE_FALLBACK);
+            setMapTitle(FLOW_TITLE());
             try {
-                const resp = await fetch('data/os_flow.json');
+                const resp = await fetch(FLOW_FILE());
                 if (!resp.ok) throw new Error(resp.status);
                 FLOW = await resp.json();
-                setMapTitle(FLOW.title || FLOW_TITLE_FALLBACK);
+                setMapTitle(FLOW.title || FLOW_TITLE());
                 document.getElementById('mapSubtitle').textContent = FLOW.subtitle || '';
                 document.getElementById('mapAnnoTip').style.display = 'none';
-                document.getElementById('mapSearch').placeholder = '🔍 搜索流程（如 系统调用、缺页、DMA、置换）…';
+                document.getElementById('mapSearch').placeholder = SUBJECT === 'co'
+                    ? '🔍 搜索 ISA / 寻址 / 数据通路 / 流水线 / DMA…'
+                    : '🔍 搜索流程（如 系统调用、缺页、DMA、置换）…';
                 renderFlow();
                 PS.restoreScroll();
             } catch (err) {
@@ -691,7 +698,6 @@
                 document.getElementById('mapRoot').innerHTML = '<div class="map-empty">加载失败，请检查网络后刷新。</div>';
             }
         }
-        const FLOW_TITLE_FALLBACK = '操作系统 · 流程图速查';
 
         async function loadMap() {
             if (IS_FLOW()) { return loadFlow(); }

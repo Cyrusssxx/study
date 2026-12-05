@@ -46,8 +46,9 @@ const indexHtml = read('pwa/index.html');
 check('主页 OS 入口为流程图', indexHtml.includes('🔀 流程图'), true);
 check('主页 OS 入口指向 map.html?subject=os',
   indexHtml.includes('<a href="map.html?subject=os" class="btn btn-map"'), true);
-check('主页 ds/co 仍为思维导图（未误改）',
-  indexHtml.includes('🗺️ 思维导图') && indexHtml.includes("map.html?subject=${key}"), true);
+check('主页仅 DS 仍为思维导图（CO 已按用户要求改流程图）',
+  indexHtml.includes('🗺️ 思维导图') && indexHtml.includes("map.html?subject=${key}")
+    && indexHtml.includes('map.html?subject=co') && indexHtml.includes('🔀 流程图'), true);
 
 const mapHtml = read('pwa/map.html');
 check('map.html 标题静态兜底不再写死思维导图', !mapHtml.includes('<h1 id="mapTitle">🗺️ 思维导图</h1>'), true);

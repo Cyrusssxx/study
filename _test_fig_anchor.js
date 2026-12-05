@@ -1,4 +1,4 @@
-/* 测试：配图图集深链锚点 + 首页 CO 部件关系图入口 */
+/* 测试：配图图集深链锚点（首页 CO 数据通路图入口已按用户要求删除） */
 const fs = require('fs');
 const path = require('path');
 const { JSDOM } = require('jsdom');
@@ -20,8 +20,8 @@ ok(/card\.classList\.add\('figs-target'\)/.test(figsHtml), '命中后加高亮�
 ok(/ch\.open = true/.test(figsHtml), '命中后展开所属章');
 ok(/\.figs-card\.figs-target\s*\{[^}]*outline/.test(figsHtml), '目标高亮样式存在');
 ok(/\.btn-rel\s*\{[^}]*#b45309/.test(css), 'btn-rel 按钮样式存在');
-ok(idxHtml.includes("figs.html?subject=co#fig-co-5.3.4-1"), '首页 CO 入口指向数据通路图锚点');
-ok(/key === 'co'/.test(idxHtml) && /🔗 数据通路图/.test(idxHtml), '仅 CO 卡片显示数据通路图入口');
+ok(!/🔗 数据通路图/.test(idxHtml) && !idxHtml.includes("figs.html?subject=co#fig-co-5.3.4-1"),
+  '首页已移除 CO 数据通路图按钮（图集锚点功能本身保留）');
 
 // 讲义里确有该图：5.3.4 节首张 fig-img = co_fig_single_bus.svg
 const sec = coNotes.chapters.flatMap(c => c.sections || [])

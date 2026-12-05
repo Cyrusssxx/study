@@ -1,6 +1,6 @@
 // _test_home_layout.js —— 首页板块布局回归（2026-10-13）
 // 需求：① 「📌 数据结构强化打卡 + 💻 代码题」并入「📝 大题专项」卡内（位于其下方）；
-//       ② 新增「🗓 考研冲刺计划」板块（→ plan.html）；③ 总板块数保持不变（4 科 + 2 = 6）。
+//       ② 「🗓 考研冲刺计划」板块已从首页移除（保留 plan.html 页面文件，仅去掉首页入口）。
 const fs = require('fs');
 const path = require('path');
 const { JSDOM, VirtualConsole } = require('jsdom');
@@ -35,9 +35,8 @@ const CSS = fs.readFileSync(path.join(ROOT, 'pwa/css/style.css'), 'utf8');
     /📝 大题专项[\s\S]*?card-sub-block[\s\S]*?📌 数据结构强化打卡/.test(IDX), true);
   check('打卡子区块含进度占位与两个入口（进入打卡 / 代码题）',
     /dakaHomeProgress[\s\S]*?进入打卡[\s\S]*?code\.html/.test(IDX), true);
-  check('冲刺计划卡在打卡子区块之后（板块顺序：大题专项 → 冲刺计划）',
-    IDX.indexOf('🗓 考研冲刺计划') > IDX.indexOf('📌 数据结构强化打卡'), true);
-  check('冲刺计划入口指向 plan.html', /href="plan\.html"/.test(IDX), true);
+  check('首页已移除考研冲刺计划板块（含 plan.html 入口）',
+    [/🗓 考研冲刺计划/.test(IDX), /href="plan\.html"/.test(IDX)], [false, false]);
   check('共用样式：卡内子区块（淡蓝底 + 细边框）',
     /\.card-sub-block\s*\{[^}]*background:\s*rgba\(74, 122, 184, \.06\)[^}]*border:\s*1px solid/.test(CSS), true);
   // 接口异常防护（2026-10-13：用户报 "Cannot read properties of undefined (reading 'total_answered')"）
@@ -116,13 +115,10 @@ const CSS = fs.readFileSync(path.join(ROOT, 'pwa/css/style.css'), 'utf8');
   for (let i = 0; i < 60 && d.querySelectorAll('.subject-card').length === 0; i++) await sleep(50);
 
   const cards = [...d.querySelectorAll('#subjectsGrid .subject-card')];
-  check('板块（卡片）总数 = 6（4 科 + 大题专项 + 冲刺计划，数量不变）', cards.length, 6);
-  check('第 5 张 = 大题专项（内含打卡子区块）',
+  check('板块（卡片）总数 = 5（4 科 + 大题专项）', cards.length, 5);
+  check('第 5 张 = 大题专项（内含打卡子区块，且是最后一张）',
     !!cards[4] && cards[4].querySelector('.card-header h2').textContent.includes('大题专项')
-      && !!cards[4].querySelector('.card-sub-block'), true);
-  check('第 6 张 = 考研冲刺计划（含 🌙 计划入口）',
-    !!cards[5] && cards[5].querySelector('.card-header h2').textContent.includes('考研冲刺计划')
-      && !!cards[5].querySelector('a[href="plan.html"]'), true);
+      && !!cards[4].querySelector('.card-sub-block') && cards.length === 5, true);
   // 进度来自 IndexedDB（jsdom 空库 → 0 条打卡）；此处验证「总数来自 meta.json + 格式正确」
   check('打卡进度已注入（总数 62 来自 meta.json）',
     /^已打卡 \d+ \/ 62 题$/.test((cards[4] && cards[4].querySelector('#dakaHomeProgress').textContent.trim()) || ''), true);
@@ -152,7 +148,7 @@ const CSS = fs.readFileSync(path.join(ROOT, 'pwa/css/style.css'), 'utf8');
   const w2 = dom2.window, d2 = w2.document;
   for (let i = 0; i < 100 && d2.querySelectorAll('.subject-card').length === 0; i++) await sleep(50);
   const cards2 = [...d2.querySelectorAll('#subjectsGrid .subject-card')];
-  check('IndexedDB 不可用时首页仍渲染 6 张卡（不再整体崩）', cards2.length, 6);
+  check('IndexedDB 不可用时首页仍渲染 5 张卡（不再整体崩）', cards2.length, 5);
   check('总题数回退到 meta.json（os=1200 出现在卡上）',
     /1200/.test(cards2[0] ? cards2[0].textContent : ''), true);
   check('统计条正常显示（无「加载失败」）',
