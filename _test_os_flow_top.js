@@ -83,6 +83,26 @@ check('磁盘调度数值锚点正确', disk && ['498', '55.3', '282', '31.33', 
   .every(k => disk.items.some(i => i.order.includes(k))), true);
 check('SSTF 不误写 SCAN 数值', disk && !disk.items.find(i => i.n.includes('SSTF')).order.includes('282'), true);
 
+const fileGroup = flow.groups.find(g => g.name.startsWith('7 · 文件与 I/O'));
+check('文件与 I/O 组含 18 张（新增 close / 共享）', fileGroup && fileGroup.items.length, 18);
+const closeCard = fileGroup && fileGroup.items.find(i => i.n.startsWith('close()'));
+const shareCard = fileGroup && fileGroup.items.find(i => i.n.startsWith('文件共享'));
+check('close 卡节号与正文', [closeCard && closeCard.sec, !!closeCard && !!closeCard.body], ['4.2.7', true]);
+check('close 十步关键锚点',
+  ['trap 入核', 'fd 被释放', '引用计数 −1', 'fsync()', 'unlink 仍打开', '最后一个进程 close 后才真正回收']
+    .every(k => closeCard.body.includes(k)), true);
+check('close 区分三种计数',
+  ['系统表项引用计数', '链接计数 count', '内存 inode i_count']
+    .every(k => closeCard.body.includes(k)), true);
+check('共享卡节号与正文', [shareCard && shareCard.sec, !!shareCard && !!shareCard.body], ['4.2.8', true]);
+check('共享卡区分硬链接与符号链接',
+  ['同一个 inode 号', '链接计数 count 由 1 变 2', '独立 inode', 'count 不变', '悬空']
+    .every(k => shareCard.body.includes(k)), true);
+check('open 卡明确另一套口径以王道为准',
+  open8.body.includes('王道教材把读/写指针与访问模式放进程表项'), true);
+check('生成器含 close / 共享说明卡',
+  gen.includes('close() 十步完整流程') && gen.includes('文件共享：硬链接 vs 符号链接'), true);
+
 const indexHtml = read('pwa/index.html');
 check('主页 OS 入口为流程图', indexHtml.includes('🔀 流程图'), true);
 check('主页 OS 入口指向 map.html?subject=os',
