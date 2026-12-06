@@ -43,16 +43,21 @@ SKIP = (
 
 
 def clean(s):
-    s = re.sub(r'[\x00-\x08\x0b\x0c\x0e-\x1f]', '', s)
+    # 0x90 等 C1 控制字符在 PDF 里是装饰项目符号（•  \x90），一并按控制字符清掉
+    s = re.sub(r'[\x00-\x08\x0b\x0c\x0e-\x1f\x7f-\x9f]', '', s)
     return s.replace('\u2060', '').replace('\ufeff', '').strip()
 
 
 def header(s):
     if not s:
         return True
+    # 装饰项目符号行（•  \x90 清控制符后剩 •）
+    if s in ('•', '·', '▪', '●') or re.fullmatch(r'[•·▪●\s]+', s):
+        return True
     if re.match(r'^第\s*\d+\s*页', s):
         return True
-    if re.match(r'^第\s*1[～~]\s*40\s*题', s):
+    # 分节引导语：第1～40题 / 第41～47题 共N分 请写出…（上一题选项尾巴混入）
+    if re.match(r'^第\s*\d+\s*[～~]\s*\d+\s*题', s):
         return True
     return any(s.startswith(x) for x in SKIP)
 
@@ -147,10 +152,30 @@ CJK = re.compile(r'[\u3400-\u9fff，。；：、？！“”‘’（）【】�
 
 
 def join_cjk_breaks(html):
-    """中文之间的 PDF 视觉换行合并，列举项/公式边界的换行保留。"""
+    """PDF 视觉换行合并：中文之间、数字/单位/版本号/英文缩写内部拼回。
+
+    保留列举项换行（Ⅰ Ⅱ Ⅲ、① ② ③、（1）（2））与段落边界。
+    """
+    # 分数括号整体先拼回：（<br/>3<br/>分）→（3 分）
+    html = re.sub(r'[（(]\s*<br/>\s*(\d+)\s*<br/>\s*分', r'（\1 分', html)
+
+    # 列举项/分段右边界：这些 <br/> 必须保留
+    KEEP_BREAK = re.compile(r'^(?:[（(]\s*\d\s*[）)]|[①②③④⑤⑥⑦⑧⑨⑩]|[ⅠⅡⅢⅣⅤⅥ])')
+
     def repl(m):
         a, b = m.group(1), m.group(2)
+        if KEEP_BREAK.match(b):
+            return m.group(0)
         if CJK.fullmatch(a) and CJK.fullmatch(b):
+            return a + b
+        # 数字 / 单位、版本号、英文缩写被切断：24<br/>kb/s、HTTP/<br/>1. 1
+        if re.fullmatch(r'[\dA-Za-z/]', a) and re.fullmatch(r'[\dA-Za-z./]', b):
+            # 但保留中文/标点右侧的边界（a 是纯 ASCII、b 是纯 ASCII 才拼）
+            return a + b
+        # 中文 / 半角数字或字母：H<br/>与、0<br/>开始、D、<br/>A
+        if CJK.fullmatch(a) and re.fullmatch(r'[A-Za-z0-9]', b):
+            return a + b
+        if re.fullmatch(r'[A-Za-z0-9]', a) and CJK.fullmatch(b):
             return a + b
         return m.group(0)
     while True:
@@ -160,11 +185,37 @@ def join_cjk_breaks(html):
         html = new
 
 
+CODE_KW = re.compile(
+    r'^\s*(?:for|if|while|int|void|return|typedef|struct|#include|do|else|switch|case|char|float|double)\b'
+    r'|^\s*(?:I\d+\s*[:：]|loop\s*:|DNode\s+\*)'
+    r'|^\s*(?:addi|subi|store|load|add|sub|mul|div|bne|beq|jal|lw|sw|lui|ori|and|or|xor|slt|nop|j)\b'
+    r'|^\s*[A-Za-z_]\w*\s+\*?\w*\s*(?:=|\[|\()'
+    r'|^\s*[A-Za-z_]\w*\s+\w+\s*;|^\s*\}'
+)
+CODE_MARK = re.compile(r'//|/\*|\*/|←|<-\s|\bNULL\b')
+
+
 def is_code(ln):
-    return bool(re.search(
-        r'(?<![A-Za-z\u3400-\u9fff])(for|if|while|int|void|return|typedef|struct|#include|do|else|switch|case)\b'
-        r'|[{};]|//|/\*|->|←|<-|\blui\b|\bori\b|\blw\b|\bsw\b|\bbeq\b|\bbne\b|\bj\b|\bjal\b',
-        ln))
+    """代码行判定：中文主导的一律是题干/说明，不进 pre。
+
+    PDF 把 C 语句、汇编 RTL、中文题干都拆成单行；旧的 `[{};]|->|←` 规则
+    会把「设扩容前T->m=…」「有向图G 的顶点集为{…}」这类中文说明误判成代码，
+    造成题干被 <p>/<pre> 撕碎。这里改成：中文占比高即文本；否则需命中
+    C/汇编语句特征（关键字开头、注释、RTL 箭头、赋值语句、右花括号）。
+    """
+    # 注释行（即便含中文）属于代码块：/*...*/ 与 // 开头
+    if re.fullmatch(r'\s*/\*.*\*/\s*', ln) or ln.lstrip().startswith('//'):
+        return True
+    han = len(re.findall(r'[\u3400-\u9fff]', ln))
+    total = len(re.sub(r'\s', '', ln)) or 1
+    if han / total >= 0.25:  # 中文主导 → 题干/说明
+        return False
+    # 纯寄存器/内存操作数行（R3, R4, R5 / 0(R2)）——汇编指令的续行
+    if re.fullmatch(r'\s*(?:R\d+\s*,?\s*)+[-\dA-Za-z()\[\]]*\s*', ln) and re.search(r'R\d', ln):
+        return True
+    if CODE_KW.search(ln) or CODE_MARK.search(ln):
+        return True
+    return bool(re.search(r'[{};]|->|←|<-', ln))
 
 
 def lines_html(lines, pre=True):

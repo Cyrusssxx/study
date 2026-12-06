@@ -61,5 +61,35 @@ check('列举项 I、II 之间的换行保留', /I、ALU<br\/>II、指令寄存�
 const m2026 = JSON.parse(fs.readFileSync(path.join(DIR, 'zt_2026.json'), 'utf8'));
 check('2026 卷仍保留结构性换行', m2026.items.some(it => /<br\s*\/?>/.test(it.q || '') || /<br\s*\/?>/.test(it.an || '')), true);
 
+// mock9 / mock10 转录污染 + 代码排版回归（2026-12-06）
+const m9 = JSON.parse(fs.readFileSync(path.join(DIR, 'zt_mock9.json'), 'utf8'));
+const m10 = JSON.parse(fs.readFileSync(path.join(DIR, 'zt_mock10.json'), 'utf8'));
+const q40 = m9.items.find(x => x.i === 40);
+check('mock9 Q40 答案仍为 B', q40.a, 'B');
+check('mock9 Q40 选项 D 无分节标题混入', q40.o[3], '70 ms');
+const allText = [m9, m10].flatMap(d => d.items.flatMap(it => [it.q, it.an, it.kp || '', ...it.o])).join('');
+check('两卷无 C1 控制字符（\\x90 装饰符）', /[\x7f-\x9f]/.test(allText), false);
+check('两卷选项无「第41～47题」引导语', /第\s*41\s*[～~]\s*47\s*题/.test([m9, m10].flatMap(d => d.items.flatMap(it => it.o)).join('')), false);
+// 中文说明被误判成代码、代码被拼坏：用「中文进 pre」和「助记符粘连」双重检查
+let cnInPre = 0, glued = 0;
+for (const d of [m9, m10]) for (const it of d.items) {
+  for (const m of String(it.q).matchAll(/<pre[^>]*>([\s\S]*?)<\/pre>/g)) {
+    const plain = m[1].replace(/<[^>]+>/g, '');
+    // 代码块里允许 C 注释含中文（/* … */ 或 // …），但不允许整段中文题干
+    const stripped = plain.replace(/\/\*[\s\S]*?\*\//g, '').replace(/^\/\/.*$/gm, '');
+    if ((stripped.match(/[\u4e00-\u9fff]/g) || []).length > 8) cnInPre++;
+  }
+  if (/(?:load|add|sub|bne|addi|store|loop)[A-Z(\d]/.test(it.q)) glued++;
+}
+check('无整段中文题干被包进 pre', cnInPre, 0);
+check('无汇编助记符被拼坏（loadR1 / addR3）', glued, 0);
+check('mock9 Q20 代码段完整（I1 load 到 I5 add）',
+  /I1：load R1, 0\(R2\)/.test(m9.items[19].q) && /I5：add[\s\S]*R8, R7, R3/.test(m9.items[19].q), true);
+check('mock10 Q44 代码段完整（loop → bne → add）',
+  /loop: add[\s\S]*bne[\s\S]*R1, R0, loop[\s\S]*add[\s\S]*R5, R3, R6/.test(m10.items[43].q), true);
+check('mock10 Q2/Q7 中文题干未被撕进 pre',
+  !/<pre[^>]*>[^<]*与后继/.test(m10.items[1].q) && !/<pre[^>]*>[^<]*有向图G/.test(m10.items[6].q), true);
+check('mock10 Q43 分数括号不拆行（（3 分））', /（3 分）/.test(m10.items[42].q), true);
+
 console.log(`\nPASS ${pass} / FAIL ${fail}`);
 process.exit(fail ? 1 : 0);

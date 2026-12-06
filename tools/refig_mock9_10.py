@@ -196,8 +196,11 @@ def crop_figs(vol):
 
 
 def strip_stale(s):
-    s = re.sub(r'[\x00-\x08\x0b\x0c\x0e-\x1f]', '', s)
-    s = re.sub(r'\s*•\s*$', '', s).strip()
+    # 0x90 等 C1 控制字符是 PDF 装饰项目符号，连同末尾的 • 一起清
+    s = re.sub(r'[\x00-\x08\x0b\x0c\x0e-\x1f\x7f-\x9f]', '', s)
+    s = re.sub(r'\s*(?:[•·▪●]|<br/>\s*[•·▪●])\s*$', '', s).strip()
+    # 上一题选项尾巴混入的分节引导语（第41～47题 共70分…）
+    s = re.sub(r'(?:<br/>)?\s*第\s*\d+\s*[～~]\s*\d+\s*题[^\n]*$', '', s).strip()
     return s
 
 
