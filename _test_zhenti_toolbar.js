@@ -81,14 +81,14 @@ check('三类按钮都带 data-toggle 标记',
   ['ans', 'note', 'kp'].every(k => JS.includes(`data-toggle="${k}"`)), true);
 check('答案 / 笔记走原地 setCardPanel（开 true / 关 false / 三态用 opening）',
   (JS.match(/setCardPanel\(iid, '(ans|note)', (true|false|opening)\)/g) || []).length, 2);
-// 2026-11-11 考点分析常驻：面板默认就在，toggle 只需「收起 / 恢复」一次调用
-check('考点分析常驻 toggle 走 setCardPanel(iid, kp, !closing)',
-  (JS.match(/setCardPanel\(iid, 'kp', !closing\)/g) || []).length, 1);
+// 2026-12-07 考点分析默认收起：toggle 在「展开 / 收起」间切换
+check('考点分析 toggle 走 setCardPanel(iid, kp, opening)',
+  (JS.match(/setCardPanel\(iid, 'kp', opening\)/g) || []).length, 1);
 check('展开后只同步按钮、不重绘整卡（ans / note / kp 各一处）',
   (JS.match(/syncToggleBtns\(iid\);/g) || []).length, 3);
-check('考点分析常驻：不再按收藏门控、不再走 /api/kp',
+check('考点分析默认收起：不再按收藏门控、不再走 /api/kp',
   !/api\/kp/.test(JS.replace(/\/\*[\s\S]*?\*\//g, '')) && /function kpTextOf\(iid\)/.test(JS)
-  && /localStorage\.setItem\('zhentiKpClosed'/.test(JS), true);
+  && /localStorage\.setItem\('zhentiKpOpen'/.test(JS), true);
 // 三个展开函数内部不得再出现 refreshCard：整卡重绘 = 题图退回占位 = 按钮跳一下
 function fnBody(name) {
   const start = JS.indexOf('function ' + name);

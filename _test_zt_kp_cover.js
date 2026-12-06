@@ -91,8 +91,8 @@ check('kpTextOf 四级取数：kpCache → 卷自带kp → BANK_KP → ZT_KP',
   /function kpTextOf\(iid\)/.test(ZT) && /if \(f && f\.kp\) return f\.kp/.test(ZT)
   && /if \(BANK_KP\[iid\]\) return BANK_KP\[iid\]/.test(ZT)
   && /if \(ZT_KP\[iid\]\) return ZT_KP\[iid\]/.test(ZT), true);
-check('常驻面板默认展开（只按 kpClosed 收起；大题仅卷自带 kp 才给入口）',
-  /if \(state\.kpClosed\.has\(f\.iid\)\) return ''/.test(ZT)
+check('面板默认收起（只按 kpOpen 展开；大题仅卷自带 kp 才给入口）',
+  /if \(!state\.kpOpen\.has\(f\.iid\)\) return ''/.test(ZT)
   && /if \(f\.group !== 'choice' && !\(f\.kp \|\| state\.kpCache\[f\.iid\]\)\) return ''/.test(ZT), true);
 check('init 时并行加载 zt_kp.json', /loadKpTable\(\), loadZtKp\(\)/.test(ZT), true);
 const SW = fs.readFileSync(path.join(ROOT, 'pwa/sw.js'), 'utf8');

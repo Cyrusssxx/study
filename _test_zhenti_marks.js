@@ -5,8 +5,8 @@
 // 关键约束（本测试锁定）：
 //   ① 「不熟 / 不会」：所有题都有（映射题/无映射选择题/大题），2026-11-26 起模拟卷选择题也接入；
 //      标记写 IndexedDB，按本页 iid 存；合成 id 不进抽题池（isBankQid 排除）
-//   ② 考点分析「常驻」（2026-11-11 用户要求）：选择题默认展开、不再要求先收藏，
-//      按钮只用于收起；收起状态按题存 localStorage('zhentiKpClosed')
+//   ② 考点分析默认收起（2026-12-07 用户要求）：选择题有按钮但不渲染面板，点了才展开，
+//      展开状态按题存 localStorage('zhentiKpOpen')
 //   ③ 考点分析含「答案 X」，**做题模式（examMode）下必须整块隐藏**
 //   ④ 数据来源：映射题取题库 kp_analysis（随知识点入口那次拉取一起收下），
 //      未映射选择题取 data/zt_kp.json；两者都不再走 /api/kp
@@ -111,19 +111,34 @@ const OS_BANK = {
   check('大题有 2 个标记按钮（不熟/不会）',
     c3 ? c3.querySelectorAll('.mark-btn').length : -1, 2);
 
-  console.log('\n--- 三、考点分析：选择题常驻（默认展开，做题模式隐藏） ---');
+  console.log('\n--- 三、考点分析：默认收起、点开才显示（做题模式隐藏） ---');
   const kpBtn = c => [...c.querySelectorAll('.btn-explanation')].find(b => /考点分析/.test(b.textContent));
   const kpPanel = iid => card(iid) ? card(iid).querySelector('.kp-panel') : null;
-  // 2026-11-11 用户要求「选择题的考点分析搞成常驻」：不再要求先收藏，也不再需要点开
-  check('未收藏也有「考点分析」按钮（常驻）', !!kpBtn(card('os_0001')), true);
-  check('默认就展开出 kp-panel', !!kpPanel('os_0001'), true);
-  check('面板内容来自题库 kp_analysis（题库异步到位后回填）',
+  // 2026-12-07 用户要求「不默认显示考点分析」：按钮在，但面板默认不渲染
+  check('未收藏也有「考点分析」按钮', !!kpBtn(card('os_0001')), true);
+  check('默认不渲染 kp-panel', !!kpPanel('os_0001'), false);
+  check('按钮默认 ▾（收起态）', /▾/.test(kpBtn(card('os_0001')).textContent), true);
+  check('未映射的选择题也不默认显示', !!kpPanel('os_zt2020_2'), false);
+  check('大题不给考点分析入口', !!kpPanel('os_zt2020_3'), false);
+
+  // 点开：面板内容来自题库 kp_analysis（题库异步到位后回填）
+  kpBtn(card('os_0001')).click();
+  await sleep(150);
+  check('点开后出现 kp-panel', !!kpPanel('os_0001'), true);
+  check('面板内容来自题库 kp_analysis',
     /测试考点内容/.test((kpPanel('os_0001') || {}).innerHTML || ''), true);
-  check('按钮默认 ▴（展开态）', /▴/.test(kpBtn(card('os_0001')).textContent), true);
-  check('未映射的选择题也常驻（数据来自 data/zt_kp.json）', !!kpPanel('os_zt2020_2'), true);
+  check('按钮变 ▴（展开态）', /▴/.test(kpBtn(card('os_0001')).textContent), true);
+  kpBtn(card('os_0001')).click();  // 收起回初始态，便于后面做题模式断言
+  await sleep(150);
+
+  // 未映射题点开：数据来自 data/zt_kp.json
+  kpBtn(card('os_zt2020_2')).click();
+  await sleep(150);
+  check('未映射题点开后显示面板', !!kpPanel('os_zt2020_2'), true);
   check('未映射题面板内容来自 zt_kp.json',
     /未映射题考点/.test((kpPanel('os_zt2020_2') || {}).innerHTML || ''), true);
-  check('大题不常驻考点分析（走知识点跳转）', !!kpPanel('os_zt2020_3'), false);
+  kpBtn(card('os_zt2020_2')).click();
+  await sleep(150);
 
   // 考点分析写明答案 → 做题模式必须整块隐藏
   await w.toggleExamMode();
@@ -132,7 +147,8 @@ const OS_BANK = {
   check('做题模式下无 kp-panel', !!kpPanel('os_0001'), false);
   await w.toggleExamMode();
   await sleep(250);
-  check('退出做题模式后恢复常驻', !!kpBtn(card('os_0001')) && !!kpPanel('os_0001'), true);
+  check('退出做题模式后按钮仍在、面板仍默认收起',
+    !!kpBtn(card('os_0001')) && !kpPanel('os_0001'), true);
 
   console.log('\n--- 四、点「不熟」写入标记库并变色 ---');
   const unBtn = [...card('os_0001').querySelectorAll('.mark-btn')].find(b => /不熟/.test(b.textContent));
@@ -144,21 +160,23 @@ const OS_BANK = {
   const unBtn2 = [...card('os_0001').querySelectorAll('.mark-btn')].find(b => /不熟/.test(b.textContent));
   check('按钮变为已标记样式', unBtn2.classList.contains('mark-unfamiliar'), true);
 
-  console.log('\n--- 五、常驻面板可收起 / 再展开，收起状态按题记住 ---');
+  console.log('\n--- 五、面板点开 / 再收起，展开状态按题记住 ---');
   kpBtn(card('os_0001')).click();
   await sleep(150);
-  check('点一次收起面板', !!kpPanel('os_0001'), false);
-  check('按钮变 ▾', /▾/.test(kpBtn(card('os_0001')).textContent), true);
-  check('收起状态写入 localStorage(zhentiKpClosed)',
-    JSON.parse(w.localStorage.getItem('zhentiKpClosed') || '[]').includes('os_0001'), true);
+  check('点一次展开面板', !!kpPanel('os_0001'), true);
+  check('按钮变 ▴', /▴/.test(kpBtn(card('os_0001')).textContent), true);
+  check('展开状态写入 localStorage(zhentiKpOpen)',
+    JSON.parse(w.localStorage.getItem('zhentiKpOpen') || '[]').includes('os_0001'), true);
 
   kpBtn(card('os_0001')).click();
   await sleep(150);
-  check('再点展开回来', !!kpPanel('os_0001'), true);
-  check('展开后内容仍在（走缓存，不重新请求）',
+  check('再点收起', !!kpPanel('os_0001'), false);
+  check('收起后 localStorage 里已移除',
+    JSON.parse(w.localStorage.getItem('zhentiKpOpen') || '[]').includes('os_0001'), false);
+  kpBtn(card('os_0001')).click();   // 恢复展开，给后面收藏解耦断言用
+  await sleep(150);
+  check('重开后内容仍在（走缓存，不重新请求）',
     /测试考点内容/.test((kpPanel('os_0001') || {}).innerHTML || ''), true);
-  check('展开后 localStorage 里已移除',
-    JSON.parse(w.localStorage.getItem('zhentiKpClosed') || '[]').includes('os_0001'), false);
 
   console.log('\n--- 五之一、收藏与考点分析解耦 ---');
   const star = card('os_0001').querySelector('.btn-icon');
@@ -181,11 +199,11 @@ const OS_BANK = {
   await sleep(250);
   check('大题「不会」写入 dontknow 表',
     (await w.dbAll('dontknow')).some(r => r.question_id === 'os_zt2020_3'), true);
-  check('大题卡按钮变红样式',
+  check('大题卡按钮变不会样式',
     bigBtn('不会').classList.contains('mark-dontknow'), true);
-  check('右侧题号 + dk（标红）', fqOf('os_zt2020_3').classList.contains('dk'), true);
+  check('右侧题号 + dk（标紫，与做错红区分）', fqOf('os_zt2020_3').classList.contains('dk'), true);
   check('题号 title 标注「不会」', /不会/.test(fqOf('os_zt2020_3').title), true);
-  // 互斥：再点「不熟」→ 不会自动清掉，题号由红转黄
+  // 互斥：再点「不熟」→ 不会自动清掉，题号由紫转黄
   bigBtn('不熟').click();
   await sleep(250);
   check('互斥：不熟清掉不会', (await w.dbAll('dontknow')).some(r => r.question_id === 'os_zt2020_3'), false);

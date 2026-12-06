@@ -29,8 +29,8 @@
         favSet: new Set(),
         unfamSet: new Set(),        // 不熟标记
         dontknowSet: new Set(),     // 不会标记
-        // 考点分析「常驻」：选择题默认展开显示，用户手动收起后记住（存的是「收起了哪些」）
-        kpClosed: new Set(JSON.parse(localStorage.getItem('zhentiKpClosed') || '[]')),
+        // 考点分析：默认收起，用户手动展开后记住（存的是「展开了哪些」）
+        kpOpen: new Set(JSON.parse(localStorage.getItem('zhentiKpOpen') || '[]')),
         kpCache: {},                // iid -> 考点分析 HTML（覆盖值，优先级高于题库/zt_kp.json）
         poolMap: {},                // iid -> { kind, mastered } 错题池成员（redo 表）
         noteMap: {},
@@ -493,14 +493,12 @@
             <button class="mark-btn ${un ? 'mark-unfamiliar' : ''}" onclick="toggleMarkZt('unfamiliar','${f.iid}')"
                 title="${un ? '取消「不熟」标记' : '标记为不熟（右侧题号标黄）'}">不熟</button>
             <button class="mark-btn ${dk ? 'mark-dontknow' : ''}" onclick="toggleMarkZt('dontknow','${f.iid}')"
-                title="${dk ? '取消「不会」标记' : '标记为不会（右侧题号标红）'}">不会</button>
+                title="${dk ? '取消「不会」标记' : '标记为不会（右侧题号标紫）'}">不会</button>
         </span>`;
     }
-    /* ---------------- 考点分析：选择题常驻 ----------------
-     * 2026-11-11 用户要求「zhenti 选择题的考点分析也搞成常驻」：
-     *   · 旧实现要「先收藏 + 再点按钮」才显示，未映射的选择题根本没有入口；
-     *   · 现在选择题一律常驻展开，按钮只用来收起/再展开，收起状态按题记在
-     *     localStorage('zhentiKpClosed')，换卷/刷新后保持。
+    /* ---------------- 考点分析：默认收起，按需展开 ----------------
+     * 2026-12-07 用户要求「不默认显示考点分析」：面板默认不渲染，点按钮才展开，
+     *   展开状态按题记在 localStorage('zhentiKpOpen')，换卷/刷新后保持。
      * 数据来源两档（都不再过 /api/kp，避免整本题库二次解析）：
      *   ① 映射题 —— 本页 warmKpLinks() 为了知识点入口本来就会加载 data/<sub>.json，
      *      顺手把 kp_analysis 收进 BANK_KP 复用；
@@ -510,9 +508,9 @@
         if (state.examMode) return '';
         // 选择题一律可开（走题库/zt_kp.json，含异步回填）；大题仅在卷自带 kp 时给入口
         if (f.group !== 'choice' && !(f.kp || state.kpCache[f.iid])) return '';
-        const closed = state.kpClosed.has(f.iid);
-        return `<button class="btn-explanation${closed ? '' : ' active'}" data-toggle="kp" onclick="toggleKpZt('${f.iid}')"
-            title="考点定位 + 本题判定链 + 易错点（默认常驻，可收起）">考点分析 ${closed ? '▾' : '▴'}</button>`;
+        const open = state.kpOpen.has(f.iid);
+        return `<button class="btn-explanation${open ? ' active' : ''}" data-toggle="kp" onclick="toggleKpZt('${f.iid}')"
+            title="考点定位 + 本题判定链 + 易错点（默认收起，点开查看）">考点分析 ${open ? '▴' : '▾'}</button>`;
     }
 
     // 四道数据来源合成一道：本地覆盖 → 卷自带（模拟卷 item.kp）→ 题库 → zt_kp.json
@@ -534,7 +532,7 @@
     function kpPanelHtml(f) {
         if (state.examMode) return '';
         if (f.group !== 'choice' && !(f.kp || state.kpCache[f.iid])) return '';
-        if (state.kpClosed.has(f.iid)) return '';     // 用户自己收起的
+        if (!state.kpOpen.has(f.iid)) return '';      // 默认收起，只有用户展开过的才渲染
         return kpBodyHtml(f);
     }
 
@@ -889,7 +887,7 @@
         }
         const bK = q('kp');
         if (bK) {
-            const open = !state.kpClosed.has(iid);     // 常驻：默认展开，active 表示当前可见
+            const open = state.kpOpen.has(iid);        // 默认收起，active 表示用户已展开
             bK.classList.toggle('active', open);
             bK.textContent = '考点分析 ' + (open ? '▴' : '▾');
         }
@@ -1184,12 +1182,12 @@
         showZtTip._t = setTimeout(() => el.classList.remove('show'), 2200);
     }
 
-    // 考点分析常驻：按钮只负责「收起 / 再展开」，收起状态按题记住
+    // 考点分析默认收起：按钮负责「展开 / 再收起」，展开状态按题记住
     function toggleKpZt(iid) {
-        const closing = !state.kpClosed.has(iid);
-        if (closing) state.kpClosed.add(iid); else state.kpClosed.delete(iid);
-        localStorage.setItem('zhentiKpClosed', JSON.stringify([...state.kpClosed]));
-        setCardPanel(iid, 'kp', !closing);
+        const opening = !state.kpOpen.has(iid);
+        if (opening) state.kpOpen.add(iid); else state.kpOpen.delete(iid);
+        localStorage.setItem('zhentiKpOpen', JSON.stringify([...state.kpOpen]));
+        setCardPanel(iid, 'kp', opening);
         syncToggleBtns(iid);
     }
 
@@ -1658,13 +1656,14 @@
             else if (state.examMode && state.pending[it.iid]) cls += ' picked';
             if (state.favSet.has(it.iid)) cls += ' fav';   // 收藏：右缘橙条
             // 不熟 / 不会：主观标记，任何时候都显示（做题模式也显示——它是复习靶子，不是作答记录）。
-            // 放在 ok/bad/picked 之后加，样式上压过对错色；不会=红，不熟=黄，两者互斥。
+            // 放在 ok/bad/picked 之后加，样式上压过对错色；不会=紫，不熟=黄，两者互斥。
             const un = state.unfamSet.has(it.iid), dk = state.dontknowSet.has(it.iid);
             if (un) cls += ' un';
             if (dk) cls += ' dk';
             const subjName = (typeof SUBJECTS !== 'undefined' && it.sid && SUBJECTS[it.sid]) ? SUBJECTS[it.sid].name : '';
             html += `<a class="${cls}" data-iid="${it.iid}" data-i="${it.i}" onclick="gotoQ('${it.iid}')" `
                 + `title="第 ${it.i} 题${subjName ? ' · ' + subjName : ''}${state.favSet.has(it.iid) ? ' · 已收藏' : ''}`
+                + `${!state.examMode && st && !st.is_correct && it.group === 'choice' ? ' · 做错' : ''}`
                 + `${un ? ' · 不熟' : ''}${dk ? ' · 不会' : ''}">${it.i}</a>`;
         }
         $('fqList').innerHTML = html;
