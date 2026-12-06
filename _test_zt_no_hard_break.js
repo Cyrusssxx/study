@@ -91,5 +91,16 @@ check('mock10 Q2/Q7 中文题干未被撕进 pre',
   !/<pre[^>]*>[^<]*与后继/.test(m10.items[1].q) && !/<pre[^>]*>[^<]*有向图G/.test(m10.items[6].q), true);
 check('mock10 Q43 分数括号不拆行（（3 分））', /（3 分）/.test(m10.items[42].q), true);
 
+// 注释贴行 + 小问换行（2026-12-06 第二轮）
+check('mock9 Q20 注释贴指令末尾', /I2：add R3, R4, R5\s+\/\/ R3 ←R4 \+ R5/.test(m9.items[19].q), true);
+check('mock9 Q41 C 结构注释贴字段末尾', /HashNode \*\*bucket;\s+\/\* 桶头指针数组\*\//.test(m9.items[40].q), true);
+check('mock10 Q44 注释贴指令末尾', /loop: add R3, R3, R4\s+\/\/ R3 ←R3 \+ R4/.test(m10.items[43].q), true);
+check('mock10 Q20 汇编续行拼回', /I2: add R3, R1, R4/.test(m10.items[19].q), true);
+check('mock10 Q41 小问（1）（2）（3）分行',
+  /（4 分）<br\/>（2）/.test(m10.items[40].q) && /（7 分）<br\/>（3）/.test(m10.items[40].q), true);
+check('mock10 Q44 小问分行', /（3 分）<br\/>（2）/.test(m10.items[43].q), true);
+check('mock9 Q41 小问分行', /（4 分）<br\/>（2）/.test(m9.items[40].q), true);
+check('无哨兵 <KEEP> 泄露', /&lt;KEEP&gt;|<KEEP>/.test(allText), false);
+
 console.log(`\nPASS ${pass} / FAIL ${fail}`);
 process.exit(fail ? 1 : 0);

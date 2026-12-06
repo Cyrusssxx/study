@@ -89,6 +89,15 @@ check('打开图片时初始 scale 用 INITIAL_SCALE', /scale = INITIAL_SCALE; t
 check('工具栏初始显示 140%（由 INITIAL_SCALE 计算，不写死）',
     /zoomLabel\.textContent = Math\.round\(INITIAL_SCALE \* 100\)/.test(js), true);
 check('1:1 重置仍回 100%（按钮语义不变）', /function reset\(\)\s*\{\s*scale = 1;/.test(js), true);
+check('页面级覆盖入口存在（不写死 1.4，真题页可设 1.1）',
+  /window\.LIGHTBOX_INITIAL_SCALE/.test(js) && /INITIAL_SCALE = window\.LIGHTBOX_INITIAL_SCALE/.test(js), true);
+check('覆盖值有上下界保护', /LIGHTBOX_INITIAL_SCALE >= MIN_SCALE && window\.LIGHTBOX_INITIAL_SCALE <= MAX_SCALE/.test(js), true);
+const ztHtml = read('pwa/zhenti.html');
+check('真题页在引入 lightbox 前设 110%',
+  ztHtml.indexOf('window.LIGHTBOX_INITIAL_SCALE = 1.1') >= 0 &&
+  ztHtml.indexOf('window.LIGHTBOX_INITIAL_SCALE = 1.1') < ztHtml.indexOf('src="js/lightbox.js"'), true);
+check('其它页面未设覆盖（默认 140% 不变）',
+  ['notes.html', 'figs.html', 'dati.html', 'map.html'].every(f => !/LIGHTBOX_INITIAL_SCALE/.test(read('pwa/' + f))), true);
 
 /* ---------- 7. 讲义内联结构图（struct-fig）点击放大 ---------- */
 const commonJs = read('pwa/js/common.js');

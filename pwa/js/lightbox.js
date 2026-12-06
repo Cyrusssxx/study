@@ -23,7 +23,13 @@
     'use strict';
 
     var MIN_SCALE = 0.2, MAX_SCALE = 8;
-    var INITIAL_SCALE = 1.4;            // 点开图片时默认放大到 140%（矢量图更清晰、细节更易读）
+    var INITIAL_SCALE = 1.4;            // 全站默认 140%（矢量图更清晰、细节更易读）
+    // 页面级覆盖：真题页图偏大，110% 已够读；在引入本脚本前设 window.LIGHTBOX_INITIAL_SCALE。
+    // 只影响点开瞬间的倍率，1:1 重置、滚轮缩放、图集切图语义全部不变。
+    if (typeof window.LIGHTBOX_INITIAL_SCALE === 'number' &&
+        window.LIGHTBOX_INITIAL_SCALE >= MIN_SCALE && window.LIGHTBOX_INITIAL_SCALE <= MAX_SCALE) {
+        INITIAL_SCALE = window.LIGHTBOX_INITIAL_SCALE;
+    }
     var scale = INITIAL_SCALE, tx = 0, ty = 0;
     var baseW = 0, baseH = 0;          // scale = 1 时的基准显示尺寸（由 CSS 适配舞台后量得）
     var box = null, imgEl = null, zoomLabel = null;

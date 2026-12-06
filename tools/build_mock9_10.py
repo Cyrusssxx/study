@@ -159,6 +159,10 @@ def join_cjk_breaks(html):
     # 分数括号整体先拼回：（<br/>3<br/>分）→（3 分）
     html = re.sub(r'[（(]\s*<br/>\s*(\d+)\s*<br/>\s*分', r'（\1 分', html)
 
+    # 小问边界先加哨兵：（4 分）<br/>（2）→（4 分）<KEEP>（2），避免被通用合并吞掉
+    html = re.sub(r'(分）)\s*<br/>\s*(?=[（(]\s*\d\s*[）)])', r'\1<KEEP>', html)
+    html = re.sub(r'(。)\s*<br/>\s*(?=[（(]\s*\d\s*[）)])', r'\1<KEEP>', html)
+
     # 列举项/分段右边界：这些 <br/> 必须保留
     KEEP_BREAK = re.compile(r'^(?:[（(]\s*\d\s*[）)]|[①②③④⑤⑥⑦⑧⑨⑩]|[ⅠⅡⅢⅣⅤⅥ])')
 
@@ -181,7 +185,7 @@ def join_cjk_breaks(html):
     while True:
         new = re.sub(r'(.)\s*<br/>\s*(.)', repl, html)
         if new == html:
-            return html
+            return html.replace('<KEEP>', '<br/>')
         html = new
 
 
@@ -218,6 +222,30 @@ def is_code(ln):
     return bool(re.search(r'[{};]|->|←|<-', ln))
 
 
+def tidy_code_block(lines):
+    """代码段规整：注释贴回对应源码行末尾；PDF 拆开的操作数续行拼回。
+
+    PDF 文字层把「I2: add ←换行→ R3, R4, R5 ←换行→ // R3 ←R4+R5」拆成三行，
+    原卷排版是「I2: add  R3, R4, R5  // R3 ←R4+R5」——注释在指令文字后面。
+    C 结构体里的 `/* 桶头指针数组*/` 同理贴回字段行末尾。
+    """
+    out = []
+    for ln in lines:
+        s = ln.strip()
+        is_comment = s.startswith('//') or re.fullmatch(r'/\*.*\*/', s)
+        if is_comment and out:
+            # 注释跟在被注释行的后面（同排，两空格分隔）
+            out[-1] = out[-1] + '  ' + s
+            continue
+        # 上一条以助记符/标签结尾（I1: load / loop: add / bne），本条是操作数续行
+        if out and re.search(r'\b(?:load|store|add|addi|sub|subi|bne|beq|jal|lw|sw|mul|div)\s*:?$', out[-1], re.I) \
+                and re.fullmatch(r'\s*(?:R\d+\s*,?\s*)+[-\dA-Za-z()\[\]]*\s*', s):
+            out[-1] = out[-1] + ' ' + s
+            continue
+        out.append(s)
+    return out
+
+
 def lines_html(lines, pre=True):
     parts, buf, in_code = [], [], False
     for ln in lines:
@@ -232,15 +260,17 @@ def lines_html(lines, pre=True):
             in_code = True
         if not code and in_code:
             tag = 'pre><code class="language-c"' if pre else 'pre'
-            parts.append('<' + tag + '>' + '\n'.join(esc(x) for x in buf) + '</code></pre>' if pre else '<pre>' + '\n'.join(esc(x) for x in buf) + '</pre>')
+            body = '\n'.join(esc(x) for x in tidy_code_block(buf))
+            parts.append('<' + tag + '>' + body + '</code></pre>' if pre else '<pre>' + body + '</pre>')
             buf = []
             in_code = False
         buf.append(ln)
     if in_code:
+        body = '\n'.join(esc(x) for x in tidy_code_block(buf))
         if pre:
-            parts.append('<pre><code class="language-c">' + '\n'.join(esc(x) for x in buf) + '</code></pre>')
+            parts.append('<pre><code class="language-c">' + body + '</code></pre>')
         else:
-            parts.append('<pre>' + '\n'.join(esc(x) for x in buf) + '</pre>')
+            parts.append('<pre>' + body + '</pre>')
     elif buf:
         parts.append('<p>' + '<br/>'.join(esc(x) for x in buf) + '</p>')
     return join_cjk_breaks('\n'.join(parts))
