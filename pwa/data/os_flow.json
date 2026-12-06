@@ -7,37 +7,37 @@
    "items": [
     {
      "n": "open() 八步完整流程（权限版 · 王道口径）",
-     "order": "trap 入核 → 逐级查目录 → 取 inode 号 → 定位磁盘 inode → 检查内存 inode 并按需读入 → 权限/类型检查 → 建/引用系统表项 → 建进程表项 → 返回 fd",
+     "order": "trap 入核 → 逐级查目录 → 取 inode 号 → 定位磁盘 inode → 检查内存 inode 并按需读入 → [[k:权限/类型检查]] → 建/引用系统表项 → 建进程表项 → [[k:返回 fd]]",
      "sec": "4.2.7",
      "body": "<ol class=\"fl-steps\"><li><b>① 用户进程调用 open()</b>：trap 指令陷入内核，CPU 由用户态 → 内核态。</li><li><b>② 逐级查目录</b>：从根目录（或当前目录）开始逐级查目录项；目录项保存「文件名 → inode 号」。</li><li><b>③ 取 inode 号</b>：从目标目录项里取出索引节点号。</li><li><b>④ 定位磁盘 inode</b>：由 inode 号算出该文件在磁盘 inode 区的位置。</li><li><b>⑤ 检查内存 inode</b>：内存没有 → 把磁盘 inode 读入内存建立内存 inode；已有 → 直接复用并增加<b>内存 inode 引用计数 i_count</b>。它和系统表的「打开计数」是两个计数。</li><li><b>⑥ 检查权限 / 文件类型</b>：按 inode 的权限位 + open 传入的打开方式（只读 / 写入 / 读写）判断是否允许打开；不满足就直接失败返回，不建表项。</li><li><b>⑦ 建 / 引用系统打开文件表项</b>：全系统一张，存磁盘位置、文件大小、访问时间、<b>打开计数</b>；未找到则建项置 1，已存在则 +1。</li><li><b>⑧ 建进程表项并返回 fd</b>：进程表项存读/写指针、访问模式并指向系统表项；返回该项索引，即文件描述符 fd。</li></ol><p class=\"fl-tip\">王道口径：<b>当前读/写指针、打开方式属于进程表项（每进程私有）</b>，不放系统表项。open 只把 FCB/inode 元信息调入内存，不读文件数据块；文件名不进打开文件表，打开后 read/write/lseek/close 全靠 fd。别和 I/O 软件层的「检查合法性」混：那里查请求本身能否执行，这里是进程的文件访问权限。另：有些辅导讲义把「文件偏移量 / 打开方式」画进系统表项，属另一套口径；王道教材把读/写指针与访问模式放进程表项，考试按王道记。</p>"
     },
     {
      "n": "read()/write() 全链路：系统调用 → inode 块指针 → 页缓存 → 驱动 → 落盘",
-     "order": "trap 陷入内核 → 参数/权限检查 → fd 查两级打开文件表得 inode → 文件偏移换算逻辑块号 → inode 块指针得磁盘块号 → 查页缓存 → 设备独立性软件 → 驱动 → 控制器 → 磁盘 I/O → 中断唤醒 → 内核缓冲拷贝到用户 buf → 返回字节数；write 先改页缓存标脏再异步回写。",
+     "order": "trap 陷入内核 → [[k:参数/权限检查]] → fd 查两级打开文件表得 inode → 文件偏移换算逻辑块号 → inode 块指针得磁盘块号 → 查页缓存 → 设备独立性软件 → 驱动 → 控制器 → 磁盘 I/O → 中断唤醒 → 内核缓冲拷贝到用户 buf → 返回字节数；[[w:write 先改页缓存标脏再异步回写]]。",
      "sec": "5.2.6",
      "src": "img/os_fig_read_write_chain.svg"
     },
     {
      "n": "close() 十步完整流程（含 unlink 特例）",
-     "order": "trap 入核 → fd 查进程表 → 删进程表项 → 系统表引用计数−1 → 归零则释放系统表项 → 内存 inode 引用计数−1 → 必要时更新元数据 → 返回；已 unlink 仍打开的文件要等最后一个 close 才回收",
+     "order": "trap 入核 → fd 查进程表 → 删进程表项 → [[k:系统表引用计数−1]] → 归零则释放系统表项 → [[k:内存 inode 引用计数−1]] → 必要时更新元数据 → 返回；[[w:已 unlink 仍打开的文件要等最后一个 close 才回收]]",
      "sec": "4.2.7",
      "body": "<ol class=\"fl-steps\"><li><b>① 调用 close(fd)</b>：trap 入核，传入要关闭的文件描述符。</li><li><b>② 查进程打开文件表</b>：检查 fd 合法、文件处于打开状态，顺表项找到系统打开文件表项。</li><li><b>③ 删进程表项</b>：清除该 fd 对应项，<b>fd 被释放</b>，之后可重新分配。</li><li><b>④ 系统表项引用计数 −1</b>：一个系统表项可被多个 fd 共享。</li><li><b>⑤ 仍被引用则保留</b>：引用计数 &gt; 0 时保留系统表项及它指向的内存 inode。</li><li><b>⑥ 归零则释放系统表项</b>：释放其中保存的偏移量、打开方式，解除与内存 inode 的引用关系。</li><li><b>⑦ 内存 inode 引用计数 −1</b>：仍被引用就保留；无引用则释放，或继续留在 inode 缓存中。</li><li><b>⑧ 必要时更新元数据</b>：文件大小、时间、块信息等之后同步回磁盘；<b>close 本身不保证立即落盘</b>，要立即持久化用 fsync()。</li><li><b>⑨ 已 unlink 仍打开的文件</b>：链接计数虽已为 0，inode 与数据块仍保留；<b>最后一个进程 close 后才真正回收</b>。</li><li><b>⑩ 返回用户态</b>：close 成功返回，CPU 由内核态回到用户态。</li></ol><p class=\"fl-tip\">三个计数别混：<b>系统表项引用计数</b>数的是「这次打开」被几个 fd 共享；<b>磁盘 inode 链接计数 count</b>数的是几个目录项指向它；<b>内存 inode i_count</b>数的是内核里还有多少结构在引用它。close 减系统表引用和 i_count，只有 unlink 才减链接计数。</p>"
     },
     {
      "n": "文件权限六问：纯内核软件机制，硬件不参与",
-     "order": "存在 inode 权限位 → 内核创建时写入 → 内核每次 open/read/write 检查 → 内核态 → 必须走系统调用 → 硬件不参与",
+     "order": "存在 inode 权限位 → 内核创建时写入 → 内核每次 open/read/write 检查 → 内核态 → [[k:必须走系统调用]] → [[w:硬件不参与]]",
      "sec": "4.2.7",
      "body": "<ol class=\"fl-steps\"><li><b>权限存在哪？</b> inode 的权限位（Linux 里字段叫 i_mode；408 只要求知道 inode 存权限、类型等元数据）。</li><li><b>谁设置权限？</b> 内核——创建文件时按传入的 mode 参数写入 inode。</li><li><b>谁检查权限？</b> 内核——每次 open / read / write 时按权限位与打开方式检查。</li><li><b>运行在什么态？</b> 内核态；用户态程序碰不到 inode 本体。</li><li><b>需要系统调用吗？</b> 必须，用户程序无法绕过，只能经 trap 进入内核。</li><li><b>硬件参与吗？</b> <b>不参与</b>——文件权限是纯软件机制。</li></ol><p class=\"fl-tip\">易混对照：内存保护由页表权限位交给 <b>MMU 硬件</b>检查；<b>文件访问权限由内核软件检查</b>。两者不在一个层。</p>"
     },
     {
      "n": "从 open 到落盘：三层贯通全链路总览",
-     "order": "open 路径解析 → inode → fd；mmap 建 VMA、页表置空；首次访问缺页逐页调入；后续页表命中；脏页异步回写落盘。",
+     "order": "open 路径解析 → inode → fd；mmap 建 VMA、页表置空；[[k:首次访问缺页逐页调入]]；后续页表命中；[[k:脏页异步回写落盘]]。",
      "sec": "4.2.7",
      "src": "img/os_fig_open_mmap_chain.svg"
     },
     {
      "n": "首次访问缺页：虚拟内存 + 文件系统 + 磁盘三层时序",
-     "order": "MMU 查页表未命中 → 查 VMA 算文件偏移 → inode 块指针定位盘块 → 页缓存 → 磁盘读入页帧 → 填页表 → 重写标脏。",
+     "order": "[[k:MMU 查页表未命中]] → 查 VMA 算文件偏移 → inode 块指针定位盘块 → 页缓存 → [[k:磁盘读入页帧]] → 填页表 → 重写标脏。",
      "sec": "3.2.2",
      "src": "img/os_fig_mmap_fault_seq.svg"
     }
@@ -48,25 +48,25 @@
    "items": [
     {
      "n": "用户态 ⇄ 内核态切换",
-     "order": "PSW 模式位唯一开关：系统调用/中断陷入内核，IRET 返回用户态",
+     "order": "[[w:PSW 模式位唯一开关]]：系统调用/中断陷入内核，[[k:IRET 返回用户态]]",
      "sec": "1.3.2",
      "src": "img/os_fig_dual_mode.svg"
     },
     {
      "n": "中断/异常返回点",
-     "order": "故障回 i、自陷/外中断回 i+1、终止不返回",
+     "order": "[[k:故障回 i]]、[[k:自陷/外中断回 i+1]]、[[w:终止不返回]]",
      "sec": "1.3.3",
      "src": "img/os_fig_int_type.svg"
     },
     {
      "n": "系统调用四步",
-     "order": "传参 → Trap 陷入 → 查表执行 → IRET 返回",
+     "order": "传参 → Trap 陷入 → [[k:查表执行]] → IRET 返回",
      "sec": "1.3.4",
      "src": "img/os_fig_syscall.svg"
     },
     {
      "n": "操作系统引导流程",
-     "order": "ROM BIOS → 磁盘引导块 → 装入 OS → 初始化 → 用户登录",
+     "order": "ROM BIOS → 磁盘引导块 → [[k:装入 OS]] → 初始化 → 用户登录",
      "sec": "1.5",
      "inline": "<figure class=\"struct-fig boot-fig\" data-fig=\"1\"><svg class=\"struct-svg\" viewBox=\"0 0 660 236\" xmlns=\"http://www.w3.org/2000/svg\"><defs><marker id=\"arrboot\" markerWidth=\"9\" markerHeight=\"9\" refX=\"7\" refY=\"4.5\" orient=\"auto\"><path class=\"arrmarker\" d=\"M0,0 L8,4.5 L0,9 Z\"/></marker></defs><text class=\"boot-title\" x=\"330\" y=\"20\">系统启动的四段接力：每一级只负责把下一级调入内存</text><text class=\"boot-loc\" x=\"96\" y=\"44\">① ROM（主板）</text><text class=\"boot-loc\" x=\"252\" y=\"44\">② 硬盘第 1 扇区</text><text class=\"boot-loc\" x=\"408\" y=\"44\">③ 活动分区首扇区</text><text class=\"boot-loc\" x=\"564\" y=\"44\">④ 内存</text><rect class=\"node\" x=\"30\" y=\"56\" width=\"132\" height=\"86\" rx=\"8\"/><rect class=\"node\" x=\"186\" y=\"56\" width=\"132\" height=\"86\" rx=\"8\"/><rect class=\"node\" x=\"342\" y=\"56\" width=\"132\" height=\"86\" rx=\"8\"/><rect class=\"node\" x=\"498\" y=\"56\" width=\"132\" height=\"86\" rx=\"8\"/><text class=\"txt\" x=\"96\" y=\"86\">ROM 引导程序</text><text class=\"boot-sub\" x=\"96\" y=\"108\">BIOS 自举程序</text><text class=\"boot-sub\" x=\"96\" y=\"126\">读入首扇区</text><text class=\"txt\" x=\"252\" y=\"86\">磁盘引导程序</text><text class=\"boot-sub\" x=\"252\" y=\"108\">MBR 含分区表</text><text class=\"boot-sub\" x=\"252\" y=\"126\">选活动分区</text><text class=\"txt\" x=\"408\" y=\"86\">分区引导程序</text><text class=\"boot-sub\" x=\"408\" y=\"108\">PBR 引导扇区</text><text class=\"boot-sub\" x=\"408\" y=\"126\">引导该分区 OS</text><text class=\"txt\" x=\"564\" y=\"86\">操作系统初始化</text><text class=\"boot-sub\" x=\"564\" y=\"108\">内核接管控制权</text><text class=\"boot-sub\" x=\"564\" y=\"126\">建中断向量表</text><line x1=\"164\" y1=\"99\" x2=\"182\" y2=\"99\" marker-end=\"url(#arrboot)\"/><line x1=\"320\" y1=\"99\" x2=\"338\" y2=\"99\" marker-end=\"url(#arrboot)\"/><line x1=\"476\" y1=\"99\" x2=\"494\" y2=\"99\" marker-end=\"url(#arrboot)\"/><line class=\"boot-div\" x1=\"30\" y1=\"164\" x2=\"630\" y2=\"164\"/><text class=\"boot-sub\" x=\"330\" y=\"186\">① = 七步流程第 1~2 步　② = 第 3 步　③ = 第 4 步　④ = 第 5~7 步</text><text class=\"boot-key\" x=\"330\" y=\"212\">顺序必背：ROM 引导程序 → 磁盘引导程序 → 分区引导程序 → 操作系统初始化程序</text></svg></figure>"
     }
@@ -77,37 +77,37 @@
    "items": [
     {
      "n": "进程五态转换",
-     "order": "创建→就绪→运行；运行↔就绪/阻塞；运行→终止（注意单向箭头）",
+     "order": "创建→就绪→运行；[[k:运行↔就绪/阻塞]]；运行→终止（[[w:注意单向箭头]]）",
      "sec": "2.1.4",
      "src": "img/os_fig_2_2_state.png"
     },
     {
      "n": "创建四步 / 撤销五步",
-     "order": "创建：申请PCB→分配资源→初始化→入就绪队列；撤销：检索→剥夺→释放→级联→回收PCB",
+     "order": "创建：[[k:申请PCB→分配资源→初始化→入就绪队列]]；撤销：检索→剥夺→释放→级联→[[k:回收PCB]]",
      "sec": "2.1.5",
      "src": "img/os_fig_proc_ctrl.svg"
     },
     {
      "n": "进程切换六步",
-     "order": "保存PC/寄存器→更新PCB→选新进程→恢复上下文→切换地址空间→返回用户态",
+     "order": "[[k:保存PC/寄存器]]→更新PCB→选新进程→恢复上下文→[[k:切换地址空间]]→返回用户态",
      "sec": "2.2.4",
      "inline": "<figure class=\"struct-fig ctxsw-fig\" data-fig=\"1\"><svg class=\"struct-svg\" viewBox=\"0 0 720 470\" xmlns=\"http://www.w3.org/2000/svg\"><text class=\"ct-title\" x=\"360\" y=\"30\" text-anchor=\"middle\">进程切换 vs 同进程内线程切换 · 上下文寄存器对比</text><text class=\"ct-sub\" x=\"360\" y=\"52\" text-anchor=\"middle\">唯一区别在 CR3：进程切换必须换页表，同进程线程切换不必</text><rect class=\"ct-th\" x=\"24\" y=\"70\" width=\"180\" height=\"34\" rx=\"6\"/><rect class=\"ct-th\" x=\"212\" y=\"70\" width=\"170\" height=\"34\" rx=\"6\"/><rect class=\"ct-th\" x=\"390\" y=\"70\" width=\"306\" height=\"34\" rx=\"6\"/><text class=\"ct-thtxt\" x=\"114\" y=\"92\" text-anchor=\"middle\">要保存 / 恢复的内容</text><text class=\"ct-thtxt\" x=\"297\" y=\"92\" text-anchor=\"middle\">进程切换</text><text class=\"ct-thtxt\" x=\"543\" y=\"92\" text-anchor=\"middle\">同进程内线程切换</text><rect class=\"ct-row\" x=\"24\" y=\"112\" width=\"672\" height=\"62\" rx=\"6\"/><text class=\"ct-label\" x=\"40\" y=\"137\">Ⅰ. 程序计数器 PC</text><text class=\"ct-note\" x=\"40\" y=\"159\">下一条指令地址 · 两执行流都要跳转</text><rect class=\"ct-badge\" x=\"232\" y=\"127\" width=\"130\" height=\"32\" rx=\"16\"/><text class=\"ct-badgetxt\" x=\"297\" y=\"148\" text-anchor=\"middle\">必须更新</text><rect class=\"ct-badge\" x=\"410\" y=\"127\" width=\"266\" height=\"32\" rx=\"16\"/><text class=\"ct-badgetxt\" x=\"543\" y=\"148\" text-anchor=\"middle\">必须更新</text><rect class=\"ct-row\" x=\"24\" y=\"182\" width=\"672\" height=\"62\" rx=\"6\"/><text class=\"ct-label\" x=\"40\" y=\"207\">Ⅱ. 栈基址寄存器 SP/FP</text><text class=\"ct-note\" x=\"40\" y=\"229\">当前栈顶 / 栈帧 · 各有独立栈，防串栈</text><rect class=\"ct-badge\" x=\"232\" y=\"197\" width=\"130\" height=\"32\" rx=\"16\"/><text class=\"ct-badgetxt\" x=\"297\" y=\"218\" text-anchor=\"middle\">必须更新</text><rect class=\"ct-badge\" x=\"410\" y=\"197\" width=\"266\" height=\"32\" rx=\"16\"/><text class=\"ct-badgetxt\" x=\"543\" y=\"218\" text-anchor=\"middle\">必须更新</text><rect class=\"ct-keyrow\" x=\"24\" y=\"252\" width=\"672\" height=\"70\" rx=\"6\"/><text class=\"ct-keylabel\" x=\"40\" y=\"278\">Ⅲ. 页表基地址寄存器 CR3</text><text class=\"ct-keynote\" x=\"40\" y=\"300\">指向当前页表（地址空间）</text><rect class=\"ct-badgekey\" x=\"232\" y=\"268\" width=\"130\" height=\"36\" rx=\"18\"/><text class=\"ct-badgekeytxt\" x=\"297\" y=\"291\" text-anchor=\"middle\">必须更新</text><rect class=\"ct-badgeno\" x=\"410\" y=\"268\" width=\"266\" height=\"36\" rx=\"18\"/><text class=\"ct-badgenotxt\" x=\"543\" y=\"291\" text-anchor=\"middle\">不需要更新 ✓</text><rect class=\"ct-why\" x=\"24\" y=\"332\" width=\"672\" height=\"52\" rx=\"6\"/><text class=\"ct-whytitle\" x=\"40\" y=\"353\">为什么 PC、SP/FP 都要换，唯有 CR3 不一定？</text><text class=\"ct-whytext\" x=\"40\" y=\"373\">进程 = 不同地址空间 → 页表不同，必须换 CR3（并刷 TLB），同进程线程共享地址空间与页表 → CR3 不变，只换执行流与栈。</text><rect class=\"ct-concl\" x=\"24\" y=\"394\" width=\"672\" height=\"58\" rx=\"6\"/><text class=\"ct-concltxt\" x=\"40\" y=\"418\">核心对比：进程切换 = 换 PC + 换栈 + 换页表（CR3）+ 刷 TLB，开销大。</text><text class=\"ct-concltxt\" x=\"40\" y=\"439\">同进程线程切换 = 换 PC + 换栈，页表不变、不刷 TLB，因此轻量得多。</text></svg></figure>"
     },
     {
      "n": "多级反馈队列",
-     "order": "新进程进1级；用完时间片未完则降级；高优先级可抢占低优先级",
+     "order": "新进程进1级；[[k:用完时间片未完则降级]]；[[k:高优先级可抢占低优先级]]",
      "sec": "2.2.5",
      "src": "img/os_fig_mlfq.svg"
     },
     {
      "n": "FCFS 与 SJF 甘特图",
-     "order": "同一组作业：先来先服务顺序 vs 短作业优先顺序，对照等待时间",
+     "order": "同一组作业：先来先服务顺序 vs 短作业优先顺序，[[k:对照等待时间]]",
      "sec": "2.2.5",
      "src": "img/os_fig_sched_gantt.svg"
     },
     {
      "n": "多处理机调度",
-     "order": "单处理机队列 vs 多处理机：私有队列/公共队列、负载分配与亲和性",
+     "order": "单处理机队列 vs 多处理机：[[k:私有队列/公共队列]]、负载分配与亲和性",
      "sec": "2.2.6",
      "inline": "<figure class=\"struct-fig ev-fig\" data-fig=\"1\"><svg class=\"struct-svg\" viewBox=\"0 0 720 372\" xmlns=\"http://www.w3.org/2000/svg\"><defs><marker id=\"evArr\" markerWidth=\"9\" markerHeight=\"9\" refX=\"7\" refY=\"4.5\" orient=\"auto\"><path d=\"M0,0 L8,4.5 L0,9 Z\" fill=\"var(--primary)\"/></marker><marker id=\"evArrR\" markerWidth=\"9\" markerHeight=\"9\" refX=\"7\" refY=\"4.5\" orient=\"auto\"><path d=\"M0,0 L8,4.5 L0,9 Z\" fill=\"#dc2626\"/></marker></defs><text class=\"ev-title\" x=\"360\" y=\"26\">2025 大纲新增 · 多处理机调度（对称多处理机 SMP 为重点）</text><text class=\"ev-sub\" x=\"360\" y=\"46\">两类多处理机 + 就绪队列方案 + 亲和性 + 负载均衡（推/拉迁移）</text><rect class=\"ev-box\" x=\"40\" y=\"62\" width=\"320\" height=\"96\" rx=\"8\"/><text class=\"ev-label\" x=\"200\" y=\"84\">非对称多处理机</text><text class=\"ev-note\" x=\"56\" y=\"106\" style=\"text-anchor:start\">一个主 CPU 专门跑内核（调度/I/O）</text><text class=\"ev-note\" x=\"56\" y=\"126\" style=\"text-anchor:start\">其余 CPU 只跑用户进程</text><text class=\"ev-warn\" x=\"56\" y=\"146\" style=\"text-anchor:start\">主 CPU 是瓶颈</text><rect class=\"ev-box2\" x=\"370\" y=\"62\" width=\"310\" height=\"96\" rx=\"8\"/><text class=\"ev-label\" x=\"525\" y=\"84\">对称多处理机 SMP</text><text class=\"ev-note\" x=\"386\" y=\"106\" style=\"text-anchor:start\">每个处理器自我调度（空闲即选就绪进程）</text><text class=\"ev-val\" x=\"386\" y=\"126\" style=\"text-anchor:start\">各 CPU 地位相同，主要关注对象</text><text class=\"ev-note\" x=\"386\" y=\"146\" style=\"text-anchor:start\">访问内核数据结构需上锁</text><rect class=\"ev-box\" x=\"40\" y=\"168\" width=\"320\" height=\"72\" rx=\"8\"/><text class=\"ev-label\" x=\"56\" y=\"189\" style=\"text-anchor:start\">公共就绪队列</text><text class=\"ev-note\" x=\"56\" y=\"209\" style=\"text-anchor:start\">所有 CPU 共享一个队列</text><text class=\"ev-note\" x=\"56\" y=\"227\" style=\"text-anchor:start\">✓天然负载均衡  ✗亲和性差</text><rect class=\"ev-box\" x=\"370\" y=\"168\" width=\"310\" height=\"72\" rx=\"8\"/><text class=\"ev-label\" x=\"386\" y=\"189\" style=\"text-anchor:start\">私有就绪队列</text><text class=\"ev-note\" x=\"386\" y=\"209\" style=\"text-anchor:start\">每个 CPU 一个队列</text><text class=\"ev-note\" x=\"386\" y=\"227\" style=\"text-anchor:start\">✓亲和性好  ✗需额外负载均衡</text><rect class=\"ev-box\" x=\"40\" y=\"250\" width=\"640\" height=\"52\" rx=\"8\"/><text class=\"ev-val\" x=\"54\" y=\"271\" style=\"text-anchor:start\">处理机亲和性：尽量让进程固定在同一 CPU 跑，以利用 Cache</text><text class=\"ev-note\" x=\"54\" y=\"291\" style=\"text-anchor:start\">软亲和＝调度程序尽量保证。硬亲和＝用户用系统调用强制绑定固定 CPU</text><rect class=\"ev-warnbox\" x=\"40\" y=\"312\" width=\"640\" height=\"46\" rx=\"8\"/><text class=\"ev-warn\" x=\"54\" y=\"331\">易错 · 负载均衡两方向：推迁移(push)=系统任务周期检查并推给空闲CPU。拉迁移(pull)=空闲CPU主动拉</text><text class=\"ev-note\" x=\"54\" y=\"349\" style=\"text-anchor:start\">公共队列天然均衡但亲和性差。私有队列亲和性好但要靠推/拉迁移补均衡 —— 两者是权衡关系</text></svg></figure>"
     }
@@ -118,31 +118,31 @@
    "items": [
     {
      "n": "Peterson 算法",
-     "order": "flag[i]=true → turn=j → while(flag[j]&&turn==j) → 临界区 → flag[i]=false",
+     "order": "[[k:flag[i]=true → turn=j]] → while(flag[j]&&turn==j) → [[k:临界区]] → flag[i]=false",
      "sec": "2.3.2",
      "src": "img/os_fig_peterson.svg"
     },
     {
      "n": "信号量取值与排队",
-     "order": "wait 减1、signal 加1；S<0 时 |S| = 阻塞进程数",
+     "order": "wait 减1、signal 加1；[[w:S<0 时 |S| = 阻塞进程数]]",
      "sec": "2.3.4",
      "src": "img/os_fig_sem_state.svg"
     },
     {
      "n": "生产者-消费者",
-     "order": "empty=n、full=0、mutex=1；生产者 P(empty)→P(mutex)→放→V(mutex)→V(full)",
+     "order": "[[k:empty=n、full=0、mutex=1]]；生产者 [[k:P(empty)→P(mutex)]]→放→V(mutex)→V(full)",
      "sec": "2.3.5",
      "src": "img/os_fig_pc_buffer.svg"
     },
     {
      "n": "读者-写者",
-     "order": "第一个读者 P(rw)、最后一个读者 V(rw)；mutex 保护 count",
+     "order": "[[k:第一个读者 P(rw)、最后一个读者 V(rw)]]；[[k:mutex 保护 count]]",
      "sec": "2.3.5",
      "src": "img/os_fig_rw_count.svg"
     },
     {
      "n": "前趋图转 PV",
-     "order": "一条边一个信号量：箭头尾执行完 V，箭头头开始前 P，初值 0",
+     "order": "[[k:一条边一个信号量]]：箭头尾执行完 V，箭头头开始前 P，[[k:初值 0]]",
      "sec": "2.4",
      "src": "img/os_fig_precedence.svg"
     }
@@ -153,19 +153,19 @@
    "items": [
     {
      "n": "资源分配图判死锁",
-     "order": "蓝实线=分配边、红虚线=请求边；单实例有环必死锁，多实例有环未必",
+     "order": "蓝实线=分配边、红虚线=请求边；[[w:单实例有环必死锁，多实例有环未必]]",
      "sec": "2.5.1",
      "src": "img/os_fig_deadlock_rag.svg"
     },
     {
      "n": "银行家算法安全性检查",
-     "order": "Work=Available → 找 Need≤Work 的进程 → 收回其 Allocation → 循环至安全序列",
+     "order": "Work=Available → 找 [[k:Need≤Work]] 的进程 → 收回其 Allocation → 循环至[[k:安全序列]]",
      "sec": "2.5.3",
      "src": "img/os_fig_banker.svg"
     },
     {
      "n": "资源分配图化简",
-     "order": "逐步消去只有分配边的进程节点，能全部消去则无死锁",
+     "order": "逐步消去[[k:只有分配边的进程节点]]，能全部消去则无死锁",
      "sec": "2.5.4",
      "src": "img/os_fig_rag_reduce.svg"
     }
@@ -176,43 +176,43 @@
    "items": [
     {
      "n": "基本分页地址变换",
-     "order": "页号查页表得块号 + 页内偏移；越界检查在查表前",
+     "order": "页号查页表得块号 + 页内偏移；[[w:越界检查在查表前]]",
      "sec": "3.1.3",
      "src": "img/os_fig_3_8_paging.png"
     },
     {
      "n": "快表 TLB 地址变换",
-     "order": "页号先查快表，命中直接拼物理地址；未命中查页表并写入快表",
+     "order": "页号先查快表，[[k:命中直接拼物理地址]]；[[k:未命中查页表并写入快表]]",
      "sec": "3.1.3",
      "src": "img/os_fig_3_9_tlb.png"
     },
     {
      "n": "段页式地址变换",
-     "order": "段号查段表得页表始址 → 页号查页表得块号 → 拼偏移（三次访存）",
+     "order": "段号查段表得页表始址 → 页号查页表得块号 → 拼偏移（[[w:三次访存]]）",
      "sec": "3.1.4",
      "src": "img/os_fig_3_18_segpaged.png"
     },
     {
      "n": "请求分页地址变换",
-     "order": "查页表 → 缺页则中断 → 调页 → 更新页表 → 重访存",
+     "order": "查页表 → [[k:缺页则中断]] → 调页 → 更新页表 → [[k:重访存]]",
      "sec": "3.2.2",
      "src": "img/os_fig_3_20_pagereq.png"
     },
     {
      "n": "缺页处理流程",
-     "order": "查页表发现缺页 → 磁盘I/O调页 → 分配页框 → 修改页表 → 重新执行指令",
+     "order": "查页表发现缺页 → [[k:磁盘I/O调页]] → 分配页框 → 修改页表 → [[w:重新执行指令]]",
      "sec": "3.2.2",
      "inline": "<figure class=\"struct-fig ev-fig\"><svg class=\"struct-svg\" viewBox=\"0 0 720 640\" xmlns=\"http://www.w3.org/2000/svg\">\n<text class=\"ev-title\" x=\"360\" y=\"26\">缺页中断处理流程（六步）</text>\n<rect class=\"ev-box2\" x=\"120\" y=\"44\" width=\"480\" height=\"44\" rx=\"8\"/><text class=\"ev-label\" x=\"360\" y=\"72\">① CPU 访问虚拟地址 VA</text>\n<path class=\"ev-line\" d=\"M360 88 V112\" marker-end=\"url(#evArr)\"/>\n<rect class=\"ev-box\" x=\"120\" y=\"116\" width=\"480\" height=\"44\" rx=\"8\"/><text class=\"ev-label\" x=\"360\" y=\"144\">② MMU 查页表，状态位 P=0</text>\n<path class=\"ev-line\" d=\"M360 160 V184\" marker-end=\"url(#evArr)\"/>\n<rect class=\"ev-box2\" x=\"120\" y=\"188\" width=\"480\" height=\"44\" rx=\"8\"/><text class=\"ev-key\" x=\"360\" y=\"216\" style=\"text-anchor:middle\">③ 触发缺页中断（进入内核态）</text>\n<path class=\"ev-line\" d=\"M360 232 V256\" marker-end=\"url(#evArr)\"/>\n<rect class=\"ev-box2\" x=\"40\" y=\"260\" width=\"640\" height=\"44\" rx=\"8\"/><text class=\"ev-label\" x=\"360\" y=\"288\">④ 缺页中断处理程序（操作系统内核）</text>\n<rect class=\"ev-box\" x=\"40\" y=\"316\" width=\"640\" height=\"46\" rx=\"8\"/>\n<text class=\"ev-note\" x=\"56\" y=\"335\" style=\"text-anchor:start\">① 检查地址合法性：非法（空指针/越界）→ 段错误，杀死进程</text>\n<text style=\"text-anchor:start\" class=\"ev-warn\" x=\"56\" y=\"354\">合法才继续 —— 越界访问不是缺页，是直接报错</text>\n<rect class=\"ev-box\" x=\"40\" y=\"370\" width=\"640\" height=\"46\" rx=\"8\"/>\n<text class=\"ev-note\" x=\"56\" y=\"389\" style=\"text-anchor:start\">② 找空闲页框：无空闲 → 页面置换（选牺牲页，脏页先写回）</text>\n<text class=\"ev-key\" x=\"56\" y=\"408\" style=\"text-anchor:start\">脏页必须先写回磁盘，否则数据丢失</text>\n<rect class=\"ev-box\" x=\"40\" y=\"424\" width=\"640\" height=\"40\" rx=\"8\"/>\n<text class=\"ev-note\" x=\"56\" y=\"449\" style=\"text-anchor:start\">③ 从磁盘/交换区读入数据（磁盘 I/O，缺页延迟主要来源）</text>\n<rect class=\"ev-box\" x=\"40\" y=\"472\" width=\"640\" height=\"40\" rx=\"8\"/>\n<text class=\"ev-note\" x=\"56\" y=\"497\" style=\"text-anchor:start\">④ 更新页表项：填页框号，置有效位 P=1</text>\n<rect class=\"ev-box\" x=\"40\" y=\"520\" width=\"640\" height=\"40\" rx=\"8\"/>\n<text class=\"ev-note\" x=\"56\" y=\"545\" style=\"text-anchor:start\">⑤ 刷新 TLB（快表），无效化旧映射（x86 可用 invlpg）</text>\n<rect class=\"ev-box\" x=\"40\" y=\"568\" width=\"640\" height=\"40\" rx=\"8\"/>\n<text class=\"ev-note\" x=\"56\" y=\"593\" style=\"text-anchor:start\">⑥ 恢复进程上下文，重新执行触发缺页的指令</text>\n<rect class=\"ev-warnbox\" x=\"40\" y=\"616\" width=\"640\" height=\"20\" rx=\"6\"/>\n<text style=\"text-anchor:start\" class=\"ev-warn\" x=\"56\" y=\"630\">易错 · 缺页是异常（陷入内核），不是普通的进程切换</text>\n</svg></figure>"
     },
     {
      "n": "CLOCK / NRU 置换",
-     "order": "环形扫描：A=1 清0放行（第二次机会），A=0 当场淘汰；改进型看修改位",
+     "order": "环形扫描：[[k:A=1 清0放行（第二次机会）]]，[[w:A=0 当场淘汰]]；[[k:改进型看修改位]]",
      "sec": "3.2.4",
      "src": "img/os_fig_clock.svg"
     },
     {
      "n": "页面置换手算过程",
-     "order": "按引用串逐格画页框状态，数缺页次数（FIFO/LRU/OPT 对照）",
+     "order": "按引用串逐格画页框状态，[[k:数缺页次数]]（FIFO/LRU/OPT 对照）",
      "sec": "3.2.4",
      "src": "img/os_fig_page_replace.svg"
     }
@@ -264,103 +264,103 @@
    "items": [
     {
      "n": "FCB 与索引节点",
-     "order": "目录项=文件名+inode号；inode 存元数据+数据块地址（加快目录检索）",
+     "order": "[[k:目录项=文件名+inode号]]；[[k:inode 存元数据+数据块地址]]（加快目录检索）",
      "sec": "4.2.2",
      "src": "img/os_fig_fcb_inode.svg"
     },
     {
      "n": "查找 inode 全链路（五个细节合并）",
-     "order": "查找文件=查找目录项=查找FCB；目录项得inode号→读inode→地址项得盘块号→读数据块；地址项位数由磁盘总块数定；索引块≈页表；FAT目录项只存起始块号",
+     "order": "[[k:查找文件=查找目录项=查找FCB]]；目录项得inode号→读inode→地址项得盘块号→读数据块；[[k:地址项位数由磁盘总块数定]]；索引块≈页表；[[w:FAT目录项只存起始块号]]",
      "sec": "4.2.6",
      "src": "img/os_fig_inode_lookup.svg"
     },
     {
      "n": "查找索引节点流程图（访存/访盘分界）",
-     "order": "查目录项得inode号是访存(0次读盘)；读inode本体是第1次读盘，地址项给盘块号；读数据块是第2次读盘。inode号≠inode本体，course在内存只省掉读目录块",
+     "order": "[[k:查目录项得inode号是访存(0次读盘)]]；[[w:读inode本体是第1次读盘]]，地址项给盘块号；[[w:读数据块是第2次读盘]]。[[w:inode号≠inode本体]]，course在内存只省掉读目录块",
      "sec": "4.2.6",
      "src": "img/os_fig_inode_flow.svg"
     },
     {
      "n": "连续分配",
-     "order": "目录项=起始块 b + 长度 n；第 i 块=b+i−1，1 次访盘；快但外部碎片 + 须预知长度",
+     "order": "目录项=起始块 b + 长度 n；[[k:第 i 块=b+i−1，1 次访盘]]；快但外部碎片 + [[w:须预知长度]]",
      "sec": "4.2.6",
      "src": "img/os_fig_contig_alloc.svg"
     },
     {
      "n": "隐式链接",
-     "order": "目录项=首块+末块；指针藏在盘块尾部，第 i 块要 i 次访盘；无外部碎片但只能顺序访问",
+     "order": "目录项=首块+末块；指针藏在盘块尾部，[[w:第 i 块要 i 次访盘]]；无外部碎片但[[w:只能顺序访问]]",
      "sec": "4.2.6",
      "src": "img/os_fig_implicit_link.svg"
     },
     {
      "n": "显式链接 FAT",
-     "order": "目录项只给起始块；指针集中在内存 FAT，第 i 块内存循链 + 1 次读盘；FAT 大小=簇数×表项字节",
+     "order": "目录项只给起始块；指针集中在内存 FAT，[[k:第 i 块内存循链 + 1 次读盘]]；[[k:FAT 大小=簇数×表项字节]]",
      "sec": "4.2.6",
      "src": "img/os_fig_fat_alloc.svg"
     },
     {
      "n": "索引分配（单级/多级）",
-     "order": "目录项指向索引块；单级 2 次、每加一级多 1 次；最大文件=(块大小/块号字节)×块大小",
+     "order": "目录项指向索引块；[[k:单级 2 次、每加一级多 1 次]]；[[k:最大文件=(块大小/块号字节)×块大小]]",
      "sec": "4.2.6",
      "src": "img/os_fig_index_alloc.svg"
     },
     {
      "n": "混合索引分配",
-     "order": "目录项 → inode 的 10 个直接地址 + 一/二/三级间址 → 磁盘数据块；访问索引块本身也要访盘",
+     "order": "目录项 → inode 的 [[k:10 个直接地址 + 一/二/三级间址]] → 磁盘数据块；[[w:访问索引块本身也要访盘]]",
      "sec": "4.2.6",
      "src": "img/os_fig_mixed_index.jpg"
     },
     {
      "n": "open 打开文件五步（排序题高频）",
-     "order": "目录检索 → 提取 inode → 查/建系统表项 → 建进程表项 → 返回 fd；open 只把 FCB 调入内存，文件名不进打开文件表",
+     "order": "目录检索 → 提取 inode → 查/建系统表项 → 建进程表项 → 返回 fd；[[w:open 只把 FCB 调入内存，文件名不进打开文件表]]",
      "sec": "4.2.7",
      "inline": "<figure class=\"struct-fig ev-fig\" data-fig=\"1\"><svg class=\"struct-svg\" viewBox=\"0 0 720 348\" xmlns=\"http://www.w3.org/2000/svg\"><defs><marker id=\"evArrOpen\" markerWidth=\"9\" markerHeight=\"9\" refX=\"7\" refY=\"4.5\" orient=\"auto\"><path d=\"M0,0 L8,4.5 L0,9 Z\" fill=\"var(--primary)\"/></marker></defs><text class=\"ev-title\" x=\"360\" y=\"26\">open() 打开文件的完整流程（五步 · 排序题高频）</text><text class=\"ev-sub\" x=\"360\" y=\"46\">目录检索 → 提取 inode 号 → 查/建系统表项 → 建进程表项 → 返回 fd（文件描述符）</text><rect class=\"ev-box\" x=\"40\" y=\"62\" width=\"116\" height=\"132\" rx=\"8\"/><circle cx=\"98\" cy=\"84\" r=\"13\" fill=\"var(--primary)\"/><text class=\"ev-headtxt\" x=\"98\" y=\"84\" dominant-baseline=\"central\">1</text><text class=\"ev-label\" x=\"98\" y=\"112\">目录检索</text><text class=\"ev-note\" x=\"98\" y=\"134\">按路径逐级</text><text class=\"ev-note\" x=\"98\" y=\"152\">查找目录</text><text class=\"ev-note\" x=\"98\" y=\"166\">调入内存</text><rect class=\"ev-box\" x=\"171\" y=\"62\" width=\"116\" height=\"132\" rx=\"8\"/><circle cx=\"229\" cy=\"84\" r=\"13\" fill=\"var(--primary)\"/><text class=\"ev-headtxt\" x=\"229\" y=\"84\" dominant-baseline=\"central\">2</text><text class=\"ev-label\" x=\"229\" y=\"112\">提取 inode</text><text class=\"ev-note\" x=\"229\" y=\"134\">从目录项</text><text class=\"ev-note\" x=\"229\" y=\"152\">取出索引</text><text class=\"ev-note\" x=\"229\" y=\"166\">节点号</text><rect class=\"ev-box2\" x=\"302\" y=\"62\" width=\"116\" height=\"132\" rx=\"8\"/><circle cx=\"360\" cy=\"84\" r=\"13\" fill=\"var(--primary)\"/><text class=\"ev-headtxt\" x=\"360\" y=\"84\" dominant-baseline=\"central\">3</text><text class=\"ev-label\" x=\"360\" y=\"112\">查系统表</text><text class=\"ev-note\" x=\"360\" y=\"134\">未找到→建项</text><text class=\"ev-note\" x=\"360\" y=\"152\">计数=1</text><text class=\"ev-note\" x=\"360\" y=\"166\">已存在→+1</text><rect class=\"ev-box\" x=\"433\" y=\"62\" width=\"116\" height=\"132\" rx=\"8\"/><circle cx=\"491\" cy=\"84\" r=\"13\" fill=\"var(--primary)\"/><text class=\"ev-headtxt\" x=\"491\" y=\"84\" dominant-baseline=\"central\">4</text><text class=\"ev-label\" x=\"491\" y=\"112\">建进程表项</text><text class=\"ev-note\" x=\"491\" y=\"134\">分配表项</text><text class=\"ev-note\" x=\"491\" y=\"152\">指向系统</text><text class=\"ev-note\" x=\"491\" y=\"166\">表项</text><rect class=\"ev-box2\" x=\"564\" y=\"62\" width=\"116\" height=\"132\" rx=\"8\"/><circle cx=\"622\" cy=\"84\" r=\"13\" fill=\"var(--primary)\"/><text class=\"ev-headtxt\" x=\"622\" y=\"84\" dominant-baseline=\"central\">5</text><text class=\"ev-label\" x=\"622\" y=\"112\">返回 fd</text><text class=\"ev-note\" x=\"622\" y=\"134\">表项索引号</text><text class=\"ev-note\" x=\"622\" y=\"152\">即文件描述符</text><text class=\"ev-note\" x=\"622\" y=\"166\">后续靠 fd</text><line class=\"ev-line\" x1=\"158\" y1=\"128\" x2=\"169\" y2=\"128\" marker-end=\"url(#evArrOpen)\"/><line class=\"ev-line\" x1=\"289\" y1=\"128\" x2=\"300\" y2=\"128\" marker-end=\"url(#evArrOpen)\"/><line class=\"ev-line\" x1=\"420\" y1=\"128\" x2=\"431\" y2=\"128\" marker-end=\"url(#evArrOpen)\"/><line class=\"ev-line\" x1=\"551\" y1=\"128\" x2=\"562\" y2=\"128\" marker-end=\"url(#evArrOpen)\"/><rect class=\"ev-okbox\" x=\"40\" y=\"210\" width=\"640\" height=\"40\" rx=\"8\"/><text class=\"ev-oktxt\" x=\"54\" y=\"235\" style=\"text-anchor:start\">一句话：open = 把 FCB/inode 调入内存打开文件表，不是把文件数据块读入内存（读/写时才调入）</text><rect class=\"ev-warnbox\" x=\"40\" y=\"260\" width=\"640\" height=\"72\" rx=\"8\"/><text class=\"ev-warn\" x=\"54\" y=\"286\">易错①：文件名不进打开文件表，open 后 read/write/lseek/close 全靠 fd</text><text class=\"ev-note\" x=\"54\" y=\"312\" style=\"fill:#b91c1c;font-weight:700;text-anchor:start\">多进程共享：各建进程表项、指向同一系统表项（打开计数 +1），只把 FCB 调入内存，不读文件数据块</text></svg></figure>"
     },
     {
      "n": "两级打开文件表结构",
-     "order": "系统表（全局共享、存元数据+打开计数）↔ 进程表（私有读写指针/权限，指向系统表项）",
+     "order": "[[k:系统表（全局共享、存元数据+打开计数）]]↔ [[w:进程表（私有读写指针/权限，指向系统表项）]]",
      "sec": "4.2.7",
      "inline": "<figure class=\"struct-fig ev-fig\"><svg class=\"struct-svg\" viewBox=\"0 0 720 460\" xmlns=\"http://www.w3.org/2000/svg\">\n<text class=\"ev-title\" x=\"360\" y=\"26\">两级打开文件表结构</text>\n<text class=\"ev-sub\" x=\"360\" y=\"48\">用户 fd → 进程表项 → 系统表项 → 磁盘 FCB</text>\n<rect class=\"ev-box\" x=\"40\" y=\"68\" width=\"150\" height=\"52\" rx=\"8\"/><text class=\"ev-label\" x=\"115\" y=\"92\">用户空间 fd</text><text class=\"ev-note\" x=\"115\" y=\"110\">read(fd)/write()</text>\n<path class=\"ev-line\" d=\"M194 94 H238\" marker-end=\"url(#evArr)\"/>\n<rect class=\"ev-box2\" x=\"242\" y=\"68\" width=\"190\" height=\"52\" rx=\"8\"/><text class=\"ev-val\" x=\"337\" y=\"92\">进程打开文件表</text><text class=\"ev-note\" x=\"337\" y=\"110\">读/写指针、访问模式</text>\n<path class=\"ev-line\" d=\"M436 94 H480\" marker-end=\"url(#evArr)\"/>\n<rect class=\"ev-box2\" x=\"484\" y=\"68\" width=\"200\" height=\"52\" rx=\"8\"/><text class=\"ev-val\" x=\"584\" y=\"92\">系统打开文件表</text><text class=\"ev-note\" x=\"584\" y=\"110\">磁盘位置、大小、打开计数</text>\n<path class=\"ev-line\" d=\"M584 124 V160\" marker-end=\"url(#evArr)\"/>\n<rect class=\"ev-box\" x=\"484\" y=\"164\" width=\"200\" height=\"52\" rx=\"8\"/><text class=\"ev-label\" x=\"584\" y=\"188\">磁盘 FCB / inode</text><text class=\"ev-note\" x=\"584\" y=\"206\">打开计数=0 时释放</text>\n<rect class=\"ev-keybox\" x=\"40\" y=\"244\" width=\"644\" height=\"72\" rx=\"10\"/>\n<text style=\"text-anchor:start\" class=\"ev-key\" x=\"56\" y=\"268\">重点 · 两级表分工</text>\n<text class=\"ev-note\" x=\"56\" y=\"290\" style=\"text-anchor:start\">进程表项：每个进程独有，存读写指针/访问模式（各进程独立）</text>\n<text class=\"ev-note\" x=\"56\" y=\"309\" style=\"text-anchor:start\">系统表项：全系统一张，存磁盘位置/打开计数（多进程可共享）</text>\n<rect class=\"ev-warnbox\" x=\"40\" y=\"330\" width=\"644\" height=\"72\" rx=\"10\"/>\n<text style=\"text-anchor:start\" class=\"ev-warn\" x=\"56\" y=\"354\">易错 · 文件名不进打开文件表，open 后靠 fd 索引</text>\n<text class=\"ev-note\" x=\"56\" y=\"376\" style=\"text-anchor:start\">多个进程打开同一文件：各有进程表项，但指向同一系统表项，打开计数 +1</text>\n<text class=\"ev-note\" x=\"56\" y=\"394\" style=\"text-anchor:start\">关闭时计数减 1，归零才从系统表撤销并释放 FCB</text>\n<rect class=\"ev-box2\" x=\"40\" y=\"416\" width=\"644\" height=\"34\" rx=\"8\"/>\n<text class=\"ev-note\" x=\"56\" y=\"438\" style=\"text-anchor:start\">系统表项还存文件状态：打开计数、文件锁、内存 inode 等</text>\n</svg></figure>"
     },
     {
      "n": "文件共享：硬链接 vs 符号链接",
-     "order": "硬链接＝新目录项填同一 inode 号，count++；符号链接＝新 inode 存目标路径，count 不变",
+     "order": "[[k:硬链接＝新目录项填同一 inode 号，count++]]；[[w:符号链接＝新 inode 存目标路径，count 不变]]",
      "sec": "4.2.8",
      "body": "<ol class=\"fl-steps\"><li><b>硬链接</b>：在当前目录新建一个目录项（FCB），填入<b>同一个 inode 号</b>（例 67）；磁盘 inode 的<b>链接计数 count 由 1 变 2</b>。</li><li><b>硬链接删除</b>：删任一目录项 count−1；<b>count 归 0 且无进程打开</b>才回收 inode 和数据块。硬链接不能跨文件系统，普通用户不能对目录建硬链接。</li><li><b>符号链接</b>：新建一个<b>独立 inode</b>（例 20），文件类型是符号链接，内容只是目标路径（例 /home/bok/a.txt）；<b>目标 inode 的 count 不变</b>。</li><li><b>符号链接访问</b>：系统读出路径后再按路径解析一次；可跨文件系统、可对目录建；目标被删后链接悬空、访问失败。</li></ol><p class=\"fl-tip\">一句话：<b>硬链接＝多个文件名指向同一 inode，count++；符号链接＝新 inode 存路径，count 不变</b>。它和 open 的系统表引用计数、内存 inode i_count 是三回事。</p>"
     },
     {
      "n": "成组链接法分配回收",
-     "order": "超级块存第一组栈；分配从栈顶取，取空时读入下一组索引块",
+     "order": "[[k:超级块存第一组栈]]；分配从栈顶取，取空时读入下一组索引块",
      "sec": "4.3.2",
      "src": "img/os_fig_group_link.svg"
     },
     {
      "n": "四种 I/O 控制方式",
-     "order": "程序直接控制(轮询)→中断驱动→DMA(块/不经CPU)→通道，CPU干预递减",
+     "order": "程序直接控制(轮询)→中断驱动→DMA(块/不经CPU)→通道，[[k:CPU干预递减]]",
      "sec": "5.1.2",
      "src": "img/os_fig_io_control.svg"
     },
     {
      "n": "I/O 软件四层",
-     "order": "用户层→设备独立性软件→设备驱动→中断处理；一次 write 下行、返回上行",
+     "order": "用户层→[[k:设备独立性软件]]→设备驱动→中断处理；一次 write 下行、返回上行",
      "sec": "5.1.3",
      "src": "img/os_fig_io_layer.svg"
     },
     {
      "n": "设备分配寻访链",
-     "order": "SDT → DCT → COCT → CHCT，四张表逐级找到设备并建通道",
+     "order": "[[k:SDT → DCT → COCT → CHCT]]，四张表逐级找到设备并建通道",
      "sec": "5.2.3",
      "src": "img/os_fig_dev_alloc.svg"
     },
     {
      "n": "SPOOLing 假脱机",
-     "order": "输入井/输出井 + 输入/输出进程，把独占设备改造成虚拟共享设备",
+     "order": "输入井/输出井 + 输入/输出进程，[[k:把独占设备改造成虚拟共享设备]]",
      "sec": "5.2.4",
      "src": "img/os_fig_5_15_spool.png"
     },
     {
      "n": "一次 I/O 操作举例",
-     "order": "用户请求→设备独立性软件→驱动写寄存器→设备完成→中断处理→返回",
+     "order": "用户请求→设备独立性软件→[[k:驱动写寄存器]]→设备完成→[[k:中断处理]]→返回",
      "sec": "5.2.6",
      "inline": "<figure class=\"struct-fig ev-fig\"><svg class=\"struct-svg\" viewBox=\"0 0 720 480\" xmlns=\"http://www.w3.org/2000/svg\">\n<text class=\"ev-title\" x=\"360\" y=\"26\">I/O 操作举例：scanf 从键盘读一个字符</text>\n<rect class=\"ev-box2\" x=\"24\" y=\"46\" width=\"672\" height=\"120\" rx=\"10\"/>\n<text style=\"text-anchor:start\" class=\"ev-key\" x=\"40\" y=\"70\">用户态</text>\n<rect class=\"ev-box\" x=\"40\" y=\"80\" width=\"300\" height=\"50\" rx=\"8\"/><text class=\"ev-label\" x=\"190\" y=\"102\">用户进程 / C 标准库</text><text class=\"ev-note\" x=\"190\" y=\"120\">scanf → read()</text>\n<text class=\"ev-note\" x=\"400\" y=\"108\" style=\"text-anchor:start\">参数 + trap 陷阱指令</text>\n<path class=\"ev-line\" d=\"M190 130 V190\" marker-end=\"url(#evArr)\"/>\n<text class=\"ev-warn\" x=\"210\" y=\"164\">trap 指令陷入内核态</text>\n<rect class=\"ev-box2\" x=\"24\" y=\"194\" width=\"672\" height=\"180\" rx=\"10\"/>\n<text style=\"text-anchor:start\" class=\"ev-key\" x=\"40\" y=\"218\">内核态</text>\n<rect class=\"ev-box2\" x=\"40\" y=\"230\" width=\"300\" height=\"50\" rx=\"8\"/><text class=\"ev-label\" x=\"190\" y=\"252\">系统调用服务例程</text><text class=\"ev-note\" x=\"190\" y=\"270\">参数检查 / 权限校验</text>\n<path class=\"ev-line\" d=\"M344 255 H390\" marker-end=\"url(#evArr)\"/>\n<rect class=\"ev-box\" x=\"394\" y=\"230\" width=\"286\" height=\"50\" rx=\"8\"/><text class=\"ev-label\" x=\"537\" y=\"252\">设备驱动 / 中断处理</text><text class=\"ev-note\" x=\"537\" y=\"270\">读键盘→内核缓冲区</text>\n<path class=\"ev-line\" d=\"M537 284 V320\" marker-end=\"url(#evArr)\"/>\n<text class=\"ev-note\" x=\"560\" y=\"308\" style=\"text-anchor:start\">执行 I/O</text>\n<rect class=\"ev-box\" x=\"40\" y=\"326\" width=\"640\" height=\"38\" rx=\"8\"/><text class=\"ev-note\" x=\"56\" y=\"350\" style=\"text-anchor:start\">字符先入内核缓冲区，再拷贝到用户空间；阻塞等待期间进程让出 CPU</text>\n<path class=\"ev-line\" d=\"M190 368 V410\" marker-end=\"url(#evArr)\"/>\n<text class=\"ev-note\" x=\"220\" y=\"398\" style=\"text-anchor:start\">返回用户态</text>\n<rect class=\"ev-warnbox\" x=\"24\" y=\"416\" width=\"672\" height=\"52\" rx=\"10\"/>\n<text style=\"text-anchor:start\" class=\"ev-warn\" x=\"40\" y=\"438\">易错 · 键盘驱动属于 I/O 核心：把字符从控制器读进系统缓冲区是驱动的活</text>\n<text class=\"ev-key\" x=\"40\" y=\"458\" style=\"text-anchor:start\">重点 · 中断处理时进程阻塞、CPU 内核态；read 返回后才回到用户态</text>\n</svg></figure>"
     }
