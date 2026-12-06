@@ -4292,7 +4292,7 @@
     {
       "id": "os_0262",
       "number": 262,
-      "content": "哲学家就餐问题的解决方案如下： semaphore*chopstick[5]； semaphore*seat； 哲学家i： ... P(seat)； P(chopStick[i])； P(chopStick[(i+1)%5])； 吃饭 V(chopStick[i])； V(chopStick[(i+1)%5])； V(seat)其中，信号量seat的初值最大为( )",
+      "content": "哲学家就餐问题的解决方案如下：\n<pre class=\"code-block\">semaphore*chopstick[5]；\nsemaphore*seat；\n哲学家i：\n    ...\n    P(seat)；\n    P(chopStick[i])；\n    P(chopStick[(i+1)%5])；\n    吃饭\n    V(chopStick[i])；\n    V(chopStick[(i+1)%5])；\n    V(seat)</pre>\n其中，信号量seat的初值最大为( )",
       "options": {
         "A": "0",
         "B": "1",
