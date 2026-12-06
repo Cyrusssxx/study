@@ -204,14 +204,19 @@ const DAY = 86400000;
   check('不会 2 题', pool.dontknow, 2);
   check('不会池里未做的 1 题（cn_0008；cn_0002 做过不算）', pool.dontknow_undone, 1);
 
-  // 2026-11-26：模拟卷合成 id（ds_ztmock1019_1 这种）标了不熟/不会，但先不进抽题池。
-  // 2026-11-27 起口径升级为 isDrawableQid = 四科题库题号正则 + meta.excluded_ids
-  // （同时排除真题套卷/模拟卷合成 id、旧代码题 ds_code_*、excluded 缺陷题，且不加载题库）。
+  // 2026-12-06：统一口径 —— 真题/模拟卷选择题合成 id 走 getQuestionById 反查能抽到，
+  // 统计必须计入；只排除大题(41-47)、旧代码题 ds_code_*、excluded 缺陷题。
+  // 首屏性能护栏不变：只读 id 正则 + meta，不 fetch 2.9MB 题库 / 真题卷。
   check('可组卷正则 = 四科题库题号', BACKEND_SRC.includes('(?:co|ds|os|cn)_\\d+$'), true);
   check('缺陷题名单来自 meta.excluded_ids', BACKEND_SRC.includes('excluded_ids'), true);
+  check('真题合成 id 走 ZT_ID_RE 判定可组卷', BACKEND_SRC.includes('ZT_ID_RE.exec(s)'), true);
   await put('unfamiliar', [{ question_id: 'cn_ztmock1019_1', subject: 'cn', added_at: fmt(Date.now()) }]);
   const poolWithMock = await w.api('/api/exam/pool').then(r => r.json());
-  check('模拟卷合成 id 不计入不熟池统计', poolWithMock.unfamiliar, 1);
+  check('模拟卷选择题合成 id 计入不熟池统计', poolWithMock.unfamiliar, 2);
+  // 大题合成 id（题号 41-47）不是选择题，组不进卷
+  await put('unfamiliar', [{ question_id: 'cn_ztmock1019_44', subject: 'cn', added_at: fmt(Date.now()) }]);
+  const poolWithBig = await w.api('/api/exam/pool').then(r => r.json());
+  check('模拟卷大题合成 id 不计入不熟池统计', poolWithBig.unfamiliar, 2);
 
   console.log('\n--- 四、7 天后重练：加入 / 取消 ---');
   const r1 = await w.api('/api/mark/redo/cn_0007', { method: 'POST' }).then(r => r.json());

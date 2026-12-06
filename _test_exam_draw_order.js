@@ -31,6 +31,7 @@ function makeSplit(progRows, opts) {
     ztCooling: new Set(o.ztCooling || []),
     examRightSet: new Set(o.examRightSet || []),
     guessedSet: new Set(o.guessedSet || []),
+    activeMarkSet: new Set(o.activeMark || []),
   };
   vm.createContext(ctx);
   vm.runInContext(mBlock[0] + '\nthis.f = splitTiers;', ctx);
@@ -142,6 +143,22 @@ const ids = arr => arr.map(x => x.id);
     ids(t.wrong).join(','));
 }
 
+// 场景 8.5：2026-12-06 用户口径 —— 不熟/不会 优先于 到期错题
+{
+  const split = makeSplit([
+    { question_id: 'due', answered_at: '2026-01-01 09:00:00', is_correct: false },
+    { question_id: 'mark', answered_at: '2026-01-10 09:00:00', is_correct: false },
+    { question_id: 'plain', answered_at: '2026-01-02 09:00:00', is_correct: false },
+  ], {
+    wrongRows: ['due', 'mark', 'plain'].map(id => ({ question_id: id, is_resolved: 0, last_wrong_at: '2026-01-01 10:00:00' })),
+    dueRank: [['due', 0], ['mark', 1], ['plain', 2]],
+    activeMark: ['mark'],
+  });
+  const t = split([Q('plain'), Q('due'), Q('mark')]);
+  ok('不熟/不会排在到期错题之前（mark → due → plain）',
+    ids(t.wrong).join(',') === 'mark,due,plain', ids(t.wrong).join(','));
+}
+
 // 场景 9：源码口径守卫
 {
   ok('已无 dueCap 帽子逻辑（旧插队实现）', !/dueCap/.test(BACKEND));
@@ -151,6 +168,7 @@ const ids = arr => arr.map(x => x.id);
   ok('没题抽时错题上限解除', /if \(nonWrong < total\) wrongLimit = Infinity;/.test(BACKEND));
   ok('主循环用放宽后的 wrongLimit', /wrongLimit - wrongUsed/.test(BACKEND));
   ok('专项池仍用三层优先级', /function prioritize\(pool\)/.test(BACKEND));
+  ok('专项池不熟/不会排普通错题之前', /shuffled\(markWrongs\), shuffled\(plainWrongs\)/.test(BACKEND));
   ok('全库兜底按三档填、错题按做错时间排序',
     /for \(const q of tiers\.wrong\.slice\(\)\.sort\(byWrongAt\)\)/.test(BACKEND));
 }

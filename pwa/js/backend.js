@@ -1872,6 +1872,10 @@ async function examApi(action, body, arg) {
         for (const p of await dbAll('progress')) progMap.set(p.question_id, p);
         const wrongMap = new Map();
         for (const w of await dbAll('wrong')) wrongMap.set(w.question_id, w);
+        // 不熟 / 不会（仍可抽的标记题）：抽题优先级高于到期错题。
+        // 2026-12-06 用户口径：不熟/不会的题要排在「之前复习已到期的错题」前面。
+        // activeMarkIds() 已剔除标记后答对的题，这里只读一次，供两种 sort 共用。
+        const activeMarkSet = new Set(await activeMarkIds());
 
         // 到期错题（跨科目一次算好）：只含「最近一次作答仍是错的」的题。
         // 做对了即了结不抽；做错的满冷却期（7 天）后再抽；逾期越久越靠前（rank 越小越靠前）。
@@ -1955,6 +1959,11 @@ async function examApi(action, body, arg) {
             correct.sort(byAnswered);
             // 错题：最后做错时间升序（之前做错的先抽）；同刻才用到期排名/最早作答/题号兜底
             wrong.sort((a, b) => {
+                // 2026-12-06 用户口径：不熟/不会的标记题优先于到期复习错题。
+                // 两者都在 wrong 档，但先抽完仍可抽的标记题，再抽到期错题。
+                const ma = activeMarkSet.has(a.id) ? 0 : 1;
+                const mb = activeMarkSet.has(b.id) ? 0 : 1;
+                if (ma !== mb) return ma - mb;
                 const ta = wrongTimeOf(a.id), tb = wrongTimeOf(b.id);
                 if (ta !== tb) return ta < tb ? -1 : 1;
                 const ra = dueRank.has(a.id) ? dueRank.get(a.id) : Infinity;
@@ -1980,7 +1989,11 @@ async function examApi(action, body, arg) {
                     byDay.get(day).push(q);
                 }
             }
-            const ordered = shuffled(fresh).concat(shuffled(wrongs));
+            // 不熟/不会的标记题排在到期错题之前（2026-12-06 用户口径）。
+            // 专项池内部：没做过 > 不熟/不会 > 其它错题 > 最久没做 > 最近做过。
+            const markWrongs = wrongs.filter(q => activeMarkSet.has(q.id));
+            const plainWrongs = wrongs.filter(q => !activeMarkSet.has(q.id));
+            const ordered = shuffled(fresh).concat(shuffled(markWrongs), shuffled(plainWrongs));
             for (const day of [...byDay.keys()].sort()) ordered.push(...shuffled(byDay.get(day)));
             return ordered;
         }
@@ -2093,6 +2106,9 @@ async function examApi(action, body, arg) {
             }
             const byIdLocal = (a, b) => (a.id < b.id ? -1 : a.id > b.id ? 1 : 0);
             const byWrongAt = (a, b) => {
+                const ma = activeMarkSet.has(a.id) ? 0 : 1;
+                const mb = activeMarkSet.has(b.id) ? 0 : 1;
+                if (ma !== mb) return ma - mb;   // 不熟/不会先于到期错题
                 const ta = wrongTimeOf(a.id), tb = wrongTimeOf(b.id);
                 if (ta !== tb) return ta < tb ? -1 : 1;
                 return byIdLocal(a, b);
@@ -2165,15 +2181,21 @@ async function examApi(action, body, arg) {
         for (const w of await dbAll('wrong')) wrongMap.set(w.question_id, w);
         const favs = await dbAll('favorites');
         // 可组卷判定（与 getQuestionById 的解析结果对齐，但**不加载题库**）：
-        //   ① id 必须是四科题库题号 `^(?:co|ds|os|cn)_\d+$` —— 真题套卷合成 id
-        //      （os_zt2015_45）、模拟卷合成 id（ds_ztmock1019_1）、旧代码题
-        //      （ds_code_2017）都不在四科题库，组不进卷；
-        //   ② 不在 meta.json 的 excluded_ids 缺陷名单里（loadQuestions 会过滤它们）。
-        // 首屏性能护栏：只能用 id 正则 + meta（几百字节），绝不能 fetch 2.9MB 题库。
+        //   ① 四科题库题号 `^(?:co|ds|os|cn)_\d+$`，且不在 meta.excluded_ids 缺陷名单；
+        //   ② 真题/模拟卷选择题合成 id `{sid}_zt{year|mock}_{1..40}` —— getQuestionById
+        //      有反查通道（loadZtQuestions），真题页标的不熟/不会确实能抽到。
+        //      2026-12-06 统一口径：实际能抽就要计入统计，否则「不熟 N 题」与可抽数对不上。
+        //      全 29 卷选择题固定 1-40、大题 41-47（index.json choice_total=40），题号即可判定。
+        //      旧代码题 ds_code_*、excluded 缺陷题仍排除。
+        // 首屏性能护栏：只用 id 正则 + meta（几百字节），绝不能 fetch 2.9MB 题库或真题卷。
         const meta = await getTotals();
         const excludedSet = new Set((meta && meta.excluded_ids) || []);
-        const isDrawableQid = qid => /^(?:co|ds|os|cn)_\d+$/.test(String(qid || ''))
-            && !excludedSet.has(String(qid || ''));
+        const isDrawableQid = qid => {
+            const s = String(qid || '');
+            if (/^(?:co|ds|os|cn)_\d+$/.test(s)) return !excludedSet.has(s);
+            const m = ZT_ID_RE.exec(s);
+            return !!(m && Number(m[3]) >= 1 && Number(m[3]) <= 40);
+        };
         // 与 splitTiers 完全同口径：没做过 / 做过且错题未解决 / 做过且答对
         // （raw 三档 = 收藏全量；drawable 三档 = 真实可组卷，设置页第 1 格用它）
         let fresh = 0, wrongish = 0, correct = 0;
@@ -2193,9 +2215,8 @@ async function examApi(action, body, arg) {
         // 不熟 / 不会：标记总数（永久保留）+ 其中还没做过的 + 仍在抽题池的。
         // 标记之后答对过的题不再被抽，但标记仍在，所以三者可以不同。
         // 统计口径只算「真实可组卷的题」（isDrawableQid，与收藏格同口径）：
-        // 真题套卷合成 id（`os_zt2015_45`）、模拟卷合成 id（`ds_ztmock1019_1`）、
-        // 旧代码题（`ds_code_2017`）和 excluded 缺陷题题库里查不到，也不参与抽题，
-        // 算进来会让「不熟 N 题」与实际能抽到的条数对不上。
+        // 真题/模拟卷选择题合成 id 走反查通道能抽到，已计入；大题(41-47)、
+        // 旧代码题（`ds_code_2017`）和 excluded 缺陷题不参与抽题，不算进来。
         const isBankQid = isDrawableQid;
         const unfamRows = (await dbAll('unfamiliar')).filter(r => isBankQid(r.question_id));
         const dkRows = (await dbAll('dontknow')).filter(r => isBankQid(r.question_id));
@@ -2275,7 +2296,7 @@ async function examApi(action, body, arg) {
             favorites_drawable_fresh: dFresh,    // 可组卷里从没做过的（真·待抽新题）
             favorites_drawable_wrongish: dWrongish,
             favorites_drawable_correct: dCorrect,
-            favorites_undrawable: favs.length - drawable,  // 真题套卷/模拟卷合成 id、旧代码题、缺陷题
+            favorites_undrawable: favs.length - drawable,  // 真题/模拟卷大题、旧代码题、缺陷题
             favorites_fresh: fresh,        // 待抽：收藏池里从没做过的（最高优先级的新题）
             favorites_wrongish: wrongish,  // 做过且错题本仍挂着未解决（排在答对之前）
             favorites_correct: correct,    // 做过且答对（优先级最低，但不是不抽）
