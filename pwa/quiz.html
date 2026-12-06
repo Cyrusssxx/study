@@ -150,6 +150,20 @@
     const SUBJECT = _params.get('subject') || 'os';
     const IS_ALL = SUBJECT === 'all';   // 跨科目：只用于「模拟考错题」大批量刷
     const IS_CC = SUBJECT === 'cc';     // 王道冲刺166题：独立题库，左侧章节树按四科分组
+    // 冲刺题按「四科 → 章号 → 节号 → 题号」排序：章节树和下一题都走这个口径，
+    // 不能按 PDF 原题号顺序（1..166 跨学科混排，点下一题会来回跳章节）。
+    const CC_ORIGIN_ORDER = { ds: 0, co: 1, os: 2, cn: 3 };
+    function ccChapterNum(s) { const m = /^第(\d+)章/.exec(String(s || '')); return m ? +m[1] : 999; }
+    function ccSectionNum(s) {
+        const m = /^(\d+)(?:\.(\d+))?/.exec(String(s || ''));
+        return m ? (+m[1]) * 10000 + (+(m[2] || 0)) : 9990000;
+    }
+    function ccQuestionOrder(a, b) {
+        return (CC_ORIGIN_ORDER[a.origin_subject] ?? 9) - (CC_ORIGIN_ORDER[b.origin_subject] ?? 9)
+            || ccChapterNum(a.chapter) - ccChapterNum(b.chapter)
+            || ccSectionNum(a.section) - ccSectionNum(b.section)
+            || (a.number || 0) - (b.number || 0);
+    }
     const NOTES_SUBJECTS = ['os', 'co', 'ds', 'cn'];  // 已有考点笔记的科目，徽章白名单化防死链
     // 可在练习设置面板内热切换的模式（无需退出页面）
     const SWITCHABLE_MODES = ['sequential', 'favorite', 'unfamiliar', 'examwrong', 'real', 'fav_real'];
@@ -546,7 +560,8 @@
             if (seq !== _loadSeq) return;   // 已有更新的加载，丢弃本次结果
             const data = await resp.json();
             questions = data.questions;
-            quizAllQuestions = data.questions;
+            if (IS_CC) questions.sort(ccQuestionOrder);
+            quizAllQuestions = questions;
             // 跨科目模拟考错题：题集本身就是完整池子，直接用它构建章节树，省一次请求
             if (MODE === 'examwrong' && IS_ALL) renderExamwrongChapterTree(data.questions || []);
             // 疑惑集合必须先就位：下面的「本次错题」筛选要把它算进去
@@ -754,7 +769,11 @@
             }
             const tree = {};
             Object.keys(groups).sort((a, b) => (ORDER[a] ?? 9) - (ORDER[b] ?? 9)).forEach(k => {
-                groups[k].chapters.forEach(c => delete c.smap);
+                groups[k].chapters.sort((a, b) => ccChapterNum(a.name) - ccChapterNum(b.name));
+                groups[k].chapters.forEach(c => {
+                    c.sections.sort((a, b) => ccSectionNum(a.name) - ccSectionNum(b.name));
+                    delete c.smap;
+                });
                 tree['cc_' + k] = groups[k];
             });
             renderChapterTree(tree, { chongci: true });
