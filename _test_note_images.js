@@ -130,6 +130,13 @@ async function waitFor(fn, ms = 5000) {
   console.log('\n--- 静态断言（防回归） ---');
   check('saveNote 不再用响应回写 note_images', /q\.note_images\s*=\s*result\.images/.test(QUIZ_SRC), false);
   check('saveNote 不再用响应回写 note', /q\.note\s*=\s*result\.note/.test(QUIZ_SRC), false);
+  // 贴图布局：全局左对齐 + 小图自动并排（大图自然换行）；防止改回居中单列
+  const CSS_SRC = fs.readFileSync(path.join(ROOT, 'pwa/css/style.css'), 'utf8');
+  const noteImgsCss = (CSS_SRC.match(/\.note-images\s*\{[^}]*\}/) || [''])[0];
+  const noteImgItemCss = (CSS_SRC.match(/\.note-img-item\s*\{[^}]*\}/) || [''])[0];
+  check('贴图容器 flex-wrap 换行', /flex-wrap:\s*wrap/.test(noteImgsCss), true);
+  check('贴图容器左对齐', /justify-content:\s*flex-start/.test(noteImgsCss), true);
+  check('单图不再居中', /margin:\s*0\s*auto/.test(noteImgItemCss), false);
   check('存在串行保存链 _noteSaveChain', /_noteSaveChain/.test(QUIZ_SRC), true);
   // 这条断言的本意是「新增 store 必须提升 DB_VER」，不是锁死某个版本号
   const dbVer = (BACKEND_SRC.match(/const DB_VER = (\d+);/) || [])[1];

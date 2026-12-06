@@ -3260,19 +3260,22 @@ mark {
     border-style: solid;
 }
 
-/* 笔记贴图：全宽大图 + 右上角删除 + 点击放大遮罩 */
+/* 笔记贴图：左对齐自然排列 —— 小图并排、大图独占一行；右上角删除 + 点击放大遮罩 */
 .note-images {
     display: flex;
-    flex-direction: column;
+    flex-wrap: wrap;
+    justify-content: flex-start;
+    align-items: flex-start;
     gap: 8px;
     margin: 10px 0 4px;
 }
 
 .note-img-item {
     position: relative;
+    flex: 0 1 auto;
     width: fit-content;
     max-width: 100%;
-    margin: 0 auto;
+    margin: 0;
     border: 1px solid var(--border);
     border-radius: 6px;
     overflow: hidden;
