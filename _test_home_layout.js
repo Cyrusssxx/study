@@ -115,10 +115,12 @@ const CSS = fs.readFileSync(path.join(ROOT, 'pwa/css/style.css'), 'utf8');
   for (let i = 0; i < 60 && d.querySelectorAll('.subject-card').length === 0; i++) await sleep(50);
 
   const cards = [...d.querySelectorAll('#subjectsGrid .subject-card')];
-  check('板块（卡片）总数 = 5（4 科 + 大题专项）', cards.length, 5);
-  check('第 5 张 = 大题专项（内含打卡子区块，且是最后一张）',
+  check('板块（卡片）总数 = 6（4 科 + 大题专项 + 冲刺题刷题）', cards.length, 6);
+  check('第 5 张 = 大题专项（内含打卡子区块）',
     !!cards[4] && cards[4].querySelector('.card-header h2').textContent.includes('大题专项')
-      && !!cards[4].querySelector('.card-sub-block') && cards.length === 5, true);
+      && !!cards[4].querySelector('.card-sub-block'), true);
+  check('第 6 张 = 冲刺题刷题（独立卡，不与四科混排）',
+    !!cards[5] && cards[5].querySelector('.card-header h2').textContent.includes('冲刺题刷题'), true);
   // 进度来自 IndexedDB（jsdom 空库 → 0 条打卡）；此处验证「总数来自 meta.json + 格式正确」
   check('打卡进度已注入（总数 62 来自 meta.json）',
     /^已打卡 \d+ \/ 62 题$/.test((cards[4] && cards[4].querySelector('#dakaHomeProgress').textContent.trim()) || ''), true);
@@ -148,7 +150,7 @@ const CSS = fs.readFileSync(path.join(ROOT, 'pwa/css/style.css'), 'utf8');
   const w2 = dom2.window, d2 = w2.document;
   for (let i = 0; i < 100 && d2.querySelectorAll('.subject-card').length === 0; i++) await sleep(50);
   const cards2 = [...d2.querySelectorAll('#subjectsGrid .subject-card')];
-  check('IndexedDB 不可用时首页仍渲染 5 张卡（不再整体崩）', cards2.length, 5);
+  check('IndexedDB 不可用时首页仍渲染 6 张卡（不再整体崩）', cards2.length, 6);
   check('总题数回退到 meta.json（os=1200 出现在卡上）',
     /1200/.test(cards2[0] ? cards2[0].textContent : ''), true);
   check('统计条正常显示（无「加载失败」）',
