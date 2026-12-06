@@ -853,6 +853,18 @@
    "label": "模拟卷（八）",
    "file": "zt_mock8.json",
    "n": 47
+  },
+  {
+   "y": "mock9",
+   "label": "模拟卷9",
+   "file": "zt_mock9.json",
+   "n": 47
+  },
+  {
+   "y": "mock10",
+   "label": "模拟卷10",
+   "file": "zt_mock10.json",
+   "n": 47
   }
  ]
 }

@@ -45,8 +45,8 @@ for (const f of years) {
 
 console.log('\n--- 一、括号 SVG 全部改为内联 holder ---');
 check('内联 holder 共 11 个（KaTeX 定界符）', inlineHolders, 11);
-check('题图 holder 仍为 div（共 204 个）', divHolders, 204);
-check('holder 总数 = 外置 SVG 数 215', inlineHolders + divHolders, 215);
+check('题图 holder 仍为 div（共 203 个）', divHolders, 203);
+check('holder 总数 = 外置 SVG 数 214', inlineHolders + divHolders, 214);
 check('全库不再有 <div class="zt-svgholder" 的括号（2015-42 已清零）',
   (cells.find(c => c.year === 2015 && c.i === 42 && c.k === 'an').html.match(/<div class="zt-svgholder"/g) || []).length, 0);
 check('2015-42 答案 4 个括号都是内联 span',

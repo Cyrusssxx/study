@@ -31,7 +31,7 @@ function badBreaks(s) {
 }
 
 const files = fs.readdirSync(DIR).filter(f => /^zt_.*\.json$/.test(f)).sort();
-check('真题卷文件数 27', files.length, 27);
+check('真题卷文件数 29', files.length, 29);
 let bad = [];
 for (const f of files) {
   const d = JSON.parse(fs.readFileSync(path.join(DIR, f), 'utf8'));
@@ -41,7 +41,7 @@ for (const f of files) {
     }
   }
 }
-check('全 27 卷无中文拆词硬换行', bad.slice(0, 8), []);
+check('全 29 卷无中文拆词硬换行', bad.slice(0, 8), []);
 check('残留数量', bad.length, 0);
 
 const m1019 = JSON.parse(fs.readFileSync(path.join(DIR, 'zt_mock1019.json'), 'utf8'));

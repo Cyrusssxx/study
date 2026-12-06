@@ -14,11 +14,12 @@ const J = f => JSON.parse(fs.readFileSync(path.join(ROOT, f), 'utf8'));
 const INDEX = J('pwa/data/zt/index.json');
 const ZT = fs.readFileSync(path.join(ROOT, 'pwa/js/zhenti.js'), 'utf8');
 
-check('模拟卷目录九项（一/三/五/1019/二/四/六/七/八）', (INDEX.mocks || []).map(m => m.y), ['mock1', 'mock3', 'mock5', 'mock1019', 'mock2', 'mock4', 'mock6', 'mock7', 'mock8']);
+check('模拟卷目录十一项（…八/9/10）', (INDEX.mocks || []).map(m => m.y), ['mock1', 'mock3', 'mock5', 'mock1019', 'mock2', 'mock4', 'mock6', 'mock7', 'mock8', 'mock9', 'mock10']);
+check('末尾两卷按用户指定命名', (INDEX.mocks || []).slice(-2).map(m => m.label), ['模拟卷9', '模拟卷10']);
 check('目录项 onclick 用单引号包裹字符串年份',
   /typeof y === 'number' \? String\(y\) : "'" \+ String\(y\)/.test(ZT), true);
 
-for (const [y, label, paperY] of [['mock3', '模拟卷（三）', '模拟三'], ['mock5', '模拟卷（五）', '模拟五'], ['mock1019', '模拟卷（1019）', '模考1019'], ['mock2', '模拟卷（二）', '模拟二'], ['mock4', '模拟卷（四）', '模拟四'], ['mock6', '模拟卷（六）', '模拟六'], ['mock7', '模拟卷（七）', '模拟七'], ['mock8', '模拟卷（八）', '模拟八']]) {
+for (const [y, label, paperY] of [['mock3', '模拟卷（三）', '模拟三'], ['mock5', '模拟卷（五）', '模拟五'], ['mock1019', '模拟卷（1019）', '模考1019'], ['mock2', '模拟卷（二）', '模拟二'], ['mock4', '模拟卷（四）', '模拟四'], ['mock6', '模拟卷（六）', '模拟六'], ['mock7', '模拟卷（七）', '模拟七'], ['mock8', '模拟卷（八）', '模拟八'], ['mock9', '模拟卷9', '模拟9'], ['mock10', '模拟卷10', '模拟10']]) {
   const d = J(`pwa/data/zt/zt_${y}.json`);
   check(`${label} 47题`, d.items.length, 47);
   check(`${label} 数据内卷标识`, d.y, paperY);
@@ -34,7 +35,7 @@ for (const [y, label, paperY] of [['mock3', '模拟卷（三）', '模拟三'], 
 }
 
 // 2026-11-26：mock1/3/5 曾有 21 道选择题选项为空（截图清 o 或 OCR 把选项挤进题干），页面只剩 A/B/C/D 空框。
-for (const [y, label] of [['mock1', '模拟卷（一）'], ['mock3', '模拟卷（三）'], ['mock5', '模拟卷（五）'], ['mock1019', '模拟卷（1019）'], ['mock2', '模拟卷（二）'], ['mock4', '模拟卷（四）'], ['mock6', '模拟卷（六）'], ['mock7', '模拟卷（七）'], ['mock8', '模拟卷（八）']]) {
+for (const [y, label] of [['mock1', '模拟卷（一）'], ['mock3', '模拟卷（三）'], ['mock5', '模拟卷（五）'], ['mock1019', '模拟卷（1019）'], ['mock2', '模拟卷（二）'], ['mock4', '模拟卷（四）'], ['mock6', '模拟卷（六）'], ['mock7', '模拟卷（七）'], ['mock8', '模拟卷（八）'], ['mock9', '模拟卷9'], ['mock10', '模拟卷10']]) {
   const d = J(`pwa/data/zt/zt_${y}.json`);
   const choices = d.items.filter(i => i.t === 1);
   check(`${label} 40道选择题选项均为4项非空`,
