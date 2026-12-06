@@ -9,6 +9,21 @@ ROOT = Path(__file__).resolve().parent.parent
 SRC = ROOT / '_chongci_matched.json'
 OUT = ROOT / 'pwa' / 'data' / 'chongci.json'
 
+# 代码题：PDF 抽出来是压平的一行，按原书分行还原成 <pre class="code-block">，
+# 与四科题库的代码题排版一致（fmtContent 会原样保留 <pre> 内的换行）。
+CODE_START = {
+    29: 'void F(int n)',
+    30: 'c = 0;',
+    63: 'short s = -2;',
+    87: 'P(full);',
+}
+CODE_BLOCK = {
+    29: 'void F(int n) {\n    if (n == 1) return;\n    F(n / 2);\n    F(n / 2);\n}',
+    30: 'c = 0;\nfor (i = 1; i <= n; i *= 2)\n    for (j = i; j <= n; j += i)\n        ++c;',
+    63: 'short s = -2;\nunsigned int a = (unsigned short)s;\nunsigned int b = s;\nunsigned int r = a - b;',
+    87: 'P(full);\nP(full);\nP(mutex);\n取走2件产品;\nV(mutex);\nV(empty);\nV(empty);',
+}
+
 # 相似题匹配明显跑偏的条目，按内容人工纠偏
 OVERRIDE = {
     58:  ('第2章 数据的表示和运算', '2.3 浮点数的表示与运算'),
@@ -47,18 +62,26 @@ def explanation_html(title, body):
 
 def main():
     rows = json.loads(SRC.read_text(encoding='utf-8'))
+    # 考点分析是逐题手写后注入的，重建数据时按 id 保留，避免被抽取流程冲掉
+    kp_old = {}
+    if OUT.exists():
+        for q in json.loads(OUT.read_text(encoding='utf-8')).get('questions', []):
+            if q.get('kp_analysis'):
+                kp_old[q['id']] = q['kp_analysis']
     questions = []
     for q in rows:
         n = q['number']
         ch, sec = OVERRIDE.get(n, (q['chapter'], q['section']))
         content = q['content'].replace('\n', '')
-        # 代码行独立成块，避免 fmtContent 把 { } 挤进正文
-        m = re.search(r'(void\s+\w+\s*\([^)]*\)\s*\{.*?\})(?=设 |则 |若 |下列|执行)', content)
-        if m:
-            code = m.group(1).replace('{', '<br>{').replace(';', ';<br>').replace('}', '<br>}')
-            content = content[:m.start()] + code.strip('<br>') + content[m.end():]
+        if n in CODE_BLOCK:
+            idx = content.find(CODE_START[n])
+            if idx < 0:
+                raise ValueError(f'Q{n} 代码起点未找到，请检查 PDF 抽取结果')
+            code = CODE_BLOCK[n].replace('&', '&amp;').replace('<', '&lt;').replace('>', '&gt;')
+            content = content[:idx].rstrip() + '\n<pre class="code-block">' + code + '</pre>'
+        qid = f'cc_{n:04d}'
         questions.append({
-            'id': f'cc_{n:04d}',
+            'id': qid,
             'number': n,
             'content': content,
             'options': q['options'],
@@ -68,6 +91,7 @@ def main():
             'section': sec,
             'subsection': sec,
             'origin_subject': q['subject'],
+            'kp_analysis': kp_old.get(qid, ''),
         })
     data = {
         'subject': '王道冲刺166题',

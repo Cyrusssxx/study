@@ -16,12 +16,22 @@ ANS_HEAD = re.compile(r'^第(\d{1,3})题\s*(单选)?$')
 
 
 def line_text(line):
-    """按 span 拼行；PDF 用小字号表示上标（如 2^23），转成 <sup> 保真。"""
+    """按 span 拼行；PDF 用小字号表示上/下标，按相对基线位置区分：
+    小字号 y0 比同行正常字号高 → 上标（2^k、2^23），低 → 下标（log₂n、H₁、v₀）。
+    旧实现一律当上标，导致 log₂n 显示成 log²n、k+1 这种带符号的上标直接丢角标。
+    """
+    spans = line['spans']
+    normals = [s for s in spans if s.get('size', 10.7) >= 9.5]
+    base = min((s['bbox'][1] for s in normals), default=None)
     parts = []
-    for s in line['spans']:
+    for s in spans:
         t = s['text']
-        if s.get('size', 10.7) < 9.5 and re.fullmatch(r'[0-9A-Za-z]+', t.strip()):
-            t = '<sup>' + t.strip() + '</sup>'
+        if s.get('size', 10.7) < 9.5 and base is not None and t.strip():
+            dy = s['bbox'][1] - base
+            if dy < -0.5:
+                t = '<sup>' + t.strip() + '</sup>'
+            elif dy > 0.5:
+                t = '<sub>' + t.strip() + '</sub>'
         parts.append(t)
     return ''.join(parts).strip()
 
