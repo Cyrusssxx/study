@@ -102,5 +102,13 @@ check('mock10 Q44 小问分行', /（3 分）<br\/>（2）/.test(m10.items[43].q
 check('mock9 Q41 小问分行', /（4 分）<br\/>（2）/.test(m9.items[40].q), true);
 check('无哨兵 <KEEP> 泄露', /&lt;KEEP&gt;|<KEEP>/.test(allText), false);
 
+// 答案解析页眉/续表头污染（2026-12-06 第三轮）
+const ansText = [...m9.items, ...m10.items]
+  .map(it => [it.an, it.kp || '', it.o.join('')].join('|')).join('');
+check('答案/考点/选项无页眉「模拟试卷」污染', /模拟试卷|408 模拟/.test(ansText), false);
+check('答案无跨页续表头「第N 题参考评分续」', /第\s*\d+\s*题参考评分续/.test(ansText), false);
+check('mock9 Q40 选项 D 干净且答案为 B',
+  m9.items[39].a === 'B' && m9.items[39].o[3] === '70 ms', true);
+
 console.log(`\nPASS ${pass} / FAIL ${fail}`);
 process.exit(fail ? 1 : 0);

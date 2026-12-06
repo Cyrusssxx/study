@@ -56,6 +56,13 @@ def header(s):
         return True
     if re.match(r'^第\s*\d+\s*页', s):
         return True
+    # 答案页页眉：408 模拟试卷答案与解析 / 408 模拟试卷最终答案与解析
+    # SKIP 里的「模拟试卷」用 startswith 匹配不到行首的「408」，这里单独拦
+    if re.match(r'^408\s*模拟试卷', s):
+        return True
+    # 跨页续表头：第41 题参考评分续（下一行才是「第（2）问…」小标题）
+    if re.match(r'^第\s*\d+\s*题参考评分续\s*$', s):
+        return True
     # 分节引导语：第1～40题 / 第41～47题 共N分 请写出…（上一题选项尾巴混入）
     if re.match(r'^第\s*\d+\s*[～~]\s*\d+\s*题', s):
         return True
