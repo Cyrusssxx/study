@@ -149,12 +149,14 @@
     const _params = new URLSearchParams(location.search);
     const SUBJECT = _params.get('subject') || 'os';
     const IS_ALL = SUBJECT === 'all';   // 跨科目：只用于「模拟考错题」大批量刷
+    const IS_CC = SUBJECT === 'cc';     // 王道冲刺166题：独立题库，左侧章节树按四科分组
     const NOTES_SUBJECTS = ['os', 'co', 'ds', 'cn'];  // 已有考点笔记的科目，徽章白名单化防死链
     // 可在练习设置面板内热切换的模式（无需退出页面）
     const SWITCHABLE_MODES = ['sequential', 'favorite', 'unfamiliar', 'examwrong', 'real', 'fav_real'];
     let MODE = _params.get('mode') || '';
     if (MODE === 'dontknow') MODE = 'unfamiliar'; // 兼容旧参数：原"不会模式"合并入"不熟/不会"
     let CHAPTER = _params.get('chapter') || '';
+    let CHAPTER_ORIGIN = _params.get('ccsubject') || '';  // 冲刺题四科归属（章节重名时区分）
     // 记住上次选择的模式：无显式 mode 参数且无定位参数时沿用偏好（首页按钮等显式入口以参数为准）
     if (!MODE && !CHAPTER && !_params.get('goto')) {
         try {
@@ -214,7 +216,7 @@
         'exam_review': '试卷回顾'
     };
 
-    const SUBJECT_NAME = IS_ALL ? '全部科目' : ((SUBJECTS[SUBJECT] || {}).name || SUBJECT);
+    const SUBJECT_NAME = IS_CC ? '王道冲刺166题' : IS_ALL ? '全部科目' : ((SUBJECTS[SUBJECT] || {}).name || SUBJECT);
     // 试卷错题重刷/试卷回顾：一张卷跨四科，标题不按单科显示
     const PAGE_TITLE = MODE === 'exam_wrong' ? '试卷错题重刷' : MODE === 'exam_review' ? '试卷回顾' : SUBJECT_NAME;
     document.title = `${PAGE_TITLE} - 刷题`;
@@ -228,6 +230,8 @@
         // 模拟考错题：跨科目也显示章节树，计数只来自模拟考错题池（不混入全库/普通错题）
         if (MODE === 'examwrong') {
             if (!IS_ALL) await loadExamwrongChapterTree();
+        } else if (IS_CC) {
+            await loadChongciChapterTree();
         } else if (IS_ALL) {
             // 其它跨科目模式没有"单科章节树"，直接隐藏左栏（否则会去请求 /api/chapters/all 而 404）
             const side = document.querySelector('.chapter-sidebar');
@@ -537,7 +541,8 @@
         try {
             const stageQ = (MODE === 'review' && STAGE) ? `&stage=${encodeURIComponent(STAGE)}` : '';
             const examQ = ((MODE === 'exam_wrong' || MODE === 'exam_review') && EXAM_ID) ? `&exam_id=${encodeURIComponent(EXAM_ID)}` : '';
-            const resp = await api(`/api/questions/${SUBJECT}?mode=${MODE}&page=1&per_page=9999${stageQ}${examQ}`);
+            const ccQ = (IS_CC && CHAPTER_ORIGIN) ? `&ccsubject=${encodeURIComponent(CHAPTER_ORIGIN)}` : '';
+            const resp = await api(`/api/questions/${SUBJECT}?mode=${MODE}&page=1&per_page=9999${stageQ}${examQ}${ccQ}`);
             if (seq !== _loadSeq) return;   // 已有更新的加载，丢弃本次结果
             const data = await resp.json();
             questions = data.questions;
@@ -725,6 +730,39 @@
         }
     }
 
+    // 冲刺题章节树：直接读 chongci.json，按 origin_subject 分四科。
+    // 不进 /api/chapters，避免和普通四科题库混在一起；四科章名重名靠 ccsubject 参数区分。
+    async function loadChongciChapterTree() {
+        try {
+            const resp = await fetch('data/chongci.json');
+            const data = await resp.json();
+            const groups = {};
+            const ORDER = { ds: 0, co: 1, os: 2, cn: 3 };
+            const NAME = { ds: '数据结构', co: '计算机组成原理', os: '操作系统', cn: '计算机网络' };
+            for (const q of data.questions || []) {
+                const origin = q.origin_subject || 'ds';
+                if (!groups[origin]) groups[origin] = { key: 'cc', origin, name: NAME[origin] || origin, total: 0, chapters: [] };
+                const g = groups[origin];
+                const chName = q.chapter || '未分类', secName = q.section || '';
+                let ch = g.chapters.find(c => c.name === chName);
+                if (!ch) { ch = { name: chName, count: 0, sections: [], smap: {} }; g.chapters.push(ch); }
+                ch.count++; g.total++;
+                if (secName) {
+                    if (!ch.smap[secName]) { ch.smap[secName] = { name: secName, count: 0 }; ch.sections.push(ch.smap[secName]); }
+                    ch.smap[secName].count++;
+                }
+            }
+            const tree = {};
+            Object.keys(groups).sort((a, b) => (ORDER[a] ?? 9) - (ORDER[b] ?? 9)).forEach(k => {
+                groups[k].chapters.forEach(c => delete c.smap);
+                tree['cc_' + k] = groups[k];
+            });
+            renderChapterTree(tree, { chongci: true });
+        } catch (e) {
+            document.getElementById('chapterTree').innerHTML = '<div class="error">冲刺题章节加载失败</div>';
+        }
+    }
+
     function renderExamwrongChapterTree(pool) {
         const data = {};
         for (const [key, info] of Object.entries(SUBJECTS)) data[key] = { name: info.name, total: 0, chapters: [] };
@@ -749,25 +787,32 @@
         renderChapterTree(data, { examwrong: true });
     }
 
-    function chapterLink(subjectKey, chapterName, sectionName) {
+    function chapterLink(subjectKey, chapterName, sectionName, origin = '') {
         // 保留当前模式（真题/未做等），点章节只收窄范围不退出模式
         // 试卷错题/回顾模式例外：exam_id 丢了会得到空题集，点章节直接回顺序模式浏览
         const mode = (MODE === 'exam_wrong' || MODE === 'exam_review') ? 'sequential' : MODE;
         let url = `quiz.html?subject=${subjectKey}&mode=${mode}&chapter=${encodeURIComponent(chapterName)}`;
         if (sectionName) url += `&section=${encodeURIComponent(sectionName)}`;
+        if (origin) url += `&ccsubject=${encodeURIComponent(origin)}`;
         return url;
     }
 
     function renderChapterTree(data, opts = {}) {
         const isExamwrong = !!opts.examwrong;
-        const poolTotal = isExamwrong
+        const isChongci = !!opts.chongci;
+        const poolTotal = (isExamwrong || isChongci)
             ? Object.values(data).reduce((n, sub) => n + (sub.total || 0), 0)
             : 0;
         let treeHtml = isExamwrong
             ? `<a class="tree-all-link" href="quiz.html?subject=all&mode=examwrong">全部模拟考错题<span class="tree-count">${poolTotal}题</span></a>`
-            : '';
+            : isChongci
+                ? `<a class="tree-all-link" href="quiz.html?subject=cc&mode=${encodeURIComponent(MODE)}">全部冲刺题<span class="tree-count">${poolTotal}题</span></a>`
+                : '';
         for (const [key, sub] of Object.entries(data)) {
-            const isCur = key === SUBJECT;
+            // 冲刺题四科共用导航到 cc 页；key 仅用于分组标识（cc_ds / cc_co…）
+            const navKey = sub.key || key;
+            const linkOrigin = isChongci ? (sub.origin || '') : '';
+            const isCur = isChongci ? (CHAPTER_ORIGIN === linkOrigin) : (navKey === SUBJECT);
             let chaptersHtml = '';
             sub.chapters.forEach((ch, idx) => {
                 const numMatch = ch.name.match(/第(\d+)章/);
@@ -776,13 +821,13 @@
                 const escCh = String(ch.name).replace(/"/g, '&quot;');
                 const escSec = s => String(s).replace(/"/g, '&quot;');
                 let sectionsHtml = `
-                    <a class="tree-section ${chActive && !SECTION ? 'active' : ''}" href="${chapterLink(key, ch.name, '')}"
-                       data-subject="${key}" data-chapter="${escCh}" data-section="">本章全部<span class="tree-count">${ch.count}题</span></a>`;
+                    <a class="tree-section ${chActive && !SECTION ? 'active' : ''}" href="${chapterLink(navKey, ch.name, '', linkOrigin)}"
+                       data-subject="${navKey}" data-origin="${linkOrigin}" data-chapter="${escCh}" data-section="">本章全部<span class="tree-count">${ch.count}题</span></a>`;
                 for (const s of ch.sections) {
                     const secActive = chActive && SECTION === s.name;
                     sectionsHtml += `
-                    <a class="tree-section ${secActive ? 'active' : ''}" href="${chapterLink(key, ch.name, s.name)}"
-                       data-subject="${key}" data-chapter="${escCh}" data-section="${escSec(s.name)}">${s.name}<span class="tree-count">${s.count}题</span></a>`;
+                    <a class="tree-section ${secActive ? 'active' : ''}" href="${chapterLink(navKey, ch.name, s.name, linkOrigin)}"
+                       data-subject="${navKey}" data-origin="${linkOrigin}" data-chapter="${escCh}" data-section="${escSec(s.name)}">${s.name}<span class="tree-count">${s.count}题</span></a>`;
                 }
                 chaptersHtml += `
                 <div class="tree-chapter ${chActive ? 'open active' : ''}" data-chapter="${escCh}">
@@ -796,7 +841,7 @@
                 </div>`;
             });
             treeHtml += `
-            <div class="tree-subject ${isCur ? 'open' : ''}">
+            <div class="tree-subject ${isCur ? 'open' : ''}" data-origin="${isChongci ? key : ''}">
                 <div class="tree-subject-header" onclick="this.parentElement.classList.toggle('open')">
                     <span class="tree-subject-name">${sub.name}</span>
                     <span class="tree-count">${sub.total}题</span>
@@ -821,19 +866,20 @@
             // 修饰键/非左键放行（新标签/新窗口/降级）
             if (e.metaKey || e.ctrlKey || e.shiftKey || e.altKey || e.button !== 0) return;
             e.preventDefault();
-            goChapter(a.dataset.subject, a.dataset.chapter, a.dataset.section || '');
+            goChapter(a.dataset.subject, a.dataset.chapter, a.dataset.section || '', a.dataset.origin || '');
         });
     }
 
     // 同科目章节定位：改 CHAPTER/SECTION → 当前题集内找章节首题 → 渲染；不整页刷新
-    function goChapter(subjectKey, chapterName, sectionName) {
+    function goChapter(subjectKey, chapterName, sectionName, origin = '') {
         if (subjectKey !== SUBJECT) {
             // 跨科目：题库数据不同，必须整页切换（等价原行为）
-            location.href = chapterLink(subjectKey, chapterName, sectionName);
+            location.href = chapterLink(subjectKey, chapterName, sectionName, origin);
             return;
         }
         CHAPTER = chapterName;
         SECTION = sectionName;
+        CHAPTER_ORIGIN = origin;
         // URL 同步（刷新可恢复，不触发导航）
         try {
             const u = new URL(location.href);
@@ -841,9 +887,13 @@
             else u.searchParams.delete('chapter');
             if (sectionName) u.searchParams.set('section', sectionName);
             else u.searchParams.delete('section');
+            if (origin) u.searchParams.set('ccsubject', origin);
+            else u.searchParams.delete('ccsubject');
             history.pushState(null, '', u.pathname + u.search + u.hash);
         } catch (err) { }
-        const idx = questions.findIndex(q => q.chapter === CHAPTER && (!SECTION || q.section === SECTION));
+        const idx = questions.findIndex(q => q.chapter === CHAPTER
+            && (!SECTION || q.section === SECTION)
+            && (!IS_CC || !CHAPTER_ORIGIN || q.origin_subject === CHAPTER_ORIGIN));
         if (idx >= 0) {
             currentIndex = idx;
             explanationShown = false;
@@ -852,7 +902,7 @@
             renderQuestion();
         } else {
             // 当前筛选集（错题/收藏/年份等）不含该章节题：整页加载以拿到完整题集（等价原行为）
-            location.href = chapterLink(subjectKey, chapterName, sectionName);
+            location.href = chapterLink(subjectKey, chapterName, sectionName, origin);
         }
     }
 
@@ -862,7 +912,14 @@
         const q = questions[currentIndex];
         if (!tree || !q) return;
         tree.querySelectorAll('.tree-section.active, .tree-chapter.active').forEach(el => el.classList.remove('active'));
-        const chDiv = tree.querySelector(`.tree-chapter[data-chapter="${CSS.escape(String(q.chapter || ''))}"]`);
+        // 冲刺题四科章节重名：限定在 data-origin 对应的科目分组内，避免高亮串科
+        const origin = q.origin_subject ? 'cc_' + q.origin_subject : '';
+        const scope = (IS_CC && origin) ? tree.querySelector(`.tree-subject[data-origin="${CSS.escape(origin)}"]`) : tree;
+        if (IS_CC && scope) {
+            tree.querySelectorAll('.tree-subject.open').forEach(el => { if (el !== scope) el.classList.remove('open'); });
+            scope.classList.add('open');
+        }
+        const chDiv = (scope || tree).querySelector(`.tree-chapter[data-chapter="${CSS.escape(String(q.chapter || ''))}"]`);
         if (!chDiv) return;
         chDiv.classList.add('active', 'open');
         let target = null;

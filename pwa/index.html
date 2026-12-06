@@ -198,6 +198,23 @@
                         </div>
                     </div>
                 </div>`;
+                // 独立冲刺题库：不与上方四科卡片混排，入口单独一卡（左侧章节树按四科分组）
+                cards += `
+                <div class="subject-card subject-card-chongci">
+                    <div class="card-header">
+                        <h2>🚀 冲刺题刷题</h2>
+                        <span class="badge">166 题</span>
+                    </div>
+                    <div class="card-stats">
+                        <p class="progress-text">王道冲刺 166 题 · 复用刷题界面 · 左侧章节导航按四科单独分组</p>
+                    </div>
+                    <div class="card-actions">
+                        <a href="quiz.html?subject=cc&mode=sequential" class="btn btn-primary">继续刷题</a>
+                        <a href="quiz.html?subject=cc&mode=wrong" class="btn btn-danger">错题重刷</a>
+                        <a href="quiz.html?subject=cc&mode=random" class="btn btn-secondary">随机抽题</a>
+                        <a href="quiz.html?subject=cc&mode=favorite" class="btn btn-warning">收藏练习</a>
+                    </div>
+                </div>`;
                 document.getElementById('subjectsGrid').innerHTML = cards;
                 fillResumeLinks();
             loadDakaHome();

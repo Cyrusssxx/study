@@ -50,7 +50,7 @@ check('applyNoteAlias 用 has() 判断「有笔记」，空记录不算',
 check('dati 自动保存同样不清空',
   /if \(!html && \(cur\.content \|\| ''\)\.trim\(\)\) return;/.test(DATI), true);
 check('后端允许规范键（首段非科目）读写笔记',
-  /const maybeSub = String\(qid\)\.split\('_'\)\[0\];\s*\n\s*const subject = SUBJECTS\[maybeSub\] \? maybeSub : '';/.test(BACKEND), true);
+  /const maybeSub = String\(qid\)\.split\('_'\)\[0\];\s*\n\s*const subject = (?:SUBJECTS\[maybeSub\]|bankOf\(maybeSub\)) \? maybeSub : '';/.test(BACKEND), true);
 check('saveNote 校验保存结果并回滚（不再静默失败）',
   /if \(!resp \|\| !resp\.ok\) \{[\s\S]{0,260}?state\.noteMap\[qid\] = before;/.test(JS), true);
 

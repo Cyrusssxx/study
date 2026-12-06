@@ -9,6 +9,13 @@ const SUBJECTS = {
     cn: { name: '计算机网络', json: 'cn.json' }
 };
 
+// 独立题库：只给「冲刺题刷题」页用，不进四科统计 / 考试 / 搜索 / 首页进度。
+// 这样冲刺题不会和原四科题库混在一起，但收藏/错题/笔记/作答 API 照常可用。
+const EXTRA_BANKS = {
+    cc: { name: '王道冲刺166题', json: 'chongci.json' }
+};
+function bankOf(key) { return SUBJECTS[key] || EXTRA_BANKS[key] || null; }
+
 // 真题标记：【2xxx统考真题】（容忍OCR空格与"年"字变体）
 const REAL_EXAM_RE = /【\s*(2\s*0\s*\d\s*\d)\s*年?\s*统\s*考\s*真\s*题\s*】/;
 const TAG_RE = /<[^>]+>/g;
@@ -41,7 +48,7 @@ const _searchTexts = {}; // {subject: [(id, 规范化可搜索文本)]}
 
 async function loadQuestions(key) {
     if (_qCache[key]) return _qCache[key];
-    const resp = await fetch(`data/${SUBJECTS[key].json}`);
+    const resp = await fetch(`data/${bankOf(key).json}`);
     const data = await resp.json();
     // 标记 excluded 的题（数据有缺陷、暂不可用）不进题池：刷题 / 模拟考 / 收藏 / 搜索 全部不出现
     if (Array.isArray(data.questions)) {
@@ -157,7 +164,7 @@ const ZT_MARK_FREEZE_MS = ZT_MARK_FREEZE_DAYS * 86400000;
 
 async function getQuestionById(qid) {
     const key = String(qid || '').split('_')[0];
-    if (!SUBJECTS[key]) return null;
+    if (!bankOf(key)) return null;
     if (!_qIndex[key]) await loadQuestions(key);
     const idx = _qIndex[key];
     const hit = (idx && idx.get(qid)) || null;
@@ -713,7 +720,7 @@ async function api(url, opts = {}) {
             const subject = seg[2];
             // subject='all'：跨科目取题，只用于「模拟考错题」刷题（其余模式仍按单科目）
             const isAll = subject === 'all';
-            if (!isAll && !SUBJECTS[subject]) return jsonResp({ error: '科目不存在' }, 404);
+            if (!isAll && !bankOf(subject)) return jsonResp({ error: '科目不存在' }, 404);
             const mode = p.get('mode') || 'sequential';
             if (isAll && mode !== 'examwrong') return jsonResp({ error: '该入口只支持模拟考错题模式' }, 400);
             const page = parseInt(p.get('page') || '1', 10);
@@ -780,6 +787,9 @@ async function api(url, opts = {}) {
             }
             const mixed = mode === 'exam_wrong' || mode === 'exam_review' || isAll;
 
+            // 冲刺题库四科章节重名（如「第1章」），靠 origin_subject 二次收窄，避免点 DS 章节跳到 CO。
+            const ccOrigin = p.get('ccsubject') || '';
+            if (ccOrigin) qs = qs.filter(q => q.origin_subject === ccOrigin);
             if (chapter) qs = qs.filter(q => q.chapter === chapter);
             if (section) qs = qs.filter(q => q.section === section);
 
@@ -938,7 +948,7 @@ async function api(url, opts = {}) {
         if (seg[1] === 'favorite') {
             const qid = seg[2];
             const subject = qid.split('_')[0];
-            if (!SUBJECTS[subject]) return jsonResp({ error: '无效的题目ID' }, 400);
+            if (!bankOf(subject)) return jsonResp({ error: '无效的题目ID' }, 400);
             const existing = await dbGet('favorites', qid);
             if (existing) {
                 await dbDelete('favorites', qid);
@@ -968,7 +978,7 @@ async function api(url, opts = {}) {
         if (seg[1] === 'examwrong' && (seg[2] === 'remove' || seg[2] === 'restore')) {
             const qid = seg[3];
             const subject = String(qid || '').split('_')[0];
-            if (!SUBJECTS[subject]) return jsonResp({ error: '无效的题目ID' }, 400);
+            if (!bankOf(subject)) return jsonResp({ error: '无效的题目ID' }, 400);
             const set = examRemovedIds();
             if (seg[2] === 'remove') set.add(qid); else set.delete(qid);
             saveExamRemovedIds(set);
@@ -984,7 +994,7 @@ async function api(url, opts = {}) {
                 return jsonResp({ error: '无效的标记类型' }, 400);
             }
             const subject = qid.split('_')[0];
-            if (!SUBJECTS[subject]) return jsonResp({ error: '无效的题目ID' }, 400);
+            if (!bankOf(subject)) return jsonResp({ error: '无效的题目ID' }, 400);
 
             // 「猜对了」：模拟考里答对、但其实是蒙的 → 放回收藏池的垫底层（否则答对即退出抽题）。
             // 与 redo 共用 store，用 kind 区分：redo = 7 天后重练（时间排期），
@@ -1108,7 +1118,7 @@ async function api(url, opts = {}) {
                 const wrongOnly = seg[2] === 'reset-wrong';
                 const replayOnly = seg[2] === 'reset-wrong-replay';
                 const subject = seg[3];
-                if (!SUBJECTS[subject]) return jsonResp({ error: '科目不存在' }, 404);
+                if (!bankOf(subject)) return jsonResp({ error: '科目不存在' }, 404);
                 const favIds = new Set((await dbAll('favorites')).filter(f => f.subject === subject).map(f => f.question_id));
                 let cleared = 0, replayCount = 0;
                 if (favIds.size) {
@@ -1421,7 +1431,7 @@ async function api(url, opts = {}) {
             // ②的首段不是科目，之前这里硬校验 SUBJECTS 会直接回 400 ——
             // 真题大题的笔记保存因此一直静默失败（用户报「保存的笔记丢失」）。
             const maybeSub = String(qid).split('_')[0];
-            const subject = SUBJECTS[maybeSub] ? maybeSub : '';
+            const subject = bankOf(maybeSub) ? maybeSub : '';
             if ((opts.method || 'GET') === 'GET') {
                 const n = await dbGet('notes', qid);
                 return jsonResp({ question_id: qid, note: n ? n.content : '', images: (n && n.images) || [] });
@@ -1591,12 +1601,12 @@ async function gradeExam(exam, answers) {
         const ua = (answers[qid] || '').toUpperCase();
         const ok = !!ua && ua === (q.answer || '');
         if (ok) correct++;
-        if (!perSubject[subj]) perSubject[subj] = { key: subj, name: SUBJECTS[subj].name, total: 0, correct: 0 };
+        if (!perSubject[subj]) perSubject[subj] = { key: subj, name: (bankOf(subj) || {}).name || subj, total: 0, correct: 0 };
         perSubject[subj].total++;
         perSubject[subj].correct += ok ? 1 : 0;
         const ch = q.chapter || '未分类';
         const ck = subj + '|' + ch;
-        if (!perChapter[ck]) perChapter[ck] = { subject: SUBJECTS[subj].name, chapter: ch, total: 0, wrong: 0 };
+        if (!perChapter[ck]) perChapter[ck] = { subject: (bankOf(subj) || {}).name || subj, chapter: ch, total: 0, wrong: 0 };
         perChapter[ck].total++;
         if (!ok) perChapter[ck].wrong++;
         details.push({
