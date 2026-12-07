@@ -41,6 +41,13 @@ check('Q36 中断向量表末行', /<td>104CH<\/td><td>80003000H<\/td>/.test(byN
 check('Q101 NAT 表第二行', /<td>6100<\/td><td>10\.0\.0\.7<\/td><td>4000<\/td>/.test(byNum(101).content), true);
 check('Q147 资源表带下标', /<td>P<sub>3<\/sub><\/td><td>0<\/td><td>1<\/td><td>0<\/td><td>0<\/td>/.test(byNum(147).content), true);
 
+// 解析内表格：Q66 模式切换表（曾压平成一行）
+const exp66 = byNum(66).explanation;
+check('Q66 解析有表格', /<table class="q-table">/.test(exp66), true);
+check('Q66 表格四行', [.../<tbody>([\s\S]*?)<\/tbody>/.exec(exp66)[1].matchAll(/<tr>/g)].length, 4);
+check('Q66 表头', /<th>时机<\/th><th>模式变化<\/th>/.test(exp66), true);
+check('Q66 无压平串', /时机模式变化P执行陷入指令/.test(exp66), false);
+
 // 罗马编号分行：每条编号独占一行，表格内不插换行
 const ROMAN_Q = [3, 4, 14, 15, 20, 31, 35, 37, 64, 68, 74, 76, 79, 80, 87, 88, 95, 99, 104, 111, 125, 149, 157];
 check('罗马编号分行题数', qs.filter(q => /\n(?:Ⅰ|Ⅱ|Ⅲ|Ⅳ|I|II|III|IV)[．\.]/.test(q.content)).length, ROMAN_Q.length);
