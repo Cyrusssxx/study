@@ -8729,7 +8729,8 @@ body.fc-toc-open .fc-toc-fab { display: none; }
 /* 按下反馈：即使跳转被合并，也让用户看到点中了 */
 .zt-fq-i:active { transform: scale(.92); background: rgba(74, 122, 184, .45); color: var(--primary); }
 .zt-fq-i.cur { background: rgba(74, 122, 184, .16); color: var(--primary); box-shadow: inset 0 0 0 1px rgba(74, 122, 184, .55); }
-.zt-fq-i.ok { background: rgba(46, 125, 50, .17); color: #2e7d32; }
+/* 做对（ok）不标绿：2026-12-07 用户要求。class 仍由 renderFq 挂着表示历史状态，
+ * 但不写任何颜色规则 —— 视觉上与未作答一致，收藏橙条/当前蓝色框照常叠加。 */
 /* 不熟（黄）/ 不会（紫）：主观标记；两者互斥，不会同时出现。
  * 只改底色/字色/字重，不加 border/外框（避免改变 50×20 的盒模型让竖排题号错位）。 */
 .zt-fq-i.un { background: rgba(234, 179, 8, .22); color: #8a6a00; font-weight: 700; }
@@ -8757,7 +8758,7 @@ body.fc-toc-open .fc-toc-fab { display: none; }
 /* 收藏题：右缘橙条标记，不打扰题号 */
 .zt-fq-i.fav { box-shadow: inset -3px 0 0 #d97706; }
 .dark .zt-fq-i.fav { box-shadow: inset -3px 0 0 #e0b45c; }
-.dark .zt-fq-i.ok { color: #81c784; }
+/* 做对（ok）无暗色绿规则，见上方说明 */
 .dark .zt-fq-i.un { background: rgba(234, 179, 8, .26); color: #fde047; }
 .dark .zt-fq-i.dk { background: rgba(186, 104, 200, .28); color: #ce93d8; }
 .dark .zt-fq-i.bad { color: #e57373; }

@@ -230,6 +230,9 @@ const OS_BANK = {
   check('CSS 中 bad 排在 dk/un 之后（红色压过紫/黄）',
     CSS.indexOf('.zt-fq-i.bad {') > CSS.indexOf('.zt-fq-i.dk {')
     && CSS.indexOf('.dark .zt-fq-i.bad') > CSS.indexOf('.dark .zt-fq-i.dk'), true);
+  // 做对不标绿（2026-12-07）：ok class 保留作状态语义，但 CSS 不得写绿色规则
+  check('CSS 无 .zt-fq-i.ok 颜色规则（做对不标绿）',
+    [/\.zt-fq-i\.ok\s*\{/, /\.dark\s+\.zt-fq-i\.ok\s*\{/].some(r => r.test(CSS)), false);
 
   console.log('\n--- 六、加入错题池（手动入池，与「7 天后重练」同一张 redo 表） ---');
   const poolBtn = () => card('os_0001').querySelector('.pool-btn');

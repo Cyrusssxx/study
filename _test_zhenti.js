@@ -291,7 +291,7 @@ async function run() {
   await sleep(300);
   card = d.querySelector('#card-' + iid);
   check('取消做题模式：本次选答判分入库（出现结果条）', !!card.querySelector('.result-correct,.result-wrong'));
-  check('取消做题模式：题号导航格变绿（ok）', !!d.querySelector('#fqList .zt-fq-i.ok'));
+  check('取消做题模式：题号导航带 ok 状态类（不标绿，仅语义）', !!d.querySelector('#fqList .zt-fq-i.ok'));
   check('取消做题模式：解析自动展开（本次作答）', !!card.querySelector('.explanation-panel'));
   check('取消做题模式：年份完成度恢复显示', /\/40/.test(d.querySelector('#yearList').textContent));
   check('取消做题模式：进度恢复「已做 1/40」', /已做 1\/40/.test(d.querySelector('#ztMain').textContent));
