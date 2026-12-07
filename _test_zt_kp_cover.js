@@ -94,7 +94,14 @@ check('kpTextOf 四级取数：kpCache → 卷自带kp → BANK_KP → ZT_KP',
 check('面板默认收起（只按 kpOpen 展开；大题仅卷自带 kp 才给入口）',
   /if \(!state\.kpOpen\.has\(f\.iid\)\) return ''/.test(ZT)
   && /if \(f\.group !== 'choice' && !\(f\.kp \|\| state\.kpCache\[f\.iid\]\)\) return ''/.test(ZT), true);
-check('init 时并行加载 zt_kp.json', /loadKpTable\(\), loadZtKp\(\)/.test(ZT), true);
+check('init 时并行加载 zt_kp.json', /loadZtKp\(\)/.test(ZT) && /Promise\.all\(\[loadIndex\(\)[^\]]*loadZtKp\(\)/.test(ZT), true);
+// 合成 id 选择题的知识点入口：走 zt_choice_chapter.json，不再因无 qid 就吞掉
+check('合成 id 选择题也加载章节映射表（zt_choice_chapter.json）',
+  /fetch\('data\/zt_choice_chapter\.json'\)/.test(ZT)
+  && /Promise\.all\(\[loadIndex\(\)[^\]]*loadChoiceChapter\(\)/.test(ZT), true);
+check('kpTarget 选择题：未映射题回退查 CHOICE_CH（年份+题号），无表则不猜',
+  /\(CHOICE_CH\[String\(state\.year\)\] \|\| \{\}\)\[String\(f\.i\)\]/.test(ZT)
+  && /if \(!rec\) return null;/.test(ZT), true);
 const SW = fs.readFileSync(path.join(ROOT, 'pwa/sw.js'), 'utf8');
 check('sw.js 把 data/zt_kp.json 纳入 DATA_PRECACHE',
   /'data\/zt_kp\.json'/.test(SW), true);

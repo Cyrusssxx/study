@@ -396,13 +396,16 @@
      * 每道题都给出「→ 该知识点笔记」入口，直达 notes.html?subject=&goto=（同一跳转契约，
      * 与刷题页的 📖 徽章一致：goto 支持节名/小节名/纯编号前缀/关键词）。
      *
-     * 锚点来源两档：
-     *   ① 选择题 —— 复用刷题页口径：题库映射题的 section/subsection 由题库现取；
-     *      未映射的选择题没有章节信息，不显示入口（不做猜测）。
-     *   ② 大题 —— 题库里根本没有这些题，走 data/zt_bigq_kp.json：
+     * 锚点来源三档：
+     *   ① 选择题（题库映射题）—— section/subsection 由题库现取；
+     *   ② 选择题（合成 id：真题/模拟卷未映射题）—— 走 data/zt_choice_chapter.json，
+     *      按 年份 + 卷面题号 查人工定性、从题库反查得到的节/小节归属（2026-12-07 补）；
+     *      该文件没有的题仍不显示入口，不猜。
+     *   ③ 大题 —— 题库里根本没有这些题，走 data/zt_bigq_kp.json：
      *      DS 算法题取王道书号 → 节级锚点；其余按 sid 落科目级（跳该科笔记首页）。
-     * 数据文件由 tools/build_zt_bigq_kp.py 生成。 */
+     *      数据文件由 tools/build_zt_bigq_kp.py 生成。 */
     let KP_TABLE = {};       // year -> {题号: {sub, goto, mode}}
+    let CHOICE_CH = {};      // year -> {题号: {goto, chapter, section, subsection}}
     let BANK_SEC = {};       // qid -> {sub, sec, sub_sec}  按需从题库补
     let BANK_KP = {};        // qid -> kp_analysis（同一次题库拉取顺手收下，供常驻考点分析）
     let ZT_KP = {};          // iid -> kp_analysis（未映射的真题选择题，data/zt_kp.json）
@@ -410,6 +413,11 @@
 
     async function loadKpTable() {
         try { KP_TABLE = await fetch('data/zt_bigq_kp.json').then(r => r.json()); } catch (e) { KP_TABLE = {}; }
+    }
+
+    // 选择题章节映射：真题/模拟卷的合成 id 题在题库里没有 qid，靠这张表给知识点入口
+    async function loadChoiceChapter() {
+        try { CHOICE_CH = await fetch('data/zt_choice_chapter.json').then(r => r.json()); } catch (e) { CHOICE_CH = {}; }
     }
 
     // 未映射的真题选择题：题库里没有条目，考点分析单独放 data/zt_kp.json
@@ -433,11 +441,16 @@
     // 解析一道题的跳转目标：{sub, goto, mode:'sec'|'kw'|'sub'}
     function kpTarget(f) {
         if (f.group === 'choice') {
-            if (!f.mapped) return null;                       // 无映射 → 无章节信息，不显示
-            const rec = BANK_SEC[f.iid];
-            if (!rec) return null;                            // 题库还没加载完 → 先不显示，加载后重渲染
-            const goto = rec.sub_sec || rec.sec;
-            return goto ? { sub: rec.sub, goto, mode: 'sec' } : { sub: f.sid, goto: '', mode: 'sub' };
+            if (f.mapped) {
+                const rec = BANK_SEC[f.iid];
+                if (!rec) return null;                        // 题库还没加载完 → 先不显示，加载后重渲染
+                const goto = rec.sub_sec || rec.sec;
+                return goto ? { sub: rec.sub, goto, mode: 'sec' } : { sub: f.sid, goto: '', mode: 'sub' };
+            }
+            // 合成 id（真题/模拟卷）：查卷面章节映射表，按 年份 + 题号 取节/小节锚点
+            const rec = (CHOICE_CH[String(state.year)] || {})[String(f.i)];
+            if (!rec) return null;                            // 表里没有就不猜
+            return { sub: f.sid, goto: rec.subsection || rec.section || rec.goto || '', mode: 'sec' };
         }
         const rec = (KP_TABLE[state.year] || {})[String(f.i)];   // 大题用**卷面题号**索引（非 iid）
         if (!rec) return null;
@@ -1878,7 +1891,7 @@
         try {
             $('ztMain').innerHTML = '<div class="loading">加载中…</div>';
             await loadNoteAlias();
-            await Promise.all([loadIndex(), loadStores(), loadDaka(), loadKpTable(), loadZtKp()]);
+            await Promise.all([loadIndex(), loadStores(), loadDaka(), loadKpTable(), loadChoiceChapter(), loadZtKp()]);
             const rememberedRaw = localStorage.getItem('zhentiYear') || '';
             const remembered = /^\d+$/.test(rememberedRaw) ? +rememberedRaw : rememberedRaw;
             const known = state.index.years.includes(remembered)
