@@ -213,6 +213,24 @@ const OS_BANK = {
   // 标记切换不得整卡重绘（重绘会让题图退回占位、按钮行跳）
   check('标记后卡片节点未变（原地更新，不整卡重绘）', card('os_zt2020_3') === c3Now, true);
 
+  console.log('\n--- 五之三、题号优先级：做错(红) 压过 不会(紫)/不熟(黄) ---');
+  const fq2 = () => doc.querySelector('#fqList .zt-fq-i[data-iid="os_zt2020_2"]');
+  const mark2 = kind => [...card('os_zt2020_2').querySelectorAll('.mark-btn')].find(b => b.textContent.includes(kind));
+  mark2('不会').click();
+  await sleep(220);
+  check('先标「不会」：题号 +dk（紫）', fq2().classList.contains('dk'), true);
+  await w.pickOption('os_zt2020_2', 'A');   // 正确答案 B → 判错
+  await sleep(250);
+  check('答错后：题号 +bad（红）', fq2().classList.contains('bad'), true);
+  check('答错后：dk 不再叠加（紫让位红）', fq2().classList.contains('dk'), false);
+  check('答错后 title 只报「做错」、不报「不会」',
+    [/做错/.test(fq2().title), /不会/.test(fq2().title)], [true, false]);
+  // CSS 双保险：bad 写在 un/dk 之后，即使外部同时挂类也由红色胜出
+  const CSS = fs.readFileSync(path.join(ROOT, 'pwa/css/style.css'), 'utf8');
+  check('CSS 中 bad 排在 dk/un 之后（红色压过紫/黄）',
+    CSS.indexOf('.zt-fq-i.bad {') > CSS.indexOf('.zt-fq-i.dk {')
+    && CSS.indexOf('.dark .zt-fq-i.bad') > CSS.indexOf('.dark .zt-fq-i.dk'), true);
+
   console.log('\n--- 六、加入错题池（手动入池，与「7 天后重练」同一张 redo 表） ---');
   const poolBtn = () => card('os_0001').querySelector('.pool-btn');
   check('映射题有「加入错题池」按钮', !!poolBtn(), true);

@@ -1650,21 +1650,23 @@
                 if (label) html += `<div class="zt-fq-g">${label}</div>`;
             }
             const st = state.progress[it.iid];
+            // 做错 = 客观判分结果，优先级最高：既标红，又压过「不会/不熟」主观标记。
+            const bad = !state.examMode && st && !st.is_correct && it.group === 'choice';
             let cls = 'zt-fq-i';
             // 做题模式不显示历史对错色点，仅本次暂选的 picked
             if (!state.examMode && st) cls += st.is_correct ? ' ok' : (it.group === 'choice' ? ' bad' : '');
             else if (state.examMode && state.pending[it.iid]) cls += ' picked';
             if (state.favSet.has(it.iid)) cls += ' fav';   // 收藏：右缘橙条
-            // 不熟 / 不会：主观标记，任何时候都显示（做题模式也显示——它是复习靶子，不是作答记录）。
-            // 放在 ok/bad/picked 之后加，样式上压过对错色；不会=紫，不熟=黄，两者互斥。
+            // 不熟 / 不会：主观标记；做题模式也显示（复习靶子，不是作答记录）。
+            // 做错时不再叠加紫/黄——红色优先；未做错时标记照常显示，不会紫压过不熟黄。
             const un = state.unfamSet.has(it.iid), dk = state.dontknowSet.has(it.iid);
-            if (un) cls += ' un';
-            if (dk) cls += ' dk';
+            if (!bad && un) cls += ' un';
+            if (!bad && dk) cls += ' dk';
             const subjName = (typeof SUBJECTS !== 'undefined' && it.sid && SUBJECTS[it.sid]) ? SUBJECTS[it.sid].name : '';
             html += `<a class="${cls}" data-iid="${it.iid}" data-i="${it.i}" onclick="gotoQ('${it.iid}')" `
                 + `title="第 ${it.i} 题${subjName ? ' · ' + subjName : ''}${state.favSet.has(it.iid) ? ' · 已收藏' : ''}`
-                + `${!state.examMode && st && !st.is_correct && it.group === 'choice' ? ' · 做错' : ''}`
-                + `${un ? ' · 不熟' : ''}${dk ? ' · 不会' : ''}">${it.i}</a>`;
+                + `${bad ? ' · 做错' : ''}`
+                + `${!bad && un ? ' · 不熟' : ''}${!bad && dk ? ' · 不会' : ''}">${it.i}</a>`;
         }
         $('fqList').innerHTML = html;
         syncFqCur();

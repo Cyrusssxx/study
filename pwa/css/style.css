@@ -8730,12 +8730,13 @@ body.fc-toc-open .fc-toc-fab { display: none; }
 .zt-fq-i:active { transform: scale(.92); background: rgba(74, 122, 184, .45); color: var(--primary); }
 .zt-fq-i.cur { background: rgba(74, 122, 184, .16); color: var(--primary); box-shadow: inset 0 0 0 1px rgba(74, 122, 184, .55); }
 .zt-fq-i.ok { background: rgba(46, 125, 50, .17); color: #2e7d32; }
-.zt-fq-i.bad { background: rgba(198, 40, 40, .15); color: #c62828; }
-/* 不熟（黄）/ 不会（紫）：主观标记，写在这几条之后 → 压过对错色；两者互斥，不会同时出现。
- * 不会必须和「做错（红）」明显区分：做错是客观判分结果，不会是主观复习靶子。
+/* 不熟（黄）/ 不会（紫）：主观标记；两者互斥，不会同时出现。
  * 只改底色/字色/字重，不加 border/外框（避免改变 50×20 的盒模型让竖排题号错位）。 */
 .zt-fq-i.un { background: rgba(234, 179, 8, .22); color: #8a6a00; font-weight: 700; }
 .zt-fq-i.dk { background: rgba(123, 31, 162, .22); color: #7b1fa2; font-weight: 700; }
+/* 做错（红）写在标记之后：客观判分结果优先于「不会/不熟」主观标记，双重保险，
+ * 即使外部代码同时挂了 dk/un 类，红色也压过紫/黄。 */
+.zt-fq-i.bad { background: rgba(198, 40, 40, .15); color: #c62828; }
 .zt-fq-i.picked { background: rgba(74, 122, 184, .2); color: var(--primary); }
 .zt-fq-i.zt-fq-sep { margin-top: 6px; }
 
@@ -8757,9 +8758,9 @@ body.fc-toc-open .fc-toc-fab { display: none; }
 .zt-fq-i.fav { box-shadow: inset -3px 0 0 #d97706; }
 .dark .zt-fq-i.fav { box-shadow: inset -3px 0 0 #e0b45c; }
 .dark .zt-fq-i.ok { color: #81c784; }
-.dark .zt-fq-i.bad { color: #e57373; }
 .dark .zt-fq-i.un { background: rgba(234, 179, 8, .26); color: #fde047; }
 .dark .zt-fq-i.dk { background: rgba(186, 104, 200, .28); color: #ce93d8; }
+.dark .zt-fq-i.bad { color: #e57373; }
 .dark .zt-fq-i.cur { box-shadow: inset 0 0 0 1px rgba(143, 176, 217, .55); }
 
 /* 题卡锚点留位（避开固定顶栏） */
