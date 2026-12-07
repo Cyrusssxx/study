@@ -29,7 +29,7 @@
         favSet: new Set(),
         unfamSet: new Set(),        // 不熟标记
         dontknowSet: new Set(),     // 不会标记
-        // 考点分析：默认收起，用户手动展开后记住（存的是「展开了哪些」）
+        // 考点分析：默认收起；用户手动展开 或 答完题后自动展开，展开集合按题记住
         kpOpen: new Set(JSON.parse(localStorage.getItem('zhentiKpOpen') || '[]')),
         kpCache: {},                // iid -> 考点分析 HTML（覆盖值，优先级高于题库/zt_kp.json）
         poolMap: {},                // iid -> { kind, mastered } 错题池成员（redo 表）
@@ -523,7 +523,7 @@
         if (f.group !== 'choice' && !(f.kp || state.kpCache[f.iid])) return '';
         const open = state.kpOpen.has(f.iid);
         return `<button class="btn-explanation${open ? ' active' : ''}" data-toggle="kp" onclick="toggleKpZt('${f.iid}')"
-            title="考点定位 + 本题判定链 + 易错点（默认收起，点开查看）">考点分析 ${open ? '▴' : '▾'}</button>`;
+            title="考点定位 + 本题判定链 + 易错点（默认收起，答完题自动展开，也可点开）">考点分析 ${open ? '▴' : '▾'}</button>`;
     }
 
     // 四道数据来源合成一道：本地覆盖 → 卷自带（模拟卷 item.kp）→ 题库 → zt_kp.json
@@ -1131,6 +1131,7 @@
         }
         state.progress[iid] = { user_answer: key, is_correct: ok ? 1 : 0 };
         state.sessionAnswered.add(iid);
+        openKpAfterAnswer(iid);       // 答完即展开考点分析（浏览模式：此处已判分）
         refreshCard(iid);
         $('ztProgress').textContent = `已做 ${doneCount(state.year)}/${state.index.choice_total}`;
         renderYearList();
@@ -1195,11 +1196,25 @@
         showZtTip._t = setTimeout(() => el.classList.remove('show'), 2200);
     }
 
+    // 展开集合落盘：手动点开与「答完题自动展开」共用，换卷/刷新后保持
+    function saveKpOpen() {
+        localStorage.setItem('zhentiKpOpen', JSON.stringify([...state.kpOpen]));
+    }
+
+    // 答完题自动展开考点分析（2026-12-07 用户要求）。只记状态、不碰 DOM ——
+    // 调用方紧接着会 refreshCard / renderPaper，面板由 kpPanelHtml 按 kpOpen 一并渲染。
+    // 做题模式未对答案前绝不调这里：考点写明答案，提前展开等于泄题。
+    function openKpAfterAnswer(iid) {
+        if (state.kpOpen.has(iid)) return;
+        state.kpOpen.add(iid);
+        saveKpOpen();
+    }
+
     // 考点分析默认收起：按钮负责「展开 / 再收起」，展开状态按题记住
     function toggleKpZt(iid) {
         const opening = !state.kpOpen.has(iid);
         if (opening) state.kpOpen.add(iid); else state.kpOpen.delete(iid);
-        localStorage.setItem('zhentiKpOpen', JSON.stringify([...state.kpOpen]));
+        saveKpOpen();
         setCardPanel(iid, 'kp', opening);
         syncToggleBtns(iid);
     }
@@ -1576,6 +1591,8 @@
     async function gradePending() {
         const ids = Object.keys(state.pending);
         if (!ids.length) return false;
+        // 判分完成（＝答完题）后统一展开本次作答的考点分析；
+        // 做题模式下 pending 里虽已有暂选，但此时还没判分，面板仍隐藏，不泄题。
         for (const iid of ids) {
             const f = state.flat.find(x => x.iid === iid);
             if (!f) continue;
@@ -1587,6 +1604,7 @@
             state.progress[iid] = { user_answer: key, is_correct: ok ? 1 : 0 };
             state.sessionAnswered.add(iid);
         }
+        for (const iid of ids) openKpAfterAnswer(iid);
         state.pending = {};
         savePending();
         return true;

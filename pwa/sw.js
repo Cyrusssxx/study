@@ -17,7 +17,7 @@
  *          ② 只改数据不改外壳时，APP_VER 不变 → 外壳零重下；反之亦然；
  *          ③ 懒加载数据既不占首屏，改完也能凭 LAZY_VER 正确失效。
  */
-const APP_VER = 'quiz408-app-0b4370693d';
+const APP_VER = 'quiz408-app-f74b87d103';
 const DATA_VER = 'quiz408-data-3af1454556';
 const LAZY_VER = 'quiz408-lazy-5b6cf3996b';
 

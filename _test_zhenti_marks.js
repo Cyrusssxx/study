@@ -234,6 +234,35 @@ const OS_BANK = {
   check('CSS 无 .zt-fq-i.ok 颜色规则（做对不标绿）',
     [/\.zt-fq-i\.ok\s*\{/, /\.dark\s+\.zt-fq-i\.ok\s*\{/].some(r => r.test(CSS)), false);
 
+  console.log('\n--- 五之四、答完题自动展开考点分析（2026-12-07） ---');
+  const kpStored = () => JSON.parse(w.localStorage.getItem('zhentiKpOpen') || '[]');
+  // 「收藏解耦」段落把 os_0001 恢复成展开态，这里先收起，自造干净前置态
+  if (kpPanel('os_0001')) { kpBtn(card('os_0001')).click(); await sleep(150); }
+  check('答题前：考点面板收起', !!kpPanel('os_0001'), false);
+  check('答题前：未作答的大题也不展开', !!kpPanel('os_zt2020_3'), false);
+  await w.pickOption('os_0001', 'B');   // 正确答案 A → 浏览模式直接判错
+  await sleep(250);
+  check('浏览模式答完：自动展开 kp-panel', !!kpPanel('os_0001'), true);
+  check('自动展开写入 localStorage(zhentiKpOpen)', kpStored().includes('os_0001'), true);
+  check('自动展开后按钮 ▴', /▴/.test(kpBtn(card('os_0001')).textContent), true);
+  check('未作答的题不受影响（仍收起）', !!kpPanel('os_zt2020_3'), false);
+  // 手动收起 → 做题模式暂选 → 对答案
+  kpBtn(card('os_0001')).click();
+  await sleep(150);
+  check('手动收起后 kpOpen 已移除', kpStored().includes('os_0001'), false);
+  await w.toggleExamMode();
+  await sleep(220);
+  await w.pickOption('os_0001', 'B');   // 做题模式：只暂存，不判分
+  await sleep(220);
+  check('做题模式暂选中：仍无考点按钮（防泄题）', !!kpBtn(card('os_0001')), false);
+  check('做题模式暂选中：无 kp-panel', !!kpPanel('os_0001'), false);
+  check('暂选阶段 kpOpen 未写入', kpStored().includes('os_0001'), false);
+  await w.checkPending();              // 对答案 = 判分 + 退出做题模式
+  await sleep(320);
+  check('对答案后：自动展开 kp-panel', !!kpPanel('os_0001'), true);
+  check('对答案后：按钮 ▴', /▴/.test(kpBtn(card('os_0001')).textContent), true);
+  check('对答案后：kpOpen 持久化', kpStored().includes('os_0001'), true);
+
   console.log('\n--- 六、加入错题池（手动入池，与「7 天后重练」同一张 redo 表） ---');
   const poolBtn = () => card('os_0001').querySelector('.pool-btn');
   check('映射题有「加入错题池」按钮', !!poolBtn(), true);
