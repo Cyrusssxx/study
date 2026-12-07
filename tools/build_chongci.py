@@ -2,10 +2,12 @@
 先跑 tools/extract_chongci.py → tools/match_chongci_chapter.py。
 章节来自题库相似题匹配 + 少量人工纠偏，origin_subject 保留四科归属。
 """
-import json, re
+import json, re, sys
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
+sys.path.insert(0, str(ROOT / 'tools'))
+from chongci_section_map import BY_NUMBER  # noqa: E402
 SRC = ROOT / '_chongci_matched.json'
 OUT = ROOT / 'pwa' / 'data' / 'chongci.json'
 
@@ -23,19 +25,6 @@ CODE_BLOCK = {
     63: 'short s = -2;\nunsigned int a = (unsigned short)s;\nunsigned int b = s;\nunsigned int r = a - b;',
     87: 'P(full);\nP(full);\nP(mutex);\n取走2件产品;\nV(mutex);\nV(empty);\nV(empty);',
 }
-
-# 相似题匹配明显跑偏的条目，按内容人工纠偏
-OVERRIDE = {
-    58:  ('第2章 数据的表示和运算', '2.3 浮点数的表示与运算'),
-    83:  ('第2章 进程与线程', '2.5 死锁'),
-    92:  ('第1章 计算机系统概述', '1.3 操作系统的运行环境'),
-    122: ('第5章 树与二叉树', '5.4 树、森林'),
-    136: ('第3章 存储系统', '3.2 主存储器'),
-    146: ('第3章 内存管理', '3.1 内存管理概念'),
-    163: ('第3章 数据链路层', '3.2 组帧'),
-    165: ('第3章 数据链路层', '3.2 组帧'),
-}
-
 
 def glue(a, b):
     """PDF 每行是视觉折行：中文直接接，英文/数字之间留空格。"""
@@ -68,10 +57,22 @@ def main():
         for q in json.loads(OUT.read_text(encoding='utf-8')).get('questions', []):
             if q.get('kp_analysis'):
                 kp_old[q['id']] = q['kp_analysis']
+    # 小节真源：tools/chongci_section_map.py 编号 → 从笔记 JSON 反查章/节/小节中文名
+    sec_index = {}
+    for subj in ('ds', 'co', 'os', 'cn'):
+        notes = json.loads((ROOT / 'pwa/data/notes' / f'{subj}_notes.json').read_text(encoding='utf-8'))
+        for ch in notes['chapters']:
+            for sec in ch['sections']:
+                sec_no = (sec['section'].split() or [''])[0]
+                sec_index[(subj, sec_no)] = (ch['chapter'], sec['section'], sec['section'])
+                for sub in sec.get('subsections', []):
+                    sub_no = (sub['section'].split() or [''])[0]
+                    sec_index[(subj, sub_no)] = (ch['chapter'], sec['section'], sub['section'])
+
     questions = []
     for q in rows:
         n = q['number']
-        ch, sec = OVERRIDE.get(n, (q['chapter'], q['section']))
+        ch, sec, sub = sec_index[(q['subject'], BY_NUMBER[n][1])]
         content = q['content'].replace('\n', '')
         if n in CODE_BLOCK:
             idx = content.find(CODE_START[n])
@@ -89,7 +90,7 @@ def main():
             'explanation': explanation_html(q['title'], q['explanation'].split('\n')),
             'chapter': ch,
             'section': sec,
-            'subsection': sec,
+            'subsection': sub,
             'origin_subject': q['subject'],
             'kp_analysis': kp_old.get(qid, ''),
         })

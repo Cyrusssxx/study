@@ -51,6 +51,26 @@ check('知识点映射：章号与小节号一致', qs.every(q => {
     const s = /^(\d+)\./.exec(q.section);
     return m && s && m[1] === s[1];
 }), true);
+// 落在真实小节：165 题为三级 X.Y.Z，Q150（OS 1.4 操作系统结构，笔记无子小节）落节级
+const NOTE_IDX = {};
+for (const subj of ['ds', 'co', 'os', 'cn']) {
+    const N = JSON.parse(fs.readFileSync(path.join(ROOT, `pwa/data/notes/${subj}_notes.json`), 'utf8'));
+    for (const ch of N.chapters) for (const sec of ch.sections) {
+        const secNo = (sec.section.split(' ')[0] || '');
+        NOTE_IDX[`${subj}|${secNo}`] = `${ch.chapter}|${sec.section}|${sec.section}`;
+        for (const sub of sec.subsections || []) {
+            const subNo = (sub.section.split(' ')[0] || '');
+            NOTE_IDX[`${subj}|${subNo}`] = `${ch.chapter}|${sec.section}|${sub.section}`;
+        }
+    }
+}
+check('知识点映射：小节为三级编号（Q150 例外）', qs.filter(q => /^\d+\.\d+\.\d+/.test(q.subsection)).length, 165);
+check('知识点映射：subsection 落真实小节', qs.every(q => {
+    const code = (q.subsection.split(' ')[0] || '');
+    const expected = NOTE_IDX[`${q.origin_subject}|${code}`];
+    return expected === `${q.chapter}|${q.section}|${q.subsection}`;
+}), true);
+check('知识点映射：不再照抄节名', qs.filter(q => q.subsection === q.section).length, 1);
 // 刷题页：冲刺题 166 题全量显示考点面板，要点置顶，知识点映射显式写进面板
 const QUIZ = fs.readFileSync(path.join(ROOT, 'pwa/quiz.html'), 'utf8');
 check('hasKpOf 放行 cc_ 全量题', /startsWith\('cc_'\)\s*\|\|\s*q\.is_favorited/.test(QUIZ), true);

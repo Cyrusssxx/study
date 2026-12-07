@@ -24,13 +24,13 @@ check('解析含正文', data.questions.every(q => /【解析】/.test(q.explana
 check('id 前缀 cc', data.questions.every(q => q.id.startsWith('cc_')), true);
 const originCount = data.questions.reduce((m, q) => (m[q.origin_subject] = (m[q.origin_subject] || 0) + 1, m), {});
 check('四科归属计数', originCount, { ds: 46, co: 46, os: 41, cn: 33 });
-const CHAPTERS = {
-  ds: ['第1章 绪论','第2章 线性表','第3章 栈、队列和数组','第4章 串','第5章 树与二叉树','第6章 图','第7章 查找','第8章 排序'],
-  co: ['第1章 计算机系统概述','第2章 数据的表示和运算','第3章 存储系统','第4章 指令系统','第5章 中央处理器','第6章 总线','第7章 输入/输出系统'],
-  os: ['第1章 计算机系统概述','第2章 进程与线程','第3章 内存管理','第4章 文件管理','第5章 输入/输出管理'],
-  cn: ['第1章 计算机网络体系结构','第2章 物理层','第3章 数据链路层','第4章 网络层','第5章 传输层','第6章 应用层']
-};
-check('章节归属合法', data.questions.every(q => CHAPTERS[q.origin_subject]?.includes(q.chapter)), true);
+// 章名真源＝笔记 JSON（小节映射重建后章名按讲义口径，不再用旧 PDF 粗略章名）
+const NOTE_CHAPTERS = {};
+for (const subj of ['ds', 'co', 'os', 'cn']) {
+  const N = JSON.parse(read(`pwa/data/notes/${subj}_notes.json`));
+  NOTE_CHAPTERS[subj] = new Set(N.chapters.map(c => c.chapter));
+}
+check('章节归属合法', data.questions.every(q => NOTE_CHAPTERS[q.origin_subject]?.has(q.chapter)), true);
 check('小节非空', data.questions.every(q => !!q.section), true);
 check('上标保真', data.questions.find(q => q.number === 137).options.B.includes('<sup>24</sup>'), true);
 check('跨页题 Q29 题干完整', /函数 F 如下所示/.test(data.questions.find(q => q.number === 29).content), true);
