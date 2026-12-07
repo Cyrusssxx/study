@@ -29,6 +29,15 @@ check('要点/考点/易错点文本非空', qs.every(q => {
     });
 }), true);
 check('要点带答案', qs.every(q => /<b>要点<\/b>[^<]*（答案 [A-D]）/.test(q.kp_analysis)), true);
+check('要点不照抄考点首句', qs.every(q => {
+    const k = q.kp_analysis || '';
+    const dm = /<b>要点<\/b>([^<]*)/.exec(k);
+    const em = /<b>考点<\/b>([\s\S]*?)(?=<div class="kp-sec">|$)/.exec(k);
+    if (!dm || !em) return false;
+    const d = dm[1].replace(/^记住：/, '').replace(/（答案 [A-D]）$/, '');
+    const e = em[1].replace(/<[^>]+>/g, '');
+    return d.length >= 6 && !e.includes(d);
+}), true);
 check('考点分析无危险标签', qs.every(q => !/<script|onerror\s*=|javascript:|<img\b/i.test(q.kp_analysis || '')), true);
 check('考点分析逐题独立（无整段复制）', new Set(qs.map(q => q.kp_analysis)).size, 166);
 check('四科均有考点分析', ['ds', 'co', 'os', 'cn'].every(s => {
@@ -48,7 +57,8 @@ check('hasKpOf 放行 cc_ 全量题', /startsWith\('cc_'\)\s*\|\|\s*q\.is_favori
 check('考点按钮按 hasKpOf 显示', /\$\{hasKpOf\(q\) \? `<button class="btn-explanation kp-btn/.test(QUIZ), true);
 check('考点面板按 hasKpOf 渲染', /\$\{IS_CC \? kpHtml : ''\}/.test(QUIZ), true);
 check('冲刺题考点面板置于解析上方', QUIZ.indexOf("${IS_CC ? kpHtml : ''}") < QUIZ.indexOf('${explanationHtml}'), true);
-check('考点面板写知识点映射', /<b>知识点映射<\/b>/.test(QUIZ), true);
+check('题头徽章冲刺题按原始科目可点', /startsWith\('cc_'\) \? \(q\.origin_subject/.test(QUIZ) && /chapter-badge-link/.test(QUIZ), true);
+check('考点面板不再塞知识点映射', !/<b>知识点映射<\/b>/.test(QUIZ), true);
 
 check('JSON 格式 indent2 + LF + 尾换行', (() => {
     const b = fs.readFileSync(path.join(ROOT, 'pwa/data/chongci.json'));

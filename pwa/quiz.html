@@ -955,6 +955,8 @@
         if (currentIndex >= questions.length) return;
 
         const q = questions[currentIndex];
+        // 冲刺题 id 前缀是 cc_，笔记跳转要用原始科目码；四科题仍用 id 前缀
+        const noteSubj = String(q.id || '').startsWith('cc_') ? (q.origin_subject || '') : String(q.id || '').split('_')[0];
         const status = answered[q.id];
         const isFav = q.is_favorited;
         const recite = isReciteOn();  // 背题模式：直接显示答案解析，不可作答
@@ -1046,8 +1048,8 @@
                         <span class="question-number">${secLabel(q) && _secOrdinal[q.id] ? `${secLabel(q)} · 第 ${_secOrdinal[q.id]} 题` : `题号 ${q.number}`}（本轮第 ${currentIndex + 1} 题）</span>
                         ${(MODE === 'exam_review' || MODE === 'exam_wrong') && (q.wrong_count || 0) >= 1 ? `<span class="badge-wrongcnt" title="全局累计错误次数（刷题/模拟考/套卷合计）">错 ${q.wrong_count} 次</span>` : ''}
                         ${q.is_real_exam ? `<span class="badge-real">${q.exam_year ? q.exam_year + ' ' : ''}统考真题</span>` : ''}
-                        ${q.chapter ? (NOTES_SUBJECTS.includes(q.id.split('_')[0]) && q.section
-                            ? `<a class="chapter-badge chapter-badge-link" href="notes.html?subject=${q.id.split('_')[0]}&goto=${encodeURIComponent(q.subsection || q.section)}&q=${encodeURIComponent((q.content||'').slice(0,60))}" target="_blank" rel="noopener noreferrer" title="点击新窗口查看该知识点笔记（已定位到小节）">${q.chapter} · ${q.section} 📖</a>`
+                        ${q.chapter ? (NOTES_SUBJECTS.includes(noteSubj) && q.section
+                            ? `<a class="chapter-badge chapter-badge-link" href="notes.html?subject=${noteSubj}&goto=${encodeURIComponent(q.subsection || q.section)}&q=${encodeURIComponent((q.content||'').slice(0,60))}" target="_blank" rel="noopener noreferrer" title="点击新窗口查看该知识点笔记（已定位到小节）">${q.chapter} · ${q.section} 📖</a>`
                             : `<span class="chapter-badge" title="题目来源章节">${q.chapter}${q.section ? ' · ' + q.section : ''}</span>`) : ''}
                     </div>
                     <div class="question-header-actions">
@@ -1356,11 +1358,7 @@
     // ============ 考点分析面板：冲刺题 166 题全量显示；四科收藏题沿用原规则 ============
     async function fillKp(q, el) {
         if (q.kp_analysis) {
-            // 冲刺题把「知识点映射」显式写进面板：章节 / 小节 / 原始科目，避免只在题头一闪而过
-            const map = String(q.id || '').startsWith('cc_') && q.chapter
-                ? `<div class="kp-sec"><b>知识点映射</b>${q.chapter}${q.section ? ' · ' + q.section : ''}${q.subsection && q.subsection !== q.section ? ' · ' + q.subsection : ''}（${({ ds: '数据结构', co: '组成原理', os: '操作系统', cn: '计算机网络' })[q.origin_subject] || q.origin_subject || '未分类'}）</div>`
-                : '';
-            el.innerHTML = map + q.kp_analysis;
+            el.innerHTML = q.kp_analysis;
         } else {
             el.innerHTML = '<div class="kp-loading">该题暂未生成考点分析（1312 道收藏题分批生成中）</div>';
         }
