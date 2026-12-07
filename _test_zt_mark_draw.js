@@ -226,7 +226,7 @@ const DAY = 86400000;
   check('examwrong 列表的合成题带节名', listed15 && listed15.section, m15.section);
 
   console.log('\n--- 五、章节映射数据完整性 ---');
-  for (const year of ['2026', 'mock1019', 'mock1', 'mock3', 'mock5', 'mock9', 'mock10']) {
+  for (const year of ['2026', 'mock1019', 'mock1', 'mock2', 'mock3', 'mock4', 'mock5', 'mock6', 'mock7', 'mock8', 'mock9', 'mock10']) {
     const noMap = CHAPTER_MAP[year] || {};
     const real = JSON.parse(fs.readFileSync(path.join(ROOT, 'pwa/data/zt/zt_' + year + '.json'), 'utf8'));
     const cho = real.items.filter(it => String(it.t) === '1');
@@ -238,7 +238,7 @@ const DAY = 86400000;
       }
     }
   }
-  check('映射只覆盖目标七卷', Object.keys(CHAPTER_MAP).sort().join(','), '2026,mock1,mock10,mock1019,mock3,mock5,mock9');
+  check('映射覆盖真题与全部十一套模拟卷', Object.keys(CHAPTER_MAP).sort().join(','), '2026,mock1,mock10,mock1019,mock2,mock3,mock4,mock5,mock6,mock7,mock8,mock9');
   check('映射文件为 LF + 尾换行', !CHOICE_CHAPTER_SRC.includes('\r') && CHOICE_CHAPTER_SRC.endsWith('\n'), true);
   check('SW 预缓存映射文件', fs.readFileSync(path.join(ROOT, 'pwa/sw.js'), 'utf8').includes("'data/zt_choice_chapter.json'"), true);
 

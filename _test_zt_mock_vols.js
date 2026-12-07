@@ -26,7 +26,18 @@ for (const [y, label, paperY] of [['mock3', '模拟卷（三）', '模拟三'], 
   check(`${label} 选择题答案齐全`, d.items.filter(i => i.t === 1 && i.a).length, 40);
   check(`${label} 科目归属齐全`, d.items.every(i => ['ds', 'co', 'os', 'cn'].includes(i.sid)), true);
   check(`${label} 47题考点分析齐全`, d.items.filter(i => i.kp && i.kp.trim()).length, 47);
-  check(`${label} 考点格式统一`, d.items.every(i => i.kp.startsWith('<div class="kp-sec"><b>考点</b>') && i.kp.includes('<b>易错点</b><span class="kp-trap">')), true);
+  // 2026-12-07：与冲刺卷同一口径——要点置顶、查重（不照抄考点首句）、三段齐全。
+  check(`${label} 考点格式统一`, d.items.every(i => {
+    const kp = i.kp || '';
+    const divs = kp.match(/<div class="kp-sec">[\s\S]*?<\/div>/g) || [];
+    if (divs.length !== 3) return false;
+    if (!divs[0].includes('<b>要点</b>') || !divs[1].includes('<b>考点</b>')) return false;
+    if (!divs[2].includes('<b>易错点</b><span class="kp-trap">')) return false;
+    const strip = s => s.replace(/<[^>]+>/g, '').trim();
+    const dian = strip(divs[0].split('<b>要点</b>')[1]).replace(/（答案 [A-D]）$/, '');
+    const exam = strip(divs[1].split('<b>考点</b>')[1]);
+    return dian.length >= 6 && dian !== exam && !exam.startsWith(dian);
+  }), true);
   const figs = [];
   for (const it of d.items) for (const m of it.q.matchAll(/data\/zt_img\/(zt_mock\d+_\d+\.png)/g)) figs.push(m[1]);
   check(`${label} 题图均为 fig-img 可放大`, d.items.filter(i => i.q.includes('fig-img')).length, figs.length);
