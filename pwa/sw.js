@@ -17,9 +17,9 @@
  *          ② 只改数据不改外壳时，APP_VER 不变 → 外壳零重下；反之亦然；
  *          ③ 懒加载数据既不占首屏，改完也能凭 LAZY_VER 正确失效。
  */
-const APP_VER = 'quiz408-app-743b4887a2';
+const APP_VER = 'quiz408-app-85ffc89ce6';
 const DATA_VER = 'quiz408-data-785e832a2d';
-const LAZY_VER = 'quiz408-lazy-279ae91642';
+const LAZY_VER = 'quiz408-lazy-ff164c646b';
 
 // 应用外壳：保证离线骨架与最新脚本。meta.json 仅几百字节，随外壳一起预缓存。
 const APP_PRECACHE = [

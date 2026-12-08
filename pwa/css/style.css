@@ -8856,6 +8856,14 @@ body.fc-toc-open .fc-toc-fab { display: none; }
 .question-content th, .explanation-body th { background: var(--light); font-weight: 600; }
 .question-content img, .explanation-body img { max-width: 100%; }
 .question-content .svg-wrapper, .question-content .svg-container { max-width: 100%; }
+/* 真题解析：多进程并排伪代码表（如 mock9 Q45）。单元格内代码沿用正文底色，
+   不吃全局 pre 的边框/内边距，否则三列代码各自套框、比原书表格更难读。 */
+.explanation-body table.q-table-code td { vertical-align: top; text-align: left; }
+.explanation-body table.q-table-code pre.proc-code {
+    margin: 0; padding: 0; border: 0; border-radius: 0;
+    background: transparent; overflow: visible;
+    font-size: .82rem; line-height: 1.55; white-space: pre-wrap;
+}
 
 /* KaTeX 在题目正文中的微调（字体尺寸跟随文本） */
 .question-content .katex, .explanation-body .katex, .option-text .katex { font-size: 1.06em; }
