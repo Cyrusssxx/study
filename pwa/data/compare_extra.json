@@ -1534,6 +1534,11 @@
       ],
       "rows": [
         [
+          "常见封装协议",
+          "SMTP、POP3、IMAP、HTTP、FTP、Telnet、BGP；DNS 区域传送也用 TCP（易错）",
+          "DNS 查询、DHCP、TFTP、SNMP、RIP、NTP、RTP（音视频实时传输）"
+        ],
+        [
           "连接性",
           "面向连接（三握四挥）",
           "无连接"
@@ -1583,10 +1588,26 @@
         "连接性",
         "8B",
         "可靠",
-        "适用"
+        "适用",
+        "SMTP",
+        "POP3",
+        "IMAP",
+        "HTTP",
+        "FTP",
+        "Telnet",
+        "BGP",
+        "DHCP",
+        "TFTP",
+        "SNMP",
+        "DNS",
+        "RIP",
+        "NTP",
+        "RTP"
       ],
       "note": "原表来自分层考点图谱，缩写已按 408 口径大写；点开可全文搜索。",
-      "warn": []
+      "warn": [
+        "区域传送"
+      ]
     },
     {
       "id": "cn_graph_07",

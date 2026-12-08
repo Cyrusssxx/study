@@ -118,6 +118,15 @@ check('CB vs DB 表四说法齐全', ['I. 存储器和 I/O 设备的地址信息
 check('图谱表已加入且无重复 RIP/OSPF/BGP',
   extra.tables.filter(t => t.id.startsWith('cn_graph_')).length === 19
   && !extra.tables.some(t => t.id === 'cn_graph_09'), true);
+check('TCP/UDP 表首行是常见封装协议且按载体分列',
+  (() => {
+    const t = extra.tables.find(x => x.id === 'cn_graph_06');
+    const r = t && t.rows[0];
+    return !!r && r[0] === '常见封装协议'
+      && ['HTTP', 'FTP', 'SMTP', 'BGP'].every(k => r[1].includes(k))
+      && ['DNS', 'DHCP', 'TFTP', 'SNMP', 'RIP'].every(k => r[2].includes(k))
+      && r[1].includes('区域传送');
+  })(), true);
 check('新表都有重点词字段', extra.tables.filter(t => t.id.startsWith('cn_graph_') || t.id.startsWith('fat_'))
   .every(t => Array.isArray(t.emphasis) && t.emphasis.length > 0), true);
 check('高亮照搬笔记页四色 + 文本偏移自愈，不存行号',
