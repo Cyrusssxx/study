@@ -409,6 +409,21 @@ def main():
             it['qid'] if it['qid'] else '%s_zt%d_%d' % (it['sid'], y, it['i'])
             for it in d['items'] if it['t'] == 1
         ]
+    # 模拟卷由外部登记，重跑本脚本不能把它冲掉；顺带从卷文件补齐选择题 iid，
+    # zhenti.js 的左侧套卷进度（doneCount）直接读 mocks[].iids，缺了就显示 0/40。
+    try:
+        old_idx = json.load(io.open(os.path.join(DST, 'index.json'), encoding='utf-8'))
+        idx['mocks'] = old_idx.get('mocks', [])
+    except Exception:
+        idx['mocks'] = []
+    for m in idx['mocks']:
+        f = os.path.join(DST, m['file'])
+        if os.path.exists(f):
+            d = json.load(io.open(f, encoding='utf-8'))
+            m['iids'] = [
+                it['qid'] if it['qid'] else '%s_zt%s_%s' % (it['sid'], m['y'], it['i'])
+                for it in d['items'] if it.get('t') == 1
+            ]
     with io.open(os.path.join(DST, 'index.json'), 'w', encoding='utf-8', newline='\n') as f:
         f.write(json.dumps(idx, ensure_ascii=False, indent=1))
     n_svg = len(os.listdir(SVGDIR))

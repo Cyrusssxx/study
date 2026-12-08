@@ -191,19 +191,14 @@
     }
 
     function doneCount(year) {
-        if (year === state.year && state.flat.length) {
-            return state.flat.filter(f => f.group === 'choice' && state.progress[f.iid]).length;
-        }
-        // 模拟卷没有预生成的 iids 列表（未进 build_zt.py），按需从已缓存卷里数完成数；
-        // 切卷瞬间 renderYearList 先于 loadYear 执行，此时卷还没拉取到，返回 0 即可。
-        const cached = state.papers[year];
-        if (cached && cached.items) {
-            return cached.items
-                .filter(it => it.t === 1)
-                .filter(it => state.progress[it.qid || (it.sid + '_zt' + year + '_' + it.i)]).length;
-        }
-        if ((state.index.mocks || []).some(m => m.y === year)) return 0;
-        const ids = (state.index.iids || {})[String(year)] || [];
+        // 左侧套卷进度必须只看「这套卷的选择题 iid + progress」，不能依赖 state.flat：
+        // switchYear/init 里 renderYearList 先于 renderPaper，切卷瞬间 flat 还是上一卷的，
+        // 用它算会出现「切到 2009 显示上一卷的 1/40」。模拟卷同理，未加载时 state.papers
+        // 里没有缓存，旧实现直接返回 0，做过也显示 0/40。
+        // 两套卷的 40 个选择题 iid 都在 index.json 里（真题 iids / 模拟卷 mocks[].iids），
+        // 任何时机同步可取，和顶部进度口径一致。
+        const mock = (state.index.mocks || []).find(m => m.y === year);
+        const ids = mock ? (mock.iids || []) : ((state.index.iids || {})[String(year)] || []);
         return ids.filter(id => state.progress[id]).length;
     }
 
