@@ -1872,6 +1872,38 @@ body {
     border-radius: 0 4px 4px 0;
 }
 
+/* —— 大题答案里的「参考评分 / 评分要点」独立块（mock9/mock10 14 题）——
+ * 只做细线 + 浅底 + 标题加粗，跟解析正文分层；不用深底白字大色块。
+ * 每个小问一段，段间留 6px，便于逐条对照评分点。
+ * 内嵌版（mock10 Q44/Q47）每问解析后各一块，margin 收窄避免反复断行。 */
+.explanation-body .ans-score,
+.explanation-body .ans-score-inline {
+    margin: 12px 0 2px;
+    padding: 8px 12px 6px;
+    background: var(--light);
+    border: 1px solid var(--border);
+    border-left: 3px solid var(--primary);
+    border-radius: 0 4px 4px 0;
+}
+.explanation-body .ans-score-inline { margin: 8px 0; padding: 6px 10px 4px; }
+.explanation-body .ans-score-h {
+    font-weight: 700;
+    color: var(--primary);
+    margin-bottom: 4px;
+}
+.explanation-body .ans-score-p {
+    margin: 0 0 6px;
+    padding-left: 8px;
+    font-size: 0.95rem;
+}
+.explanation-body .ans-score-p:last-child { margin-bottom: 0; }
+.dark .explanation-body .ans-score,
+.dark .explanation-body .ans-score-inline {
+    background: rgba(143, 176, 217, .09);
+    border-color: rgba(143, 176, 217, .28);
+    border-left-color: #8fb0d9;
+}
+
 /* —— 题目图解分页：文字解析 / 图片解析（dati.html 与 zhenti.html 共用）—— */
 .explain-switch {
     display: inline-flex; align-items: center; gap: 2px;
