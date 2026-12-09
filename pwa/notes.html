@@ -249,7 +249,10 @@
         const GOTO_ALIASES = {
             "6.4.2 简单邮件传送协议SMTP": "6.4.3 SMTP和POP3",
             "6.4.3 邮局协议POP3和IMAP": "6.4.3 SMTP和POP3",
-            "5.2.x 中断处理流程": "1.3.3 中断和异常的概念"
+            "5.2.x 中断处理流程": "1.3.3 中断和异常的概念",
+            // OS：王道 2026 编号 → 本讲义编号（目录实现并入 4.2.4，文件共享在 4.2.8）
+            "4.2.4 目录实现": "4.2.4 目录的操作",
+            "4.2.5 文件共享": "4.2.8 文件共享"
         };
         function resolveSecName(name) {
             return GOTO_ALIASES[name] || SEC_ALIASES[name] || name;

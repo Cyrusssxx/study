@@ -1,6 +1,6 @@
 {
  "title": "操作系统 · 流程图速查",
- "subtitle": "从讲义配图精选，按流程/顺序主题归类 · 共 54 张 · 点图放大 / 点标题跳回讲义",
+ "subtitle": "从讲义配图精选，按流程/顺序主题归类 · 共 56 张 · 点图放大 / 点标题跳回讲义",
  "groups": [
   {
    "name": "0 · 贯通全链路：open → mmap → 缺页 → 落盘",
@@ -145,6 +145,12 @@
      "order": "[[k:一条边一个信号量]]：箭头尾执行完 V，箭头头开始前 P，[[k:初值 0]]",
      "sec": "2.4",
      "src": "img/os_fig_precedence.svg"
+    },
+    {
+     "n": "管程：结构与条件变量",
+     "sec": "2.3.6",
+     "order": "[[k:共享数据 + 一组过程 + 初始化语句]] 封装成管程 → [[k:编译器保证一次只进一个进程]]（互斥自动） → 条件不满足 [[w:x.wait() 释放管程并入队]] → 另一进程 [[w:x.signal() 唤醒一个等待者、不传值]]",
+     "inline": "<figure class=\"struct-fig ev-fig\"><svg class=\"struct-svg\" viewBox=\"0 0 720 450\" xmlns=\"http://www.w3.org/2000/svg\">\n<text class=\"ev-title\" x=\"360\" y=\"26\">管程（Monitor）：封装 + 自动互斥 + 条件变量同步</text>\n<rect class=\"ev-box2\" x=\"182\" y=\"48\" width=\"356\" height=\"214\" rx=\"12\" style=\"stroke-dasharray:6 4\"/>\n<text class=\"ev-key\" x=\"360\" y=\"76\">管程 M（虚线内，对外不可见）</text>\n<rect class=\"ev-box\" x=\"210\" y=\"90\" width=\"300\" height=\"36\" rx=\"6\"/><text class=\"ev-label\" x=\"360\" y=\"114\">共享数据结构（被保护的资源状态）</text>\n<rect class=\"ev-box\" x=\"210\" y=\"136\" width=\"142\" height=\"36\" rx=\"6\"/><text class=\"ev-label\" x=\"281\" y=\"160\">过程 P1</text>\n<rect class=\"ev-box\" x=\"368\" y=\"136\" width=\"142\" height=\"36\" rx=\"6\"/><text class=\"ev-label\" x=\"439\" y=\"160\">过程 P2</text>\n<rect class=\"ev-box\" x=\"210\" y=\"182\" width=\"300\" height=\"36\" rx=\"6\"/><text class=\"ev-label\" x=\"360\" y=\"206\">对共享数据的初始化语句</text>\n<text class=\"ev-note\" x=\"360\" y=\"242\">外部进程只能调用过程，不能直接碰数据</text>\n<rect class=\"ev-box2\" x=\"24\" y=\"100\" width=\"138\" height=\"120\" rx=\"8\"/>\n<text class=\"ev-key\" x=\"93\" y=\"126\">等待进入的进程</text>\n<text class=\"ev-note\" x=\"93\" y=\"154\">P_A / P_B / P_C</text>\n<text class=\"ev-warn\" x=\"93\" y=\"182\">一次仅一个</text>\n<text class=\"ev-note\" x=\"93\" y=\"204\">在管程内执行</text>\n<path class=\"ev-line\" d=\"M166 160 H178\" marker-end=\"url(#evArr)\"/>\n<rect class=\"ev-box2\" x=\"558\" y=\"100\" width=\"138\" height=\"120\" rx=\"8\"/>\n<text class=\"ev-key\" x=\"627\" y=\"126\">条件变量 x</text>\n<text class=\"ev-note\" x=\"627\" y=\"154\">x.wait() 入队并</text>\n<text class=\"ev-warn\" x=\"627\" y=\"176\">释放管程</text>\n<text class=\"ev-note\" x=\"627\" y=\"198\">x.signal() 唤醒</text>\n<rect class=\"ev-box\" x=\"24\" y=\"282\" width=\"672\" height=\"88\" rx=\"8\"/>\n<text class=\"ev-key\" x=\"40\" y=\"306\" style=\"text-anchor:start\">组成四件套：名称 + 共享数据结构 + 一组过程 + 初始化语句</text>\n<text class=\"ev-note\" x=\"40\" y=\"330\" style=\"text-anchor:start\">四大特性：模块化 / 信息隐蔽 / 互斥性（编译器保证）/ 队列管理</text>\n<text class=\"ev-note\" x=\"40\" y=\"354\" style=\"text-anchor:start\">条件变量不存数值，只负责排队与唤醒；资源数量由共享变量显式记录</text>\n<rect class=\"ev-warnbox\" x=\"24\" y=\"386\" width=\"672\" height=\"46\" rx=\"6\"/>\n<text class=\"ev-warn\" x=\"40\" y=\"406\" style=\"text-anchor:start\">易错 · 互斥由编译器 / 运行时自动保证，程序员只处理同步；</text>\n<text class=\"ev-warn\" x=\"40\" y=\"425\" style=\"text-anchor:start\">wait 会释放管程（否则别人进不来），signal 只唤醒一个等待者、不传递值</text>\n</svg></figure>"
     }
    ]
   },
@@ -215,6 +221,12 @@
      "order": "按引用串逐格画页框状态，[[k:数缺页次数]]（FIFO/LRU/OPT 对照）",
      "sec": "3.2.4",
      "src": "img/os_fig_page_replace.svg"
+    },
+    {
+     "n": "抖动（颠簸）与工作集",
+     "sec": "3.2.5",
+     "order": "[[k:并发进程过多]] → [[k:每进程页框小于工作集]] → [[w:频繁缺页、换入换出]] → [[k:磁盘忙而 CPU 空]] → 抖动；治本：[[k:局部置换]] + [[k:工作集模型动态调驻留集]]，救急：[[w:降低多道程序度]]",
+     "inline": "<figure class=\"struct-fig ev-fig\"><svg class=\"struct-svg\" viewBox=\"0 0 720 470\" xmlns=\"http://www.w3.org/2000/svg\">\n<text class=\"ev-title\" x=\"360\" y=\"26\">抖动（颠簸）与工作集：一条因果链 + 四条对策</text>\n<text class=\"ev-sub\" x=\"360\" y=\"48\">特征：磁盘交换区很忙，CPU 利用率却很低</text>\n<rect class=\"ev-box2\" x=\"24\" y=\"62\" width=\"156\" height=\"52\" rx=\"8\"/><text class=\"ev-label\" x=\"102\" y=\"94\">① 并发进程过多</text>\n<path class=\"ev-line\" d=\"M184 88 H194\" marker-end=\"url(#evArr)\"/>\n<rect class=\"ev-box2\" x=\"198\" y=\"62\" width=\"156\" height=\"52\" rx=\"8\"/><text class=\"ev-key\" x=\"276\" y=\"94\">② 页框 &lt; 工作集</text>\n<path class=\"ev-line\" d=\"M358 88 H368\" marker-end=\"url(#evArr)\"/>\n<rect class=\"ev-box2\" x=\"372\" y=\"62\" width=\"156\" height=\"52\" rx=\"8\"/><text class=\"ev-label\" x=\"450\" y=\"94\">③ 频繁缺页置换</text>\n<path class=\"ev-line\" d=\"M532 88 H542\" marker-end=\"url(#evArr)\"/>\n<rect class=\"ev-box2\" x=\"546\" y=\"62\" width=\"150\" height=\"52\" rx=\"8\"/><text class=\"ev-warn\" x=\"621\" y=\"94\">④ 抖动</text>\n<rect class=\"ev-box\" x=\"24\" y=\"132\" width=\"330\" height=\"104\" rx=\"8\"/>\n<text class=\"ev-key\" x=\"40\" y=\"156\" style=\"text-anchor:start\">工作集 W(t,Δ)</text>\n<text class=\"ev-note\" x=\"40\" y=\"180\" style=\"text-anchor:start\">时刻 t 往前 Δ 次访问涉及的不同页集（去重），</text>\n<text class=\"ev-note\" x=\"40\" y=\"202\" style=\"text-anchor:start\">反映进程近期真正需要的页；窗口太大不灵敏，</text>\n<text class=\"ev-note\" x=\"40\" y=\"224\" style=\"text-anchor:start\">太小不稳定。驻留集应不小于工作集。</text>\n<rect class=\"ev-box\" x=\"366\" y=\"132\" width=\"330\" height=\"104\" rx=\"8\"/>\n<text class=\"ev-key\" x=\"382\" y=\"156\" style=\"text-anchor:start\">关系链（按王道口径）</text>\n<text class=\"ev-note\" x=\"382\" y=\"180\" style=\"text-anchor:start\">工作集 ⊆ 驻留集 ⊆ 内存</text>\n<text class=\"ev-note\" x=\"382\" y=\"202\" style=\"text-anchor:start\">驻留集 = 此刻实际分配的页框；工作集 = 最近</text>\n<text class=\"ev-note\" x=\"382\" y=\"224\" style=\"text-anchor:start\">k 次访问用到的页。块数少于工作集必然抖动。</text>\n<rect class=\"ev-box\" x=\"24\" y=\"252\" width=\"672\" height=\"106\" rx=\"8\"/>\n<text class=\"ev-key\" x=\"40\" y=\"276\" style=\"text-anchor:start\">四条对策（前两条治本，后两条救急）</text>\n<text class=\"ev-note\" x=\"40\" y=\"300\" style=\"text-anchor:start\">① 局部置换——一个进程抖动不波及别人　② 工作集模型——按工作集大小动态调驻留集</text>\n<text class=\"ev-note\" x=\"40\" y=\"324\" style=\"text-anchor:start\">③ 控制缺页率——L≈S 时 CPU 利用率最高（L 为缺页处理时间，S 为两次缺页间隔）</text>\n<text class=\"ev-note\" x=\"40\" y=\"348\" style=\"text-anchor:start\">④ 降低多道程序度——已发生抖动最直接有效：挂起若干进程，让留下的进程页框够用</text>\n<rect class=\"ev-warnbox\" x=\"24\" y=\"374\" width=\"672\" height=\"34\" rx=\"6\"/>\n<text class=\"ev-warn\" x=\"40\" y=\"396\" style=\"text-anchor:start\">易错 · 磁盘利用率 90%+ 而 CPU 闲置 = 抖动；瓶颈是置换频率，扩交换区 / 换更快磁盘都无效</text>\n</svg></figure>"
     }
    ]
   },

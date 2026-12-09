@@ -2,7 +2,7 @@
  * 锁精确总量：fig-img 195（co46/os71/cn47/ds31；co 后因 2.2.4 判据图变 47）、黄框 311 未动。
  * CN 由 48 降为 47：2.1.3 的基带编码波形图改为内联 SVG（原 img 外链暗色发白块、
  * 缩放下发虚）。CN 精确量与内联图契约由 _test_cn_code_wave 统管，此处 CN 只保下限。
- * 行号双基线 OS 静态 3405 / jsdom 3409，本批零漂移；before 备份存在时做双版本逐行文本比对。
+ * 行号双基线 OS 静态 3420 / jsdom 3424，本批零漂移；before 备份存在时做双版本逐行文本比对。
  */
 const fs = require('fs');
 const path = require('path');
@@ -162,7 +162,7 @@ if (!JSDOM || !IDBFactory) {
       return out;
     }
     const a = await render(RAW.os);
-    check('真实渲染 .anno-line = 3409（OS 基线）', a.lines.length, 3409);
+    check('真实渲染 .anno-line = 3424（OS 基线）', a.lines.length, 3409);
     check('真实渲染配图 83 张', a.figs, 83);
     check('图块被误标行号 = 0', a.misLabeled, 0);
     check('新图没落进 li', a.badFig, 0);

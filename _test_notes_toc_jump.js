@@ -72,7 +72,7 @@ const NOTES = JSON.stringify({
     })));
   }
   const shape = () => Object.keys(anchoredBy).map(s => s + ':' + anchoredBy[s].length).join(' ');
-  check('四科挂锚点小节数 os7/co1/ds1/cn3', shape(), 'os:7 co:1 ds:1 cn:3');
+  check('四科挂锚点小节数 os8/co1/ds1/cn3', shape(), 'os:8 co:1 ds:1 cn:3');
   const oldTwo = anchoredBy.os.filter(s => /^4\.2\.(6|10) /.test(s.section));
   check('4.2.6 / 4.2.10 仍各 4 条锚点', oldTwo.map(s => s.tocAnchors.length).join(','), '4,4');
   const badAnchors = [];
