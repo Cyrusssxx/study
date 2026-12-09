@@ -161,7 +161,6 @@
                 h += `<div class="notes-ch-block"><h3 class="notes-sec-title focus-chapter" id="focus-ch-${escAttr(s.key)}-${gi}">${esc(g.chapter)}</h3>`;
                 for (const p of g.points) {
                     const href = `notes.html?subject=${encodeURIComponent(s.key)}&goto=${encodeURIComponent(p.source)}`;
-                    const long = p.html.length > 1400;
                     const keys = (p.keyPoints || []).map(k => `<span>${esc(k)}</span>`).join('');
                     const weak = (p.weak || '').trim()
                         ? `<div class="key-callout focus-weak"><b>你标记的薄弱点</b><span>${esc(p.weak)}</span></div>`
@@ -170,11 +169,9 @@
                         + `<div class="notes-sec-head"><h4 class="notes-sec-title focus-card-title">${esc(p.title)}</h4>`
                         + `<a class="notes-prac-link focus-src" href="${href}" target="_blank" rel="noopener noreferrer" title="在讲义中打开：${escAttr(p.source)}">${esc(p.chapterReal)} · ${esc(p.source)} ↗</a></div>`
                         + weak
-                        + `<div class="focus-label">讲义重点（取自讲义加粗）</div>`
+                        + `<div class="focus-label">考点速记</div>`
                         + (keys ? `<div class="focus-keys">${keys}</div>` : '')
-                        + `<div class="focus-label">讲义补全 · 原文</div>`
-                        + `<div class="notes-body focus-note${long ? ' collapsed' : ''}">${fmtNotes(p.html)}</div>`
-                        + (long ? `<button type="button" class="focus-more" onclick="toggleFocusMore(this)">展开完整讲义 ▾</button>` : '')
+                        + `<button type="button" class="focus-more" data-id="${escAttr(p.id)}" onclick="toggleFocusNote(this)">展开讲义原文 ▾</button>`
                         + `</article>`;
                 }
                 h += '</div>';
@@ -182,8 +179,11 @@
             h += '</section>';
         }
         box.innerHTML = h;
+    }
+
+    function wrapFocusTables(root) {
         // 与 notes.html 同款：长表横向滚动，避免窄屏列被压扁。
-        box.querySelectorAll('.focus-card .notes-body table').forEach(t => {
+        root.querySelectorAll('table').forEach(t => {
             const wrap = document.createElement('div');
             wrap.className = 'notes-table-wrap';
             t.parentNode.insertBefore(wrap, t);
@@ -191,12 +191,24 @@
         });
     }
 
-    function toggleFocusMore(btn) {
-        const note = btn.previousElementSibling;
-        const on = note.classList.toggle('collapsed');
-        btn.textContent = on ? '展开完整讲义 ▾' : '收起讲义 ▴';
+    function toggleFocusNote(btn) {
+        const card = btn.closest('.focus-card');
+        if (!card) return;
+        let note = card.querySelector('.focus-note');
+        if (!note) {
+            const p = FOCUS.subjects.flatMap(s => s.groups.flatMap(g => g.points)).find(x => x.id === btn.dataset.id);
+            if (!p) return;
+            note = document.createElement('div');
+            note.className = 'notes-body focus-note';
+            note.hidden = true;
+            note.innerHTML = fmtNotes(p.html);
+            wrapFocusTables(note);
+            btn.parentNode.insertBefore(note, btn);
+        }
+        note.hidden = !note.hidden;
+        btn.textContent = note.hidden ? '展开讲义原文 ▾' : '收起讲义原文 ▴';
     }
-    window.toggleFocusMore = toggleFocusMore;
+    window.toggleFocusNote = toggleFocusNote;
 
     function onSearch() {
         const kw = document.getElementById('focusSearch').value.trim().toLowerCase();
@@ -266,7 +278,7 @@
             return;
         }
         document.getElementById('focusMeta').innerHTML =
-            `共 <b>${FOCUS.meta.count}</b> 条薄弱考点 · 来源 ${esc(FOCUS.meta.source)} · 补全内容取自四科讲义原文，点标题右上角可在讲义中定位核对 <span id="focusCount"></span>`;
+            `共 <b>${FOCUS.meta.count}</b> 条薄弱考点 · 来源 ${esc(FOCUS.meta.source)} · 默认只显示速记重点，讲义原文按需展开；点标题右上角可在讲义中定位核对 <span id="focusCount"></span>`;
         renderToc();
         renderContent();
         syncFocusTocFollow();

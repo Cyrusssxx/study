@@ -67,9 +67,10 @@ check('讲义重点来自讲义加粗原文', all.every(p => {
 // 页面
 check('页面引入数据', /fetch\('data\/focus_points\.json'\)/.test(page), true);
 check('页面用 notes 同款布局', page.includes('class="container toc-fixed"') && page.includes('notes-layout') && page.includes('notes-toc'), true);
-check('页面有搜索/目录/展开', ['focusSearch', 'focusTocToggle', 'toggleFocusMore'].every(k => page.includes(k)), true);
+check('页面有搜索/目录/展开', ['focusSearch', 'focusTocToggle', 'toggleFocusNote'].every(k => page.includes(k)), true);
 check('页面有讲义跳转', /notes\.html\?subject=/.test(page) && /encodeURIComponent\(p\.source\)/.test(page), true);
-check('页面复用 notes 正文排版', page.includes('js/note_format.js') && page.includes('class="notes-body focus-note') && page.includes('fmtNotes(p.html)'), true);
+check('页面复用 notes 正文排版', page.includes('js/note_format.js') && page.includes("note.className = 'notes-body focus-note'") && page.includes('fmtNotes(p.html)'), true);
+check('讲义原文默认不渲染', page.includes('note.hidden = true;') && !page.includes('<div class="notes-body focus-note'), true);
 check('页面复用 notes 目录层级', page.includes('notes-toc-ch focus-toc-subj') && page.includes('notes-toc-sec focus-toc-ch') && page.includes('notes-toc-sub focus-toc-link'), true);
 check('目录随滚动跟随', /syncFocusTocFollow\(\)/.test(page) && page.includes("addEventListener('scroll'"), true);
 check('空薄弱点不渲染提示块', page.includes("(p.weak || '').trim()"), true);
