@@ -39,9 +39,23 @@ check('专题表存在', !!t);
 if (t) {
   check('归属 1.3.4', t.subject === 'os' && t.chapter.includes('1.3.4'));
   check('表头三列', t.headers.length === 3);
-  check('六行且每行三列', t.rows.length === 6 && t.rows.every(r => r.length === 3));
-  check('重点词非空', Array.isArray(t.emphasis) && t.emphasis.length >= 3);
-  check('易错提醒非空', Array.isArray(t.warn) && t.warn.length >= 2);
+  check('二十三行且每行三列', t.rows.length === 23 && t.rows.every(r => r.length === 3));
+  check('重点词非空且命中正文', (() => {
+    const text = t.headers.concat([].concat.apply([], t.rows)).join(' ');
+    return Array.isArray(t.emphasis) && t.emphasis.length >= 3
+      && t.emphasis.every(k => text.includes(k));
+  })());
+  check('易错提醒非空且命中正文', (() => {
+    const text = t.headers.concat([].concat.apply([], t.rows)).join(' ');
+    return Array.isArray(t.warn) && t.warn.length >= 2
+      && t.warn.every(k => text.includes(k));
+  })());
+  check('四类场景齐全', (() => {
+    const text = [].concat.apply([], t.rows).join(' ');
+    return ['纯计算','用户栈','缺页异常','用户级线程','内核级线程','malloc','fork','read / write','pipe','kill','printf']
+      .every(k => text.includes(k));
+  })());
+  check('双胞胎辨析四行齐全', t.rows.filter(r => r[0].startsWith('易混对')).length === 4);
   check('id 唯一', cmp.tables.filter(x => x.id === t.id).length === 1);
 }
 
