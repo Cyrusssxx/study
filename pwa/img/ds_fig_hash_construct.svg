@@ -1,0 +1,90 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 680 500" width="680" height="500" font-family="-apple-system,BlinkMacSystemFont,'Segoe UI','Microsoft YaHei',sans-serif">
+  <rect x="0" y="0" width="680" height="500" fill="#ffffff"/>
+  <text x="20" y="28" font-size="16" font-weight="700" fill="#312e81">散列表构造 · 线性探测 vs 拉链法</text>
+  <text x="20" y="48" font-size="12" fill="#64748b">例：{19,14,23,1,68,20,84,27,55,11,10,79}，表长 m=16，p=13，H(key)=key%13</text>
+
+  <text x="20" y="80" font-size="13" font-weight="700" fill="#4a7ab8">一、开放定址（线性探测）：冲突往后找空位，元素全在表内</text>
+  <g stroke="#cbd5e1" stroke-width="1.2" fill="#f8fafc">
+    <rect x="20" y="92" width="80" height="42"/><rect x="100" y="92" width="80" height="42"/>
+    <rect x="180" y="92" width="80" height="42"/><rect x="260" y="92" width="80" height="42"/>
+    <rect x="340" y="92" width="80" height="42"/><rect x="420" y="92" width="80" height="42"/>
+    <rect x="500" y="92" width="80" height="42"/><rect x="580" y="92" width="80" height="42"/>
+  </g>
+  <g font-size="11" fill="#94a3b8" text-anchor="middle">
+    <text x="60" y="107">0</text><text x="140" y="107">1</text><text x="220" y="107">2</text>
+    <text x="300" y="107">3</text><text x="380" y="107">4</text><text x="460" y="107">5</text>
+    <text x="540" y="107">6</text><text x="620" y="107">7</text>
+  </g>
+  <g font-size="13" fill="#334155" text-anchor="middle">
+    <text x="60" y="127" fill="#94a3b8">空</text><text x="140" y="127">14</text><text x="220" y="127">01</text>
+    <text x="300" y="127">68</text><text x="380" y="127">27</text><text x="460" y="127">55</text>
+    <text x="540" y="127">19</text><text x="620" y="127">20</text>
+  </g>
+  <g stroke="#cbd5e1" stroke-width="1.2" fill="#f8fafc">
+    <rect x="20" y="138" width="80" height="42"/><rect x="100" y="138" width="80" height="42"/>
+    <rect x="180" y="138" width="80" height="42"/><rect x="260" y="138" width="80" height="42"/>
+    <rect x="340" y="138" width="80" height="42"/><rect x="420" y="138" width="80" height="42"/>
+    <rect x="500" y="138" width="80" height="42"/><rect x="580" y="138" width="80" height="42"/>
+  </g>
+  <g font-size="11" fill="#94a3b8" text-anchor="middle">
+    <text x="60" y="153">8</text><text x="140" y="153">9</text><text x="220" y="153">10</text>
+    <text x="300" y="153">11</text><text x="380" y="153">12</text><text x="460" y="153">13</text>
+    <text x="540" y="153">14</text><text x="620" y="153">15</text>
+  </g>
+  <g font-size="13" fill="#334155" text-anchor="middle">
+    <rect x="20" y="138" width="80" height="42" fill="#dbeafe" stroke="#4a7ab8" stroke-width="2"/>
+    <text x="60" y="173" font-weight="700" fill="#1d4ed8">84</text>
+    <text x="140" y="173">79</text><text x="220" y="173">23</text><text x="300" y="173">11</text>
+    <text x="380" y="173">10</text>
+    <text x="460" y="173" fill="#94a3b8">空</text>
+    <text x="540" y="173" fill="#94a3b8">空</text><text x="620" y="173" fill="#94a3b8">空</text>
+  </g>
+  <text x="20" y="204" font-size="12" fill="#b45309">84：H=6 占 → 探 7 占 → 探 8 落位（比较 3 次）；38：H=12 占 → 探 13 空 → 失败</text>
+  <text x="20" y="224" font-size="12" fill="#64748b">α = 12/16 = 0.75，线性探测出现堆积；α 越接近 1，ASL 恶化越快</text>
+
+  <text x="20" y="256" font-size="13" font-weight="700" fill="#4a7ab8">二、拉链法：同义词挂在同一地址的链表上（H=key%13，同义词必同余）</text>
+  <g font-size="12" fill="#334155">
+    <text x="20" y="284">0</text><text x="20" y="314">1</text><text x="20" y="344">2</text>
+    <text x="20" y="374">3</text><text x="20" y="404">4</text>
+  </g>
+  <g stroke="#cbd5e1" stroke-width="1.2">
+    <rect x="44" y="270" width="26" height="22" fill="#f8fafc"/><rect x="44" y="300" width="26" height="22" fill="#f8fafc"/>
+    <rect x="44" y="330" width="26" height="22" fill="#f8fafc"/><rect x="44" y="360" width="26" height="22" fill="#f8fafc"/>
+    <rect x="44" y="390" width="26" height="22" fill="#f8fafc"/>
+  </g>
+  <g font-size="11" fill="#94a3b8" text-anchor="middle">
+    <text x="57" y="285">0</text><text x="57" y="315">1</text><text x="57" y="345">2</text>
+    <text x="57" y="375">3</text><text x="57" y="405">4</text>
+  </g>
+  <g>
+    <rect x="90" y="300" width="42" height="22" fill="#dbeafe" stroke="#4a7ab8" stroke-width="1.2"/>
+    <text x="102" y="316" font-size="12" fill="#1d4ed8">14</text>
+    <path d="M 132 311 L 148 311" stroke="#94a3b8" stroke-width="1.2" marker-end="url(#ar2)"/>
+    <rect x="154" y="300" width="42" height="22" fill="#dbeafe" stroke="#4a7ab8" stroke-width="1.2"/>
+    <text x="166" y="316" font-size="12" fill="#1d4ed8">01</text>
+    <path d="M 196 311 L 212 311" stroke="#94a3b8" stroke-width="1.2" marker-end="url(#ar2)"/>
+    <rect x="218" y="300" width="42" height="22" fill="#dbeafe" stroke="#4a7ab8" stroke-width="1.2"/>
+    <text x="230" y="316" font-size="12" fill="#1d4ed8">27</text>
+    <path d="M 260 311 L 276 311" stroke="#94a3b8" stroke-width="1.2" marker-end="url(#ar2)"/>
+    <rect x="282" y="300" width="42" height="22" fill="#dbeafe" stroke="#4a7ab8" stroke-width="1.2"/>
+    <text x="294" y="316" font-size="12" fill="#1d4ed8">79</text>
+  </g>
+  <g>
+    <rect x="90" y="360" width="42" height="22" fill="#dbeafe" stroke="#4a7ab8" stroke-width="1.2"/>
+    <text x="102" y="376" font-size="12" fill="#1d4ed8">68</text>
+    <path d="M 132 371 L 148 371" stroke="#94a3b8" stroke-width="1.2" marker-end="url(#ar2)"/>
+    <rect x="154" y="360" width="42" height="22" fill="#dbeafe" stroke="#4a7ab8" stroke-width="1.2"/>
+    <text x="166" y="376" font-size="12" fill="#1d4ed8">55</text>
+  </g>
+  <rect x="380" y="266" width="280" height="140" rx="6" fill="#f8fafc" stroke="#cbd5e1" stroke-width="1.2"/>
+  <text x="392" y="290" font-size="12" font-weight="700" fill="#312e81">关键区别</text>
+  <text x="392" y="314" font-size="12" fill="#475569">线性探测：元素在表内，冲突顺延，产生</text>
+  <text x="392" y="334" font-size="12" fill="#475569">「堆积」，α→1 时 ASL 急剧变大。</text>
+  <text x="392" y="358" font-size="12" fill="#475569">拉链法：同义词挂链表，无堆积，链长</text>
+  <text x="392" y="378" font-size="12" fill="#475569">即该地址的比较次数（含链首）。</text>
+  <text x="392" y="398" font-size="12" font-weight="700" fill="#b45309">失败判定：探到空位 / 链表走到尾</text>
+  <text x="20" y="438" font-size="12" font-weight="700" fill="#b45309">易错①：失败不是「扫完整表」，开放定址探到第一个空位即停。</text>
+  <text x="20" y="460" font-size="12" font-weight="700" fill="#b45309">易错②：同批关键字、同 H，冲突处理方法不同 → ASL 不同。</text>
+  <text x="20" y="482" font-size="12" fill="#64748b">装填因子 α = n/m；ASL 主要依赖 α，不直接依赖 n 或 m 本身。</text>
+  <defs><marker id="ar2" markerWidth="8" markerHeight="8" refX="4" refY="4" orient="auto"><path d="M 1 1 L 7 4 L 1 7 Z" fill="#94a3b8"/></marker></defs>
+</svg>

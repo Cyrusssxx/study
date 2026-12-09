@@ -1,0 +1,45 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 680 500" width="680" height="500" font-family="-apple-system,BlinkMacSystemFont,'Segoe UI','Microsoft YaHei',sans-serif">
+  <rect x="0" y="0" width="680" height="500" fill="#ffffff"/>
+  <text x="20" y="28" font-size="16" font-weight="700" fill="#312e81">散列 ASL 手算模板 · 成功分母 n，失败分母 p</text>
+  <text x="20" y="48" font-size="12" fill="#64748b">教材图 7.35：H(key)=key%13，线性探测，12 个关键字</text>
+
+  <text x="20" y="80" font-size="13" font-weight="700" fill="#4a7ab8">① 先画散列表，逐个标出「该关键字落位时比较了几次」</text>
+  <g font-size="11" fill="#64748b" text-anchor="middle">
+    <text x="140" y="98">关键字</text><text x="290" y="98">14</text><text x="370" y="98">01</text>
+    <text x="450" y="98">68</text><text x="530" y="98">27</text><text x="610" y="98">55</text>
+  </g>
+  <g font-size="11" fill="#64748b" text-anchor="middle">
+    <text x="140" y="118">比较次数</text><text x="290" y="118">1</text><text x="370" y="118">2</text>
+    <text x="450" y="118">1</text><text x="530" y="118">4</text><text x="610" y="118">3</text>
+  </g>
+  <g font-size="11" fill="#64748b" text-anchor="middle">
+    <text x="140" y="138">关键字</text><text x="290" y="138">19</text><text x="370" y="138">20</text>
+    <text x="450" y="138">84</text><text x="530" y="138">79</text><text x="610" y="138">23</text>
+  </g>
+  <g font-size="11" fill="#64748b" text-anchor="middle">
+    <text x="140" y="158">比较次数</text><text x="290" y="158">1</text><text x="370" y="158">1</text>
+    <text x="450" y="158">3</text><text x="530" y="158">9</text><text x="610" y="158">1</text>
+  </g>
+  <g font-size="11" fill="#64748b" text-anchor="middle">
+    <text x="140" y="178">关键字</text><text x="290" y="178">11</text><text x="370" y="178">10</text>
+  </g>
+  <g font-size="11" fill="#64748b" text-anchor="middle">
+    <text x="140" y="198">比较次数</text><text x="290" y="198">1</text><text x="370" y="198">3</text>
+  </g>
+
+  <rect x="20" y="216" width="640" height="72" rx="6" fill="#eef2ff" stroke="#c7d2fe" stroke-width="1.2"/>
+  <text x="34" y="240" font-size="13" font-weight="700" fill="#3730a3">② 成功 ASL = 各关键字比较次数之和 ÷ 关键字个数 n</text>
+  <text x="34" y="264" font-size="13" fill="#334155">(1×6 + 2×1 + 3×3 + 4×1 + 9×1) / 12 = (6+2+9+4+9)/12 = 30/12</text>
+  <text x="34" y="282" font-size="14" font-weight="700" fill="#b45309">ASL成功 = 2.5　（分母 = 元素个数 n = 12）</text>
+
+  <rect x="20" y="300" width="640" height="92" rx="6" fill="#f8fafc" stroke="#cbd5e1" stroke-width="1.2"/>
+  <text x="34" y="324" font-size="13" font-weight="700" fill="#312e81">③ 失败 ASL = 每个初始地址探到「空位」的比较次数之和 ÷ 地址数 p</text>
+  <text x="34" y="348" font-size="12" fill="#475569">从 H(key)=0,1,…,12 各出发一次：遇占用就 +1 顺延，探到空位停止，</text>
+  <text x="34" y="368" font-size="12" fill="#475569">空位本身也算 1 次比较；本例表长 16、p=13，故分母取 <tspan font-weight="700" fill="#b45309">13</tspan>（不是 12、也不是 16）。</text>
+  <text x="34" y="386" font-size="12" font-weight="700" fill="#b45309">核心：成功分母 n，失败分母 p —— 两个分母不一样，最常考。</text>
+
+  <text x="20" y="420" font-size="12" font-weight="700" fill="#b45309">易错①：失败 ASL 分母是散列函数值域 p，不是元素个数 n，也不是表长 m。</text>
+  <text x="20" y="442" font-size="12" font-weight="700" fill="#b45309">易错②：计算失败路径时，探到空位即停，且空位那次比较也要计入。</text>
+  <text x="20" y="464" font-size="12" fill="#64748b">易错③：ASL 主要取决于装填因子 α=n/m，而非 n 或 m 的绝对值。</text>
+  <text x="20" y="486" font-size="11" fill="#94a3b8">拉链法下失败比较次数＝同义词链长（含空链不计），与线性探测结果不同。</text>
+</svg>
