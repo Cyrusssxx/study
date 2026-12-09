@@ -50,7 +50,12 @@ check('章名与讲义一致', all.every(p => {
   const hit = findSection(p.id.split('-')[0], p.source);
   return hit && hit.ch === p.chapterReal;
 }), true);
-check('薄弱原句非空', all.every(p => (p.weak || '').trim().length >= 3), true);
+check('薄弱原句：允许用户要求删除的条目为空，其余非空', all.every(p => {
+  const w = (p.weak || '').trim();
+  return w === '' || w.length >= 3;
+}), true);
+check('已删除指定薄弱句', all.some(p => (p.weak || '').includes('内核模式（管态，可执行特权指令）与用户模式（目态）。')), false);
+check('生成器真源同步删除', !read('tools/build_focus_points.py').includes('内核模式（管态，可执行特权指令）与用户模式（目态）。'), true);
 check('补全正文非空', all.every(p => (p.html || '').trim().length >= 40), true);
 check('讲义正文无真题引用块', all.every(p => !/<div class="zt-ref">/.test(p.html)), true);
 check('讲义重点多数非空', all.filter(p => (p.keyPoints || []).length).length >= 90, true);
@@ -64,6 +69,10 @@ check('页面引入数据', /fetch\('data\/focus_points\.json'\)/.test(page), tr
 check('页面用 notes 同款布局', page.includes('class="container toc-fixed"') && page.includes('notes-layout') && page.includes('notes-toc'), true);
 check('页面有搜索/目录/展开', ['focusSearch', 'focusTocToggle', 'toggleFocusMore'].every(k => page.includes(k)), true);
 check('页面有讲义跳转', /notes\.html\?subject=/.test(page) && /encodeURIComponent\(p\.source\)/.test(page), true);
+check('页面复用 notes 正文排版', page.includes('js/note_format.js') && page.includes('class="notes-body focus-note') && page.includes('fmtNotes(p.html)'), true);
+check('页面复用 notes 目录层级', page.includes('notes-toc-ch focus-toc-subj') && page.includes('notes-toc-sec focus-toc-ch') && page.includes('notes-toc-sub focus-toc-link'), true);
+check('目录随滚动跟随', /syncFocusTocFollow\(\)/.test(page) && page.includes("addEventListener('scroll'"), true);
+check('空薄弱点不渲染提示块', page.includes("(p.weak || '').trim()"), true);
 check('页面无内嵌 JSON', !focusRaw.slice(0, 200).includes('<script'), true);
 
 // 全站入口：凡是有知识点下拉的页面都要有集合考点
@@ -81,6 +90,7 @@ check('focus.html 自身也有入口', /<a href="focus\.html">集合考点<\/a>/
 
 // SW 清单
 check('APP 预缓存含 focus.html', /'focus\.html'/.test(sw), true);
+check('APP 预缓存含共享排版脚本', /'js\/note_format\.js'/.test(sw), true);
 check('DATA 预缓存含数据', /'data\/focus_points\.json'/.test(sw), true);
 
 // 写盘格式：与 compare_extra.json 同口径 indent2 + LF + 尾换行

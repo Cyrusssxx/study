@@ -9587,107 +9587,141 @@ body.fc-toc-open .fc-toc-fab { display: none; }
 #notesContent[data-view="fig"] .notes-section { padding-bottom: 6px; }
 #notesContent[data-view="fig"] :is(.notes-body, .notes-sub-body) > p[data-fig="1"] { margin: 6px 0 2px; }
 
-/* ==================== 集合考点页（focus.html） ==================== */
-.focus-toc-subj { margin-bottom: 4px; }
-.focus-toc-subj-sum {
-    font-weight: 700;
-    color: var(--primary);
-    cursor: pointer;
-    padding: 6px 4px;
-    border-bottom: 1px solid var(--border);
-    list-style: none;
+/* ==================== 集合考点页（focus.html） ====================
+ * 外壳、目录、正文全部复用笔记页规则；这里只写集合考点特有的目录层级与卡片头部差异。
+ * 正文格式化由 js/note_format.js 提供，和 notes.html 完全同口径。
+ */
+#focusToc {
+    scroll-padding-top: 46px;
 }
-.focus-toc-subj-sum::-webkit-details-marker { display: none; }
-.focus-toc-subj-sum::before { content: "▸ "; font-size: .8em; }
-.focus-toc-subj[open] .focus-toc-subj-sum::before { content: "▾ "; }
-.focus-toc-subj-sum span { color: var(--text-light); font-weight: 400; font-size: .8rem; }
-.focus-toc-ch {
-    color: var(--text-light);
-    font-size: .78rem;
-    font-weight: 600;
-    padding: 8px 4px 3px;
-    border-top: 1px solid var(--border);
+#focusToc .notes-toc-ch {
     margin-top: 4px;
+    border-bottom: 1px solid var(--border);
+    border-radius: 0;
+    padding-bottom: 6px;
 }
-.focus-toc-link {
-    display: block;
-    padding: 3px 6px 3px 12px;
+#focusToc .notes-search + .notes-toc-ch {
+    margin-top: 0;
+}
+#focusToc .focus-toc-subj {
+    color: var(--primary);
+    font-weight: 700;
+    cursor: default;
+}
+#focusToc .focus-toc-subj span {
+    color: var(--text-light);
+    font-weight: 400;
+    font-size: .8rem;
+}
+#focusToc .focus-toc-ch[data-chapter] {
     color: var(--text);
-    font-size: .84rem;
-    text-decoration: none;
-    border-radius: 5px;
-    overflow: hidden;
-    text-overflow: ellipsis;
-    white-space: nowrap;
+    font-weight: 600;
 }
-.focus-toc-link:hover { background: rgba(74,144,217,.1); color: var(--primary); }
-.focus-toc-link.active { background: rgba(74,144,217,.16); color: var(--primary); font-weight: 600; }
+#focusToc .notes-toc-subs {
+    margin-left: 16px;
+    border-left: 2px solid var(--border);
+    padding-left: 0;
+}
+#focusToc .focus-toc-link {
+    padding: 3px 8px 3px 10px;
+    font-size: .78rem;
+    color: var(--text-dim);
+}
+#focusToc .focus-toc-link:hover {
+    background: var(--light);
+    color: var(--primary);
+}
+#focusToc .focus-toc-link.active {
+    background: #eef5fd;
+    color: var(--primary);
+    font-weight: 600;
+    box-shadow: inset 3px 0 0 var(--primary);
+}
+.dark #focusToc .focus-toc-link.active {
+    background: rgba(143, 176, 217, .16);
+    color: #8fb0d9;
+    box-shadow: inset 3px 0 0 var(--primary);
+}
+
+#focusContent .focus-subject-title {
+    margin: 0 0 14px;
+}
 .focus-chapter {
-    font-size: 1.05rem;
-    margin: 22px 0 10px;
-    padding-left: 10px;
-    border-left: 3px solid var(--primary);
+    font-size: 1.08rem;
     color: var(--text);
+    margin: 24px 0 10px;
+    padding: 0 0 8px 12px;
+    border-left: 4px solid var(--primary);
+    border-bottom: 1px solid var(--border);
 }
-.focus-subject > .notes-ch-title:first-child { margin-top: 0; }
-.focus-card {
-    background: var(--card-bg);
-    border: 1px solid var(--border);
-    border-radius: var(--radius);
-    box-shadow: var(--shadow);
-    padding: 14px 16px;
-    margin-bottom: 14px;
-    scroll-margin-top: 84px;
+#focusContent .notes-ch-block:first-child .focus-chapter {
+    margin-top: 0;
 }
-.focus-card-head {
-    display: flex;
-    flex-wrap: wrap;
-    align-items: baseline;
-    justify-content: space-between;
-    gap: 6px 12px;
+#focusContent .focus-card {
+    padding: 18px 22px;
+    scroll-margin-top: 76px;
+}
+.focus-card-title {
     margin-bottom: 8px;
+    font-size: 1.05rem;
 }
-.focus-card-head h4 { font-size: 1rem; color: var(--primary); }
-.focus-src { color: var(--text-light); font-size: .78rem; text-decoration: none; }
-.focus-src:hover { color: var(--primary); text-decoration: underline; }
+.focus-src {
+    font-size: .76rem;
+}
 .focus-weak {
-    background: rgba(255,193,7,.11);
-    border-left: 3px solid var(--warning);
-    border-radius: 4px;
-    padding: 7px 10px;
-    font-size: .9rem;
-    margin-bottom: 10px;
+    margin: 10px 0 12px;
+    padding: 8px 12px;
+    font-size: .92rem;
+    line-height: 1.7;
 }
-.focus-weak b { color: #b45309; margin-right: 8px; font-size: .82rem; }
-.dark .focus-weak { background: rgba(255,193,107,.09); }
-.dark .focus-weak b { color: #fbbf24; }
+.focus-weak b {
+    color: #d48806;
+    margin-right: 8px;
+    font-size: .82rem;
+}
+.dark .focus-weak {
+    background: #2e2a1a;
+    border-color: #5c4a1a;
+    border-left-color: #d4a017;
+}
+.dark .focus-weak b {
+    color: #ffc53d;
+}
 .focus-label {
     color: var(--text-light);
-    font-size: .78rem;
-    font-weight: 600;
-    letter-spacing: .05em;
-    margin-bottom: 4px;
+    font-size: .8rem;
+    font-weight: 700;
+    letter-spacing: .04em;
+    margin: 14px 0 5px;
 }
-.focus-keys { display: flex; flex-wrap: wrap; gap: 5px; margin: 2px 0 10px; }
+.focus-keys {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 5px;
+    margin: 2px 0 10px;
+}
 .focus-keys span {
     display: inline-block;
     max-width: 100%;
-    background: rgba(74,144,217,.09);
-    border: 1px solid rgba(74,144,217,.25);
-    border-radius: 999px;
-    padding: 2px 9px;
-    font-size: .82rem;
+    background: var(--light);
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    padding: 2px 8px;
+    font-size: .8rem;
     color: var(--primary-dark, var(--primary));
 }
-.dark .focus-keys span { background: rgba(143,176,217,.12); border-color: rgba(143,176,217,.32); color: #a8c8ee; }
-.focus-note { font-size: .93rem; }
-.focus-note img.fig-img { max-width: 100%; height: auto; }
-.focus-note table { max-width: 100%; border-collapse: collapse; }
+.dark .focus-keys span {
+    color: #a8c8ee;
+}
+.focus-note img.fig-img {
+    max-width: 100%;
+    height: auto;
+}
 .focus-note.collapsed {
-    max-height: 220px;
+    max-height: 260px;
     overflow: hidden;
     position: relative;
-    mask-image: linear-gradient(to bottom, #000 70%, transparent 100%);
+    mask-image: linear-gradient(to bottom, #000 72%, transparent 100%);
 }
 .focus-more {
     margin-top: 8px;
@@ -9699,6 +9733,19 @@ body.fc-toc-open .fc-toc-fab { display: none; }
     font-size: .82rem;
     cursor: pointer;
 }
-.focus-more:hover { border-color: var(--primary); }
-.focus-error { color: var(--danger); padding: 20px 0; }
-.focus-card[hidden], .focus-chapter[hidden], .focus-subject[hidden], .focus-toc-link[hidden] { display: none !important; }
+.focus-more:hover {
+    border-color: var(--primary);
+}
+.focus-error {
+    color: var(--danger);
+    padding: 20px 0;
+}
+.focus-card[hidden],
+.focus-chapter[hidden],
+.focus-subject[hidden],
+.focus-toc-subj[hidden],
+#focusToc .focus-toc-ch[hidden],
+#focusToc .notes-toc-subs[hidden],
+#focusToc .focus-toc-link[hidden] {
+    display: none !important;
+}

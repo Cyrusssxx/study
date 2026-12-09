@@ -46,7 +46,7 @@
     </nav>
     <main class="container toc-fixed">
         <div class="notes-header">
-            <h1>🎯 集合考点</h1>
+            <h1>📖 集合考点</h1>
             <p class="notes-source" id="focusMeta">加载中…</p>
         </div>
         <div class="notes-layout" id="focusLayout">
@@ -58,11 +58,12 @@
             onclick="window.scrollTo({ top: 0, behavior: 'smooth' })">↑</button>
     </main>
     <script src="js/common.js"></script>
+    <script src="js/note_format.js"></script>
     <script src="js/background.js"></script>
     <script src="js/lightbox.js"></script>
     <script src="js/backend.js"></script>
     <script>
-    // 集合考点：左侧目录 + 右侧卡片；薄弱原句来自用户提取清单，补全内容直接取讲义原文。
+    // 集合考点：左侧目录 + 右侧卡片。正文格式化与 notes.html 共用 js/note_format.js。
     let FOCUS = null;
     const TOC_KEY = 'focus_toc_collapsed';
 
@@ -76,6 +77,7 @@
         const layout = document.getElementById('focusLayout');
         const btn = document.getElementById('focusTocToggle');
         const collapsed = layout.classList.toggle('notes-toc-collapsed');
+        document.body.classList.toggle('toc-collapsed', collapsed);
         btn.textContent = collapsed ? '»' : '«';
         try { localStorage.setItem(TOC_KEY, collapsed ? '1' : '0'); } catch (e) { }
     }
@@ -85,30 +87,68 @@
         try { collapsed = localStorage.getItem(TOC_KEY) === '1'; } catch (e) { }
         const layout = document.getElementById('focusLayout');
         layout.classList.toggle('notes-toc-collapsed', collapsed);
+        document.body.classList.toggle('toc-collapsed', collapsed);
         document.getElementById('focusTocToggle').textContent = collapsed ? '»' : '«';
+    }
+
+    function toggleFocusChapter(ch) {
+        const subs = document.querySelector(`#focusToc .notes-toc-subs[data-chapter="${ch.dataset.chapter}"]`);
+        if (!subs) return;
+        const collapsed = subs.classList.toggle('collapsed');
+        ch.classList.toggle('collapsed', collapsed);
+    }
+    window.toggleFocusChapter = toggleFocusChapter;
+
+    function setActiveToc(id, scrollToc) {
+        document.querySelectorAll('#focusToc .focus-toc-link.active').forEach(a => {
+            if (a.dataset.id !== id) a.classList.remove('active');
+        });
+        const a = document.querySelector(`#focusToc .focus-toc-link[data-id="${id}"]`);
+        if (!a) return;
+        a.classList.add('active');
+        if (scrollToc) a.scrollIntoView({ block: 'nearest' });
     }
 
     function renderToc() {
         const box = document.getElementById('focusToc');
-        let h = '<div class="notes-search"><input id="focusSearch" type="search" placeholder="搜索考点 / 薄弱点 / 讲义…" autocomplete="off"></div>';
+        let h = '<div class="notes-search"><input id="focusSearch" type="search" placeholder="🔍 搜索考点 / 薄弱点 / 讲义…" autocomplete="off"></div>';
         for (const s of FOCUS.subjects) {
             const n = s.groups.reduce((a, g) => a + g.points.length, 0);
-            h += `<details class="focus-toc-subj" open><summary class="focus-toc-subj-sum">${esc(s.name)} <span>${n}</span></summary>`;
-            for (const g of s.groups) {
-                h += `<div class="focus-toc-ch">${esc(g.chapter)}</div>`;
+            h += `<div class="notes-toc-ch focus-toc-subj" data-subject="${escAttr(s.key)}" title="${escAttr(s.name)}">${esc(s.name)} <span>${n}</span></div>`;
+            for (const [gi, g] of s.groups.entries()) {
+                const key = `${s.key}-${gi}`;
+                const firstId = g.points.length ? g.points[0].id : '';
+                h += `<a class="notes-toc-sec focus-toc-ch" href="#${escAttr(firstId)}" data-chapter="${escAttr(key)}" data-subject="${escAttr(s.key)}" title="跳到「${escAttr(g.chapter)}」"><span class="toc-sec-arrow">▾</span>${esc(g.chapter)}</a>`
+                    + `<div class="notes-toc-subs" data-chapter="${escAttr(key)}">`;
                 for (const p of g.points) {
-                    h += `<a class="focus-toc-link" href="#${escAttr(p.id)}" data-id="${escAttr(p.id)}" title="${escAttr(p.title)}">${esc(p.title)}</a>`;
+                    h += `<a class="notes-toc-sub focus-toc-link" href="#${escAttr(p.id)}" data-id="${escAttr(p.id)}" data-subject="${escAttr(s.key)}" data-chapter="${escAttr(key)}" title="${escAttr(p.title)}">${esc(p.title)}</a>`;
                 }
+                h += '</div>';
             }
-            h += '</details>';
         }
         box.innerHTML = h;
         document.getElementById('focusSearch').addEventListener('input', onSearch);
         box.addEventListener('click', e => {
+            if (e.target.closest('.toc-sec-arrow')) {
+                e.preventDefault();
+                const ch = e.target.closest('.focus-toc-ch');
+                if (ch && ch.dataset.chapter) toggleFocusChapter(ch);
+                return;
+            }
+            const ch = e.target.closest('.focus-toc-ch[data-chapter]');
+            if (ch) {
+                const subs = box.querySelector(`.notes-toc-subs[data-chapter="${ch.dataset.chapter}"]`);
+                if (subs) subs.classList.remove('collapsed');
+                ch.classList.remove('collapsed');
+                return;
+            }
             const a = e.target.closest('.focus-toc-link');
             if (!a) return;
-            box.querySelectorAll('.focus-toc-link.active').forEach(x => x.classList.remove('active'));
-            a.classList.add('active');
+            const subs = box.querySelector(`.notes-toc-subs[data-chapter="${a.dataset.chapter}"]`);
+            if (subs) subs.classList.remove('collapsed');
+            const parentCh = box.querySelector(`.focus-toc-ch[data-chapter="${a.dataset.chapter}"]`);
+            if (parentCh) parentCh.classList.remove('collapsed');
+            setActiveToc(a.dataset.id, false);
         });
     }
 
@@ -116,28 +156,39 @@
         const box = document.getElementById('focusContent');
         let h = '';
         for (const s of FOCUS.subjects) {
-            h += `<section class="focus-subject" data-subject="${escAttr(s.key)}"><h2 class="notes-ch-title">${esc(s.name)}</h2>`;
-            for (const g of s.groups) {
-                h += `<h3 class="focus-chapter">${esc(g.chapter)}</h3>`;
+            h += `<section class="focus-subject" data-subject="${escAttr(s.key)}"><h2 class="notes-ch-title focus-subject-title">${esc(s.name)}</h2>`;
+            for (const [gi, g] of s.groups.entries()) {
+                h += `<div class="notes-ch-block"><h3 class="notes-sec-title focus-chapter" id="focus-ch-${escAttr(s.key)}-${gi}">${esc(g.chapter)}</h3>`;
                 for (const p of g.points) {
                     const href = `notes.html?subject=${encodeURIComponent(s.key)}&goto=${encodeURIComponent(p.source)}`;
                     const long = p.html.length > 1400;
                     const keys = (p.keyPoints || []).map(k => `<span>${esc(k)}</span>`).join('');
-                    h += `<article class="focus-card" id="${escAttr(p.id)}" data-search="${escAttr((p.title + ' ' + p.weak + ' ' + p.source + ' ' + p.html.replace(/<[^>]+>/g, ' ')).toLowerCase())}">`
-                        + `<div class="focus-card-head"><h4>${esc(p.title)}</h4>`
-                        + `<a class="focus-src" href="${href}" target="_blank" rel="noopener noreferrer" title="在讲义中打开：${escAttr(p.source)}">${esc(p.chapterReal)} · ${esc(p.source)} ↗</a></div>`
-                        + `<div class="focus-weak"><b>你标记的薄弱点</b><span>${esc(p.weak)}</span></div>`
+                    const weak = (p.weak || '').trim()
+                        ? `<div class="key-callout focus-weak"><b>你标记的薄弱点</b><span>${esc(p.weak)}</span></div>`
+                        : '';
+                    h += `<article class="notes-section focus-card" id="${escAttr(p.id)}" data-search="${escAttr((p.title + ' ' + (p.weak || '') + ' ' + p.source + ' ' + p.html.replace(/<[^>]+>/g, ' ')).toLowerCase())}">`
+                        + `<div class="notes-sec-head"><h4 class="notes-sec-title focus-card-title">${esc(p.title)}</h4>`
+                        + `<a class="notes-prac-link focus-src" href="${href}" target="_blank" rel="noopener noreferrer" title="在讲义中打开：${escAttr(p.source)}">${esc(p.chapterReal)} · ${esc(p.source)} ↗</a></div>`
+                        + weak
                         + `<div class="focus-label">讲义重点（取自讲义加粗）</div>`
                         + (keys ? `<div class="focus-keys">${keys}</div>` : '')
                         + `<div class="focus-label">讲义补全 · 原文</div>`
-                        + `<div class="focus-note${long ? ' collapsed' : ''}">${p.html}</div>`
+                        + `<div class="notes-body focus-note${long ? ' collapsed' : ''}">${fmtNotes(p.html)}</div>`
                         + (long ? `<button type="button" class="focus-more" onclick="toggleFocusMore(this)">展开完整讲义 ▾</button>` : '')
                         + `</article>`;
                 }
+                h += '</div>';
             }
             h += '</section>';
         }
         box.innerHTML = h;
+        // 与 notes.html 同款：长表横向滚动，避免窄屏列被压扁。
+        box.querySelectorAll('.focus-card .notes-body table').forEach(t => {
+            const wrap = document.createElement('div');
+            wrap.className = 'notes-table-wrap';
+            t.parentNode.insertBefore(wrap, t);
+            wrap.appendChild(t);
+        });
     }
 
     function toggleFocusMore(btn) {
@@ -156,20 +207,53 @@
             if (hit) shown++;
         });
         document.querySelectorAll('.focus-chapter').forEach(h => {
-            let n = h.nextElementSibling;
-            let any = false;
-            while (n && n.classList.contains('focus-card')) { if (!n.hidden) any = true; n = n.nextElementSibling; }
+            const block = h.parentElement;
+            const any = Array.from(block.querySelectorAll('.focus-card')).some(c => !c.hidden);
             h.hidden = !any;
         });
         document.querySelectorAll('.focus-subject').forEach(s => {
             s.hidden = !s.querySelector('.focus-card:not([hidden])');
         });
-        document.querySelectorAll('.focus-toc-link').forEach(a => {
+        document.querySelectorAll('#focusToc .focus-toc-link').forEach(a => {
             const c = document.getElementById(a.dataset.id);
             a.hidden = !!(kw && c && c.hidden);
         });
+        document.querySelectorAll('#focusToc .focus-toc-ch[data-chapter]').forEach(a => {
+            const subs = document.querySelector(`#focusToc .notes-toc-subs[data-chapter="${a.dataset.chapter}"]`);
+            const any = subs && Array.from(subs.querySelectorAll('.focus-toc-link')).some(x => !x.hidden);
+            a.hidden = !any;
+            if (subs) subs.hidden = !any;
+        });
+        document.querySelectorAll('#focusToc .focus-toc-subj').forEach(d => {
+            const any = Array.from(document.querySelectorAll(`#focusToc .focus-toc-link[data-subject="${d.dataset.subject}"]`)).some(x => !x.hidden);
+            d.hidden = !any;
+        });
         document.getElementById('focusCount').textContent = `显示 ${shown} / ${FOCUS.meta.count} 条`;
     }
+
+    let lastFocusSync = 0;
+    function syncFocusTocFollow() {
+        const now = Date.now();
+        if (now - lastFocusSync < 80) return;
+        lastFocusSync = now;
+        const cards = Array.from(document.querySelectorAll('.focus-card')).filter(c => !c.hidden);
+        if (!cards.length) return;
+        let cur = cards[0];
+        for (const c of cards) {
+            if (c.getBoundingClientRect().top <= 150) cur = c;
+            else break;
+        }
+        const link = document.querySelector(`#focusToc .focus-toc-link[data-id="${cur.id}"]`);
+        if (!link) return;
+        if (!link.classList.contains('active')) setActiveToc(cur.id, true);
+        const subs = link.closest('.notes-toc-subs');
+        if (subs && subs.classList.contains('collapsed')) {
+            subs.classList.remove('collapsed');
+            const ch = document.querySelector(`#focusToc .focus-toc-ch[data-chapter="${subs.dataset.chapter}"]`);
+            if (ch) ch.classList.remove('collapsed');
+        }
+    }
+    window.addEventListener('scroll', syncFocusTocFollow, { passive: true });
 
     async function init() {
         restoreTocState();
@@ -185,9 +269,11 @@
             `共 <b>${FOCUS.meta.count}</b> 条薄弱考点 · 来源 ${esc(FOCUS.meta.source)} · 补全内容取自四科讲义原文，点标题右上角可在讲义中定位核对 <span id="focusCount"></span>`;
         renderToc();
         renderContent();
+        syncFocusTocFollow();
         if (location.hash) {
-            const t = document.querySelector(location.hash);
-            if (t) setTimeout(() => t.scrollIntoView(), 60);
+            const id = decodeURIComponent(location.hash.slice(1));
+            const t = id && document.getElementById(id);
+            if (t) setTimeout(() => { setActiveToc(id, false); t.scrollIntoView(); }, 60);
         }
     }
     init();
