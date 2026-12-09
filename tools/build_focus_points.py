@@ -160,7 +160,7 @@ def clean_html(html):
 
 
 def key_points(html):
-    """从讲义原文的加粗重点里取前 4 条，做卡片速览；全部来自讲义，不手写。"""
+    """从讲义原文的加粗重点里取前 4 条；无加粗的小节改取段落分句，保证每张卡片都有速记。"""
     out, seen = [], set()
     for raw in re.findall(r'<b>(.*?)</b>', html, flags=re.S):
         t = re.sub(r'<[^>]+>', '', raw)
@@ -173,6 +173,22 @@ def key_points(html):
             continue
         seen.add(t)
         out.append(t)
+        if len(out) == 4:
+            break
+    if out:
+        return out
+    # 少数小节讲义没有加粗：按句拆段落，优先短句，仍然全部来自讲义原文。
+    plain = re.sub(r'<[^>]+>', ' ', html)
+    plain = re.sub(r'&nbsp;', ' ', plain)
+    plain = re.sub(r'\s+', ' ', plain).strip()
+    segs = [s.strip(' ；;：:，,') for s in re.split(r'[。；！？]', plain)]
+    short = [s for s in segs if 8 <= len(s) <= 60 and s not in seen]
+    long = [s[:60].rstrip('，,、 ') + '…' for s in segs if len(s) > 60]
+    for s in (short + long):
+        if s in seen:
+            continue
+        seen.add(s)
+        out.append(s)
         if len(out) == 4:
             break
     return out

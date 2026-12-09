@@ -9588,8 +9588,7 @@ body.fc-toc-open .fc-toc-fab { display: none; }
 #notesContent[data-view="fig"] :is(.notes-body, .notes-sub-body) > p[data-fig="1"] { margin: 6px 0 2px; }
 
 /* ==================== 集合考点页（focus.html） ====================
- * 外壳、目录、正文全部复用笔记页规则；这里只写集合考点特有的目录层级与卡片头部差异。
- * 正文格式化由 js/note_format.js 提供，和 notes.html 完全同口径。
+ * 外壳、目录、卡片头部复用笔记页规则；这里只写集合考点特有的目录层级、速记列表与卡片头部差异。
  */
 #focusToc {
     scroll-padding-top: 46px;
@@ -9694,44 +9693,26 @@ body.fc-toc-open .fc-toc-fab { display: none; }
     letter-spacing: .04em;
     margin: 10px 0 5px;
 }
-.focus-keys {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 5px;
-    margin: 2px 0 8px;
+.focus-keylist {
+    margin: 2px 0 0;
+    padding-left: 22px;
 }
-.focus-keys span {
-    display: inline-block;
-    max-width: 100%;
-    background: var(--light);
-    border: 1px solid var(--border);
-    border-radius: 6px;
-    padding: 2px 8px;
-    font-size: .8rem;
-    color: var(--primary-dark, var(--primary));
+.focus-keylist li {
+    padding: 2px 0;
+    font-size: .9rem;
+    line-height: 1.7;
+    color: var(--text);
 }
-.dark .focus-keys span {
-    color: #a8c8ee;
-}
-.focus-note img.fig-img {
-    max-width: 100%;
-    height: auto;
-}
-.focus-note[hidden] {
-    display: none !important;
-}
-.focus-more {
-    margin-top: 2px;
-    border: 1px solid var(--border);
-    background: var(--card-bg);
+.focus-keylist li::marker {
     color: var(--primary);
-    border-radius: 6px;
-    padding: 4px 10px;
-    font-size: .82rem;
-    cursor: pointer;
+    font-weight: 700;
 }
-.focus-more:hover {
-    border-color: var(--primary);
+.focus-keylist b {
+    color: var(--primary-dark, var(--primary));
+    font-weight: 700;
+}
+.dark .focus-keylist b {
+    color: #a8c8ee;
 }
 .focus-error {
     color: var(--danger);
