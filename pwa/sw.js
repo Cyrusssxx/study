@@ -18,7 +18,7 @@
  *          ③ 懒加载数据既不占首屏，改完也能凭 LAZY_VER 正确失效。
  */
 const APP_VER = 'quiz408-app-85ffc89ce6';
-const DATA_VER = 'quiz408-data-785e832a2d';
+const DATA_VER = 'quiz408-data-0ba82f8319';
 const LAZY_VER = 'quiz408-lazy-ff164c646b';
 
 // 应用外壳：保证离线骨架与最新脚本。meta.json 仅几百字节，随外壳一起预缓存。
