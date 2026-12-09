@@ -17,8 +17,8 @@
  *          ② 只改数据不改外壳时，APP_VER 不变 → 外壳零重下；反之亦然；
  *          ③ 懒加载数据既不占首屏，改完也能凭 LAZY_VER 正确失效。
  */
-const APP_VER = 'quiz408-app-f880eb94f4';
-const DATA_VER = 'quiz408-data-eff830716d';
+const APP_VER = 'quiz408-app-bc7e65086d';
+const DATA_VER = 'quiz408-data-31bf34fef9';
 const LAZY_VER = 'quiz408-lazy-3fd2b50437';
 
 // 应用外壳：保证离线骨架与最新脚本。meta.json 仅几百字节，随外壳一起预缓存。
@@ -34,6 +34,7 @@ const APP_PRECACHE = [
     'daka.html',
     'dati.html',
     'notes.html',
+    'focus.html',
     'figs.html',
     'map.html',
     'cn_graph.html',
@@ -96,6 +97,7 @@ const DATA_PRECACHE = [
     'data/ds_code.json',
     'data/cards.json',
     'data/compare_extra.json',
+    'data/focus_points.json',
     'data/dati.json',
     'data/note_alias.json',
     'data/zt_bigq_kp.json',

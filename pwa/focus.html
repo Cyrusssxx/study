@@ -1,0 +1,196 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>集合考点 · 408刷题</title>
+    <link rel="manifest" href="manifest.webmanifest">
+    <link rel="apple-touch-icon" href="icons/icon-192.png">
+    <script>if (localStorage.getItem('darkMode') === '1') document.documentElement.classList.add('dark');</script>
+    <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+    <nav class="navbar">
+        <div class="nav-container">
+            <a href="index.html" class="nav-brand">408刷题</a>
+            <details class="nav-dd">
+                <summary class="nav-link nav-dd-sum" title="知识点笔记：下拉选择科目，直达该科考点">知识点 <span class="nav-dd-arrow">▾</span></summary>
+                <div class="nav-dd-menu">
+                    <a href="notes.html?subject=ds">数据结构</a>
+                    <a href="notes.html?subject=co">计算机组成原理</a>
+                    <a href="notes.html?subject=os">操作系统</a>
+                    <a href="notes.html?subject=cn">计算机网络</a>
+                    <a href="focus.html">集合考点</a>
+                </div>
+            </details>
+            <div class="nav-links">
+                <a href="quiz.html" class="nav-link">刷题</a>
+                <a href="zhenti.html" class="nav-link">真题套卷</a>
+                <a href="daily.html" class="nav-link">每日一题</a>
+                <a href="cards.html" class="nav-link">记忆卡</a>
+                <a href="daka.html" class="nav-link">打卡表</a>
+                <a href="dati.html" class="nav-link">大题专项</a>
+                <a href="algo.html" class="nav-link">算法讲义</a>
+                <a href="wrong.html" class="nav-link">错题本</a>
+                <a href="favorites.html" class="nav-link">收藏夹</a>
+                <a href="exam.html" class="nav-link">模拟考试</a>
+                <a href="stats.html" class="nav-link">学习统计</a>
+                <a href="search.html" class="nav-link">搜题</a>
+            </div>
+            <div class="nav-tools">
+                <button class="nav-switch" id="darkSwitch" onclick="toggleDark()" title="夜间模式：深色主题护眼">
+                    夜间 <span class="switch-state" id="darkState">关</span>
+                </button>
+            </div>
+        </div>
+    </nav>
+    <main class="container toc-fixed">
+        <div class="notes-header">
+            <h1>🎯 集合考点</h1>
+            <p class="notes-source" id="focusMeta">加载中…</p>
+        </div>
+        <div class="notes-layout" id="focusLayout">
+            <button class="notes-toc-toggle" id="focusTocToggle" onclick="toggleFocusToc()" title="收起/展开目录" aria-label="收起/展开目录">«</button>
+            <aside class="notes-toc" id="focusToc"></aside>
+            <div class="notes-content" id="focusContent"></div>
+        </div>
+        <button class="notes-top-btn" id="focusTopBtn" title="回到开头" hidden
+            onclick="window.scrollTo({ top: 0, behavior: 'smooth' })">↑</button>
+    </main>
+    <script src="js/common.js"></script>
+    <script src="js/background.js"></script>
+    <script src="js/lightbox.js"></script>
+    <script src="js/backend.js"></script>
+    <script>
+    // 集合考点：左侧目录 + 右侧卡片；薄弱原句来自用户提取清单，补全内容直接取讲义原文。
+    let FOCUS = null;
+    const TOC_KEY = 'focus_toc_collapsed';
+
+    function esc(s) {
+        return String(s == null ? '' : s).replace(/[&<>"']/g, c =>
+            ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
+    }
+    function escAttr(s) { return esc(s).replace(/`/g, '&#96;'); }
+
+    function toggleFocusToc() {
+        const layout = document.getElementById('focusLayout');
+        const btn = document.getElementById('focusTocToggle');
+        const collapsed = layout.classList.toggle('notes-toc-collapsed');
+        btn.textContent = collapsed ? '»' : '«';
+        try { localStorage.setItem(TOC_KEY, collapsed ? '1' : '0'); } catch (e) { }
+    }
+    window.toggleFocusToc = toggleFocusToc;
+    function restoreTocState() {
+        let collapsed = false;
+        try { collapsed = localStorage.getItem(TOC_KEY) === '1'; } catch (e) { }
+        const layout = document.getElementById('focusLayout');
+        layout.classList.toggle('notes-toc-collapsed', collapsed);
+        document.getElementById('focusTocToggle').textContent = collapsed ? '»' : '«';
+    }
+
+    function renderToc() {
+        const box = document.getElementById('focusToc');
+        let h = '<div class="notes-search"><input id="focusSearch" type="search" placeholder="搜索考点 / 薄弱点 / 讲义…" autocomplete="off"></div>';
+        for (const s of FOCUS.subjects) {
+            const n = s.groups.reduce((a, g) => a + g.points.length, 0);
+            h += `<details class="focus-toc-subj" open><summary class="focus-toc-subj-sum">${esc(s.name)} <span>${n}</span></summary>`;
+            for (const g of s.groups) {
+                h += `<div class="focus-toc-ch">${esc(g.chapter)}</div>`;
+                for (const p of g.points) {
+                    h += `<a class="focus-toc-link" href="#${escAttr(p.id)}" data-id="${escAttr(p.id)}" title="${escAttr(p.title)}">${esc(p.title)}</a>`;
+                }
+            }
+            h += '</details>';
+        }
+        box.innerHTML = h;
+        document.getElementById('focusSearch').addEventListener('input', onSearch);
+        box.addEventListener('click', e => {
+            const a = e.target.closest('.focus-toc-link');
+            if (!a) return;
+            box.querySelectorAll('.focus-toc-link.active').forEach(x => x.classList.remove('active'));
+            a.classList.add('active');
+        });
+    }
+
+    function renderContent() {
+        const box = document.getElementById('focusContent');
+        let h = '';
+        for (const s of FOCUS.subjects) {
+            h += `<section class="focus-subject" data-subject="${escAttr(s.key)}"><h2 class="notes-ch-title">${esc(s.name)}</h2>`;
+            for (const g of s.groups) {
+                h += `<h3 class="focus-chapter">${esc(g.chapter)}</h3>`;
+                for (const p of g.points) {
+                    const href = `notes.html?subject=${encodeURIComponent(s.key)}&goto=${encodeURIComponent(p.source)}`;
+                    const long = p.html.length > 1400;
+                    const keys = (p.keyPoints || []).map(k => `<span>${esc(k)}</span>`).join('');
+                    h += `<article class="focus-card" id="${escAttr(p.id)}" data-search="${escAttr((p.title + ' ' + p.weak + ' ' + p.source + ' ' + p.html.replace(/<[^>]+>/g, ' ')).toLowerCase())}">`
+                        + `<div class="focus-card-head"><h4>${esc(p.title)}</h4>`
+                        + `<a class="focus-src" href="${href}" target="_blank" rel="noopener noreferrer" title="在讲义中打开：${escAttr(p.source)}">${esc(p.chapterReal)} · ${esc(p.source)} ↗</a></div>`
+                        + `<div class="focus-weak"><b>你标记的薄弱点</b><span>${esc(p.weak)}</span></div>`
+                        + `<div class="focus-label">讲义重点（取自讲义加粗）</div>`
+                        + (keys ? `<div class="focus-keys">${keys}</div>` : '')
+                        + `<div class="focus-label">讲义补全 · 原文</div>`
+                        + `<div class="focus-note${long ? ' collapsed' : ''}">${p.html}</div>`
+                        + (long ? `<button type="button" class="focus-more" onclick="toggleFocusMore(this)">展开完整讲义 ▾</button>` : '')
+                        + `</article>`;
+                }
+            }
+            h += '</section>';
+        }
+        box.innerHTML = h;
+    }
+
+    function toggleFocusMore(btn) {
+        const note = btn.previousElementSibling;
+        const on = note.classList.toggle('collapsed');
+        btn.textContent = on ? '展开完整讲义 ▾' : '收起讲义 ▴';
+    }
+    window.toggleFocusMore = toggleFocusMore;
+
+    function onSearch() {
+        const kw = document.getElementById('focusSearch').value.trim().toLowerCase();
+        let shown = 0;
+        document.querySelectorAll('.focus-card').forEach(c => {
+            const hit = !kw || c.dataset.search.includes(kw);
+            c.hidden = !hit;
+            if (hit) shown++;
+        });
+        document.querySelectorAll('.focus-chapter').forEach(h => {
+            let n = h.nextElementSibling;
+            let any = false;
+            while (n && n.classList.contains('focus-card')) { if (!n.hidden) any = true; n = n.nextElementSibling; }
+            h.hidden = !any;
+        });
+        document.querySelectorAll('.focus-subject').forEach(s => {
+            s.hidden = !s.querySelector('.focus-card:not([hidden])');
+        });
+        document.querySelectorAll('.focus-toc-link').forEach(a => {
+            const c = document.getElementById(a.dataset.id);
+            a.hidden = !!(kw && c && c.hidden);
+        });
+        document.getElementById('focusCount').textContent = `显示 ${shown} / ${FOCUS.meta.count} 条`;
+    }
+
+    async function init() {
+        restoreTocState();
+        try {
+            const r = await fetch('data/focus_points.json');
+            if (!r.ok) throw new Error('HTTP ' + r.status);
+            FOCUS = await r.json();
+        } catch (e) {
+            document.getElementById('focusContent').innerHTML = '<p class="focus-error">考点数据加载失败：' + esc(e.message) + '</p>';
+            return;
+        }
+        document.getElementById('focusMeta').innerHTML =
+            `共 <b>${FOCUS.meta.count}</b> 条薄弱考点 · 来源 ${esc(FOCUS.meta.source)} · 补全内容取自四科讲义原文，点标题右上角可在讲义中定位核对 <span id="focusCount"></span>`;
+        renderToc();
+        renderContent();
+        if (location.hash) {
+            const t = document.querySelector(location.hash);
+            if (t) setTimeout(() => t.scrollIntoView(), 60);
+        }
+    }
+    init();
+    </script>
+</body>
+</html>
