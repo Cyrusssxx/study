@@ -60,7 +60,7 @@ check('Q79 ASCII 三行', byNum(79).content.includes('\nI．') && byNum(79).cont
 
 // 答案与考点分析未受影响
 check('答案仍为 A-D', qs.every(q => /^[A-D]$/.test(q.answer)), true);
-check('考点分析 166/166', qs.filter(q => q.kp_analysis).length, 166);
+check('考点分析 171/171', qs.filter(q => q.kp_analysis).length, 171);
 const expect = { 3: 'C', 5: 'C', 36: 'A', 45: 'C', 79: 'A', 80: 'C', 89: 'D', 101: 'B', 147: 'B' };
 check('用户贴出的 9 题答案', Object.entries(expect).map(([n, a]) => byNum(+n).answer === a), Array(9).fill(true));
 

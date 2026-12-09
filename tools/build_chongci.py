@@ -10,6 +10,8 @@ sys.path.insert(0, str(ROOT / 'tools'))
 from chongci_section_map import BY_NUMBER  # noqa: E402
 SRC = ROOT / '_chongci_matched.json'
 OUT = ROOT / 'pwa' / 'data' / 'chongci.json'
+# 教材补充题（167+）：不在 166 题 PDF 里，来自王道教材课后题，答案可含截图
+EXTRA = ROOT / 'tools' / 'chongci_extra.json'
 
 # 代码题：PDF 抽出来是压平的一行，按原书分行还原成 <pre class="code-block">，
 # 与四科题库的代码题排版一致（fmtContent 会原样保留 <pre> 内的换行）。
@@ -51,12 +53,12 @@ def explanation_html(title, body):
 
 def main():
     rows = json.loads(SRC.read_text(encoding='utf-8'))
-    # 考点分析是逐题手写后注入的，重建数据时按 id 保留，避免被抽取流程冲掉
-    kp_old = {}
+    # 已入库题目整条按 id 保留：考点分析、表格、上下标等均是 commit 后的手工精修，
+    # 不能从 PDF 抽取结果重建（_chongci_matched.json 是未跟踪的中间产物，会滞后）。
+    old_by_id = {}
     if OUT.exists():
         for q in json.loads(OUT.read_text(encoding='utf-8')).get('questions', []):
-            if q.get('kp_analysis'):
-                kp_old[q['id']] = q['kp_analysis']
+            old_by_id[q['id']] = q
     # 小节真源：tools/chongci_section_map.py 编号 → 从笔记 JSON 反查章/节/小节中文名
     sec_index = {}
     for subj in ('ds', 'co', 'os', 'cn'):
@@ -72,6 +74,10 @@ def main():
     questions = []
     for q in rows:
         n = q['number']
+        qid = f'cc_{n:04d}'
+        if qid in old_by_id:
+            questions.append(old_by_id[qid])
+            continue
         ch, sec, sub = sec_index[(q['subject'], BY_NUMBER[n][1])]
         content = q['content'].replace('\n', '')
         if n in CODE_BLOCK:
@@ -92,8 +98,20 @@ def main():
             'section': sec,
             'subsection': sub,
             'origin_subject': q['subject'],
-            'kp_analysis': kp_old.get(qid, ''),
+            'kp_analysis': '',
         })
+    # 教材补充题：原样追加，章节/考点已在真源里按笔记三级小节写死
+    if EXTRA.exists():
+        extras = json.loads(EXTRA.read_text(encoding='utf-8'))
+        seen = {q['number'] for q in questions}
+        for q in extras:
+            assert q['number'] not in seen, f'补充题号重复 {q["number"]}'
+            seen.add(q['number'])
+            assert (q['chapter'], q['section'], q['subsection']) == sec_index[(q['origin_subject'], BY_NUMBER[q['number']][1])], \
+                f'Q{q["number"]} 章节与笔记不一致'
+            questions.append({k: q[k] for k in (
+                'id', 'number', 'content', 'options', 'answer', 'explanation',
+                'chapter', 'section', 'subsection', 'origin_subject', 'kp_analysis')})
     data = {
         'subject': '王道冲刺166题',
         'subject_key': 'cc',

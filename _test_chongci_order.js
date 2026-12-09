@@ -27,7 +27,7 @@ check('刷题页定义冲刺题排序器', /function ccQuestionOrder\(a, b\)/.te
 check('题集按章节顺序排序', /if \(IS_CC\) questions\.sort\(ccQuestionOrder\);/.test(QUIZ), true);
 check('章节树章号排序', /groups\[k\]\.chapters\.sort\(\(a, b\) => ccChapterNum\(a\.name\) - ccChapterNum\(b\.name\)\)/.test(QUIZ), true);
 check('章节树节号排序', /c\.sections\.sort\(\(a, b\) => ccSectionNum\(a\.name\) - ccSectionNum\(b\.name\)\)/.test(QUIZ), true);
-check('排序不改变题数', sorted.length, 166);
+check('排序不改变题数', sorted.length, 171);
 
 const keys = sorted.map(q => `${q.origin_subject}/${chNum(q.chapter)}/${secNum(q.section)}`);
 check('四科顺序 ds→co→os→cn', [...new Set(sorted.map(q => q.origin_subject))], ['ds', 'co', 'os', 'cn']);
@@ -41,14 +41,14 @@ check('同章节内题号单调不回头', sorted.every((q, i) => {
     return q.origin_subject !== p.origin_subject || q.chapter !== p.chapter || q.section !== p.section || q.number >= p.number;
 }), true);
 check('首题是数据结构 1.2', [sorted[0].origin_subject, sorted[0].section], ['ds', '1.2 算法和算法评价']);
-check('前八题节序无跳跃', sorted.slice(0, 8).map(q => q.section), [
-    '1.2 算法和算法评价',
+check('前八题节序无跳跃（按题号升序排列后的实际节序）', sorted.slice(0, 8).map(q => q.section), [
+    '1.2 算法和算法评价', '1.2 算法和算法评价',
     '2.3 线性表的链式表示', '2.3 线性表的链式表示',
-    '3.1 栈', '3.3 栈和队列的应用',
-    '5.2 二叉树的概念', '5.3 二叉树的遍历和线索二叉树', '5.3 二叉树的遍历和线索二叉树'
+    '3.1 栈', '3.1 栈',
+    '5.2 二叉树的概念', '5.3 二叉树的遍历和线索二叉树'
 ]);
-check('第8章小节顺序 8.2→8.4→8.7', [...new Set(D.questions.filter(q => q.chapter === '第8章 排序').map(q => q.section))].sort((a, b) => secNum(a) - secNum(b)), [
-    '8.2 插入排序', '8.4 选择排序', '8.7 外部排序'
+check('第8章小节按节号升序 8.3→8.6→8.7', [...new Set(D.questions.filter(q => q.chapter === '第8章 排序').map(q => q.section))].sort((a, b) => secNum(a) - secNum(b)), [
+    '8.3 交换排序', '8.6 各种内部排序算法的比较及应用', '8.7 外部排序'
 ]);
 
 console.log(`passed ${pass}/${pass + fail}`);

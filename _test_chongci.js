@@ -13,17 +13,17 @@ function check(name, got, want) {
 // ---------- 数据 ----------
 const raw = fs.readFileSync(path.join(ROOT, 'pwa/data/chongci.json'));
 const data = JSON.parse(raw.toString('utf8'));
-check('冲刺题总数 166', data.questions.length, 166);
-check('total 字段一致', data.total, 166);
-check('id 唯一', new Set(data.questions.map(q => q.id)).size, 166);
-check('题号连续 1..166', data.questions.every((q, i) => q.number === i + 1), true);
+check('冲刺题总数 171（166 PDF + 5 教材补充）', data.questions.length, 171);
+check('total 字段一致', data.total, 171);
+check('id 唯一', new Set(data.questions.map(q => q.id)).size, 171);
+check('题号连续 1..171', data.questions.every((q, i) => q.number === i + 1), true);
 check('答案为 ABCD', data.questions.every(q => /^[ABCD]$/.test(q.answer)), true);
 check('四选项非空', data.questions.every(q => ['A','B','C','D'].every(k => (q.options[k] || '').trim())), true);
 check('题干非空', data.questions.every(q => (q.content || '').length > 8), true);
 check('解析含正文', data.questions.every(q => /【解析】/.test(q.explanation || '')), true);
 check('id 前缀 cc', data.questions.every(q => q.id.startsWith('cc_')), true);
 const originCount = data.questions.reduce((m, q) => (m[q.origin_subject] = (m[q.origin_subject] || 0) + 1, m), {});
-check('四科归属计数', originCount, { ds: 46, co: 46, os: 41, cn: 33 });
+check('四科归属计数', originCount, { ds: 46, co: 46, os: 41, cn: 38 });
 // 章名真源＝笔记 JSON（小节映射重建后章名按讲义口径，不再用旧 PDF 粗略章名）
 const NOTE_CHAPTERS = {};
 for (const subj of ['ds', 'co', 'os', 'cn']) {

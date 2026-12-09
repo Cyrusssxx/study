@@ -10,7 +10,7 @@ const ROOT = __dirname;
 const D = JSON.parse(fs.readFileSync(path.join(ROOT, 'pwa/data/chongci.json'), 'utf8'));
 const qs = D.questions;
 
-check('题目总数 166', qs.length, 166);
+check('题目总数 171', qs.length, 171);
 check('全部有考点分析', qs.every(q => typeof q.kp_analysis === 'string' && q.kp_analysis.length > 0), true);
 check('考点分析结构统一', qs.every(q => {
     const k = q.kp_analysis || '';
@@ -39,7 +39,7 @@ check('要点不照抄考点首句', qs.every(q => {
     return d.length >= 6 && !e.includes(d);
 }), true);
 check('考点分析无危险标签', qs.every(q => !/<script|onerror\s*=|javascript:|<img\b/i.test(q.kp_analysis || '')), true);
-check('考点分析逐题独立（无整段复制）', new Set(qs.map(q => q.kp_analysis)).size, 166);
+check('考点分析逐题独立（无整段复制）', new Set(qs.map(q => q.kp_analysis)).size, 171);
 check('四科均有考点分析', ['ds', 'co', 'os', 'cn'].every(s => {
     const x = qs.filter(q => q.origin_subject === s);
     return x.length > 0 && x.every(q => !!q.kp_analysis);
@@ -64,7 +64,7 @@ for (const subj of ['ds', 'co', 'os', 'cn']) {
         }
     }
 }
-check('知识点映射：小节为三级编号（Q150 例外）', qs.filter(q => /^\d+\.\d+\.\d+/.test(q.subsection)).length, 165);
+check('知识点映射：小节为三级编号（Q150 例外）', qs.filter(q => /^\d+\.\d+\.\d+/.test(q.subsection)).length, 170);
 check('知识点映射：subsection 落真实小节', qs.every(q => {
     const code = (q.subsection.split(' ')[0] || '');
     const expected = NOTE_IDX[`${q.origin_subject}|${code}`];
