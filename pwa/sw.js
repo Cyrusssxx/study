@@ -19,7 +19,7 @@
  */
 const APP_VER = 'quiz408-app-f880eb94f4';
 const DATA_VER = 'quiz408-data-e3c36d2173';
-const LAZY_VER = 'quiz408-lazy-ff164c646b';
+const LAZY_VER = 'quiz408-lazy-fdaedda316';
 
 // 应用外壳：保证离线骨架与最新脚本。meta.json 仅几百字节，随外壳一起预缓存。
 const APP_PRECACHE = [

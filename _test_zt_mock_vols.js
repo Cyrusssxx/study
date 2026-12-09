@@ -43,6 +43,12 @@ for (const [y, label, paperY] of [['mock3', '模拟卷（三）', '模拟三'], 
   check(`${label} 题图均为 fig-img 可放大`, d.items.filter(i => i.q.includes('fig-img')).length, figs.length);
   check(`${label} 题图文件存在`, figs.every(f => fs.existsSync(path.join(ROOT, 'pwa/data/zt_img', f))), true);
   check(`${label} 题图无整题截图残留`, d.items.every(i => !i.q.includes('img-container')), true);
+  // 2026-12-09：IPv4 不得被 PDF 断行切碎（172.<br/>20.<br/>6. 0/24）或段内留空格（6. 0/24）
+  const ipBreak = /\d{1,3}\.\s*<br\/>\s*\d{1,3}\./;
+  const ipSpace = /\d{1,3}\.\s+\d{1,3}\s*\/\d{1,2}/;
+  const badIp = d.items.filter(i => [i.q, i.an, i.kp, ...(i.o || [])]
+    .some(v => typeof v === 'string' && (ipBreak.test(v) || ipSpace.test(v))));
+  check(`${label} IPv4 无断行/段内空格`, badIp.map(i => i.i), []);
 }
 
 // 2026-11-26：mock1/3/5 曾有 21 道选择题选项为空（截图清 o 或 OCR 把选项挤进题干），页面只剩 A/B/C/D 空框。
