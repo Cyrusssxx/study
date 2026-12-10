@@ -19,13 +19,13 @@ const html = read('pwa/compare.html');
 const js = read('pwa/js/compare.js');
 
 console.log('--- 一、专题表数据 ---');
-check('专题表 106 张', extra.tables.length, 106);
+check('专题表 107 张', extra.tables.length, 107);
 check('四科都有专题或表格卡', ['os', 'co', 'ds', 'cn'].every(s =>
   extra.tables.some(t => t.subject === s) || (cards.cards[s] || []).some(c => c.tables && c.tables.length)), true);
 const ids = extra.tables.map(t => t.id);
 check('表 id 唯一', new Set(ids).size, ids.length);
-check('四科专题表数 CO29/OS27/DS20/CN30',
-  ['co', 'os', 'ds', 'cn'].map(s => extra.tables.filter(t => t.subject === s).length), [29, 27, 20, 30]);
+check('四科专题表数 CO29/OS28/DS20/CN30',
+  ['co', 'os', 'ds', 'cn'].map(s => extra.tables.filter(t => t.subject === s).length), [29, 28, 20, 30]);
 check('ISA 界面表存在', ids.includes('co_isa_boundary'), true);
 check('虚拟存储分工表存在', ids.includes('os_vmem_responsibility'), true);
 check('微程序四问表存在', ids.includes('co_microprogram_4q'), true);
@@ -298,7 +298,7 @@ console.log('--- 四、jsdom 渲染 ---');
   search.dispatchEvent(new w.Event('input', { bubbles: true }));
   d.querySelector('#cmpTabs button[data-subj="os"]').click();
   await new Promise(r => setTimeout(r, 20));
-  check('切到 OS 后专题表 27 张', d.querySelectorAll('.cmp-featured').length, 27);
+  check('切到 OS 后专题表 28 张', d.querySelectorAll('.cmp-featured').length, 28);
   check('inode 表结构块渲染为三组', d.querySelectorAll('[data-cmp-id="os_inode_vs_pagetable"] .cmp-struct').length, 3);
   check('TLB 映射结构含 tag/组号两行',
     Array.from(d.querySelectorAll('[data-cmp-id="os_inode_vs_pagetable"] .cmp-struct'))
