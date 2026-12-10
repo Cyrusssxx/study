@@ -2,7 +2,7 @@
  * CO 2.2.3 模 4 补码与符号扩展 / OS 3.2.8 EAT 加权平均 / CN 4.1.3 两种网络层服务 / DS 3.2.1 队列指针约定；
  * 另给 CO 6.1、OS 3.1.1、CN 6.2.2、DS 6.3.2 各补 1 个判据黄框。
  * 锁精确总量：fig-img 145（co34/os53/cn31/ds27）、黄框 250（57/61/35/97）。
- * 行号双基线：CO 1810/1962、OS 3660/3668、CN 1108/1220、DS 1173(配对)/1175(开标签)/1330，本批零漂移。
+ * 行号双基线：CO 1811/1963、OS 3660/3668、CN 1108/1220、DS 1173(配对)/1175(开标签)/1330，本批零漂移。
  * 固化「jsdom 双版本逐行文本比对」：有 before 备份时跑，能查出「数量不变但批注错位」的黄框覆盖。
  */
 const fs = require('fs');
@@ -147,7 +147,7 @@ check('CSS .key-callout 无绝对定位 / z-index / 负外边距遮挡',
 check('笔记 JSON 里没有 SVG 专有的 tspan', SUBS.every(s => !RAW[s].includes('tspan')), true);
 
 // ---------- 5. 行号双基线（图块与黄框都不参与行号） ----------
-const LINE_BASE = { co: [1810, 1810], os: [3420, 3420], cn: [1108, 1108], ds: [1173, 1175] };
+const LINE_BASE = { co: [1811, 1811], os: [3420, 3420], cn: [1108, 1108], ds: [1173, 1175] };
 for (const sub of SUBS) {
   let paired = 0, open = 0;
   for (const { h } of allHtmls(sub)) {
@@ -269,7 +269,7 @@ if (!JSDOM || !IDBFactory) {
       }
       return out;
     }
-    const JSDOM_BASE = { co: 1962, os: 3424, cn: 1220, ds: 1330 };
+    const JSDOM_BASE = { co: 1963, os: 3424, cn: 1220, ds: 1330 };
     for (const sub of SUBS) {
       const a = await render(sub, RAW[sub]);
       check(sub + ' 真实渲染 .anno-line = ' + JSDOM_BASE[sub], a.lines.length, JSDOM_BASE[sub]);

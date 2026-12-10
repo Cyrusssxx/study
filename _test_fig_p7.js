@@ -2,7 +2,7 @@
  * CO 2.2.2 三种移位位流 / OS 2.5.1 资源分配图 / CN 2.2.1 传输介质 / DS 8.7.2 外部排序 I/O 账；
  * 另给 CO 4.1.1、OS 1.3.1、CN 4.1.1、DS 6.3.3 各补 1 个判据黄框。
  * 锁精确总量：fig-img 149（co35/os54/cn32/ds28）、黄框 258（59/63/37/99）。
- * 行号双基线：CO 1810/1962、OS 3660/3668、CN 1108/1220、DS 1173(配对)/1175(开标签)/1330，本批零漂移。
+ * 行号双基线：CO 1811/1963、OS 3660/3668、CN 1108/1220、DS 1173(配对)/1175(开标签)/1330，本批零漂移。
  * 保留「jsdom 双版本逐行文本比对」：有 before 备份时跑，能查出「数量不变但批注错位」的黄框覆盖。
  */
 const fs = require('fs');
@@ -166,7 +166,7 @@ check('CSS .key-callout 无绝对定位 / z-index / 负外边距遮挡',
 check('笔记 JSON 里没有 SVG 专有的 tspan', SUBS.every(s => !RAW[s].includes('tspan')), true);
 
 // ---------- 5. 行号双基线（图块与黄框都不参与行号） ----------
-const LINE_BASE = { co: [1810, 1810], os: [3420, 3420], cn: [1108, 1108], ds: [1173, 1175] };
+const LINE_BASE = { co: [1811, 1811], os: [3420, 3420], cn: [1108, 1108], ds: [1173, 1175] };
 for (const sub of SUBS) {
   let paired = 0, open = 0;
   for (const { h } of allHtmls(sub)) {
@@ -288,7 +288,7 @@ if (!JSDOM || !IDBFactory) {
       }
       return out;
     }
-    const JSDOM_BASE = { co: 1962, os: 3424, cn: 1220, ds: 1330 };
+    const JSDOM_BASE = { co: 1963, os: 3424, cn: 1220, ds: 1330 };
     for (const sub of SUBS) {
       const a = await render(sub, RAW[sub]);
       check(sub + ' 真实渲染 .anno-line = ' + JSDOM_BASE[sub], a.lines.length, JSDOM_BASE[sub]);

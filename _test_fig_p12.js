@@ -2,7 +2,7 @@
  * 图：CO 7.2.4 I/O 端口编址 · OS 2.1.6 四种进程通信 · CN 3.5.1 信道划分 · OS 2.3.6 管程与条件变量；
  * 纯判据框：CN 6.4.1 邮件收发 · CO 5.2.1 取指与中断 · OS 1.1.2 三大角色 · OS 1.2.3 响应时间 · CN 2.3.1 中继器。
  * 锁精确总量：fig-img 177（co41/os65/cn40/ds31）、黄框 308（74/77/51/106）。
- * 行号双基线（本批零漂移）：CO 1810 / OS 3660 / CN 1108 / DS 1173·1175；jsdom 1962 / 3668 / 1220 / 1330。
+ * 行号双基线（本批零漂移）：CO 1811 / OS 3660 / CN 1108 / DS 1173·1175；jsdom 1963 / 3668 / 1220 / 1330。
  */
 const fs = require('fs');
 const path = require('path');
@@ -218,7 +218,7 @@ check('CSS .key-callout 无绝对定位 / z-index / 负外边距遮挡',
 check('笔记 JSON 里没有 SVG 专有的 tspan', SUBS.every(s => !RAW[s].includes('tspan')), true);
 
 // ---------- 5. 行号双基线（图块与黄框都不参与行号） ----------
-const LINE_BASE = { co: [1810, 1810], os: [3420, 3420], cn: [1108, 1108], ds: [1173, 1175] };
+const LINE_BASE = { co: [1811, 1811], os: [3420, 3420], cn: [1108, 1108], ds: [1173, 1175] };
 for (const sub of SUBS) {
   let paired = 0, open = 0;
   for (const { h } of allHtmls(sub)) {
@@ -341,7 +341,7 @@ if (!JSDOM || !IDBFactory) {
       }
       return out;
     }
-    const JSDOM_BASE = { co: 1962, os: 3424, cn: 1220, ds: 1330 };
+    const JSDOM_BASE = { co: 1963, os: 3424, cn: 1220, ds: 1330 };
     for (const sub of SUBS) {
       const a = await render(sub, RAW[sub]);
       check(sub + ' 真实渲染 .anno-line = ' + JSDOM_BASE[sub], a.lines.length, JSDOM_BASE[sub]);

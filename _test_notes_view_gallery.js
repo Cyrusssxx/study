@@ -4,7 +4,7 @@
  *   又提出「有时候只想看图」。本轮做法：
  *   1) 给 OS 12 个长文字大节加 summary 字段（新增字段，不碰任何已有 <p> 正文）；
  *   2) notes.html 上给 #notesContent 挂 data-view，纯 CSS 过滤，DOM 不动 => 行级批注零漂移；
- *   3) figs.html 聚合四科 277 张图（240 独立 SVG + 1 张 jpg 教材图 + 36 内联结构图），点标题跳回讲义。
+ *   3) figs.html 聚合四科 278 张图（241 独立 SVG + 1 张 jpg 教材图 + 36 内联结构图），点标题跳回讲义。
  *
  * 硬指标：OS jsdom .anno-line = 3409（本轮不改 html，由其它测试锁）；
  *   图集页卡片精确 273 张，OS 97 → 104（新增 4.2.6 七张图：五张分配方式 + 查找inode全链路 + 查找索引节点流程），其余科目不变。
@@ -363,8 +363,8 @@ async function main() {
     check('四科 JSON 加载完成并渲染出卡片', ready, true);
     const doc = w.document;
     const cards = [...doc.querySelectorAll('.figs-card')];
-    check('卡片精确 277 张（240 独立 SVG + 1 张 jpg 教材图 + 36 内联结构图）', cards.length, 277);
-    check('独立图 241 张（含 1 张 jpg）', cards.filter(c => /^img\//.test(c.querySelector('img').getAttribute('src'))).length, 241);
+    check('卡片精确 278 张（241 独立 SVG + 1 张 jpg 教材图 + 36 内联结构图）', cards.length, 278);
+    check('独立图 242 张（含 1 张 jpg）', cards.filter(c => /^img\//.test(c.querySelector('img').getAttribute('src'))).length, 242);
     const inlineCards = cards.filter(c => c.querySelector('img').getAttribute('src').startsWith('data:image/svg+xml'));
     check('内联结构图 36 张（data: SVG，含 boot/ctxsw/数据通路/新考点多类 figure）', inlineCards.length, 36);
     check('内联 data URL 解码后根元素是 <svg>（不能带 <figure> 外壳，否则破图）',
@@ -405,9 +405,9 @@ async function main() {
                 c.querySelector('figcaption').textContent.length), true);
     check('初始 ?subject=os 只显示 OS 一组',
         [...doc.querySelectorAll('.figs-subj')].filter(x => !x.hidden).map(x => x.dataset.subj).join(','), 'os');
-    check('统计文案带总数', doc.getElementById('figsStat').textContent.includes('277'), true);
-    check('筛选 OS 时「当前显示」只数可见卡片（104，不是全库 277）',
-        /当前显示 104 \/ 277 张/.test(doc.getElementById('figsStat').textContent), true);
+    check('统计文案带总数', doc.getElementById('figsStat').textContent.includes('278'), true);
+    check('筛选 OS 时「当前显示」只数可见卡片（104，不是全库 278）',
+        /当前显示 104 \/ 278 张/.test(doc.getElementById('figsStat').textContent), true);
 
     // 切到「全部」
     doc.querySelector('button[data-subj="all"]').click();
@@ -430,7 +430,7 @@ async function main() {
     search.value = '';
     search.dispatchEvent(new w.Event('input', { bubbles: true }));
     check('清空搜索后提示移除', doc.querySelectorAll('#figsNoHit').length, 0);
-    check('清空搜索后 277 张全回来', doc.querySelectorAll('.figs-card:not([hidden])').length, 277);
+    check('清空搜索后 278 张全回来', doc.querySelectorAll('.figs-card:not([hidden])').length, 278);
 
     console.log((fail ? 'RED' : 'GREEN') + ' _test_notes_view_gallery: ' + pass + ' pass, ' + fail + ' fail');
     process.exit(fail ? 1 : 0);

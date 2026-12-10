@@ -1,0 +1,70 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 680 430" width="680" height="430" font-family="-apple-system,BlinkMacSystemFont,'Segoe UI','Microsoft YaHei',sans-serif">
+  <defs>
+    <marker id="cyBlue" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+      <path d="M0,0 L10,5 L0,10 z" fill="#4f46e5"/>
+    </marker>
+    <marker id="cyAmber" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+      <path d="M0,0 L10,5 L0,10 z" fill="#d97706"/>
+    </marker>
+  </defs>
+  <rect x="0" y="0" width="680" height="430" fill="#ffffff"/>
+  <text x="20" y="28" font-size="16" font-weight="700" fill="#312e81">例：4 体低位交叉 · 存储周期 40ns vs 总线周期 10ns</text>
+  <text x="20" y="48" font-size="12" fill="#64748b">同一存储体两次启动至少隔 40ns；相邻两字送上总线只隔 10ns</text>
+
+  <text x="20" y="76" font-size="12" font-weight="700" fill="#312e81">数据送达：首字 40ns，后续每隔 10ns 一字</text>
+  <line x1="120" y1="88" x2="640" y2="88" stroke="#cbd5e1" stroke-width="1"/>
+  <circle cx="309" cy="88" r="5" fill="#d97706"/>
+  <circle cx="356" cy="88" r="4" fill="#d97706"/>
+  <circle cx="404" cy="88" r="4" fill="#d97706"/>
+  <circle cx="451" cy="88" r="4" fill="#d97706"/>
+  <circle cx="498" cy="88" r="4" fill="#d97706"/>
+  <circle cx="545" cy="88" r="4" fill="#d97706"/>
+  <circle cx="593" cy="88" r="4" fill="#d97706"/>
+  <circle cx="640" cy="88" r="4" fill="#d97706"/>
+  <line x1="309" y1="70" x2="356" y2="70" stroke="#d97706" stroke-width="1.5" marker-start="url(#cyAmber)" marker-end="url(#cyAmber)"/>
+  <text x="333" y="64" font-size="11" fill="#b45309" text-anchor="middle">总线周期 r = 10ns</text>
+  <text x="309" y="108" font-size="10.5" fill="#94a3b8" text-anchor="middle">40</text>
+  <text x="356" y="108" font-size="10.5" fill="#94a3b8" text-anchor="middle">50</text>
+  <text x="640" y="108" font-size="10.5" fill="#94a3b8" text-anchor="middle">110ns</text>
+
+  <line x1="120" y1="126" x2="640" y2="126" stroke="#cbd5e1" stroke-width="1"/>
+  <line x1="120" y1="122" x2="120" y2="130" stroke="#cbd5e1" stroke-width="1"/>
+  <line x1="309" y1="122" x2="309" y2="130" stroke="#cbd5e1" stroke-width="1"/>
+  <line x1="498" y1="122" x2="498" y2="130" stroke="#cbd5e1" stroke-width="1"/>
+  <line x1="640" y1="122" x2="640" y2="130" stroke="#cbd5e1" stroke-width="1"/>
+  <text x="120" y="142" font-size="10.5" fill="#94a3b8" text-anchor="middle">0</text>
+  <text x="309" y="142" font-size="10.5" fill="#94a3b8" text-anchor="middle">40</text>
+  <text x="498" y="142" font-size="10.5" fill="#94a3b8" text-anchor="middle">80</text>
+  <text x="640" y="142" font-size="10.5" fill="#94a3b8" text-anchor="middle">110ns</text>
+
+  <text x="20" y="180" font-size="11.5" font-weight="700" fill="#4f46e5">M0</text>
+  <rect x="120" y="160" width="189" height="28" rx="5" fill="#e0e7ff" stroke="#4f46e5" stroke-width="1"/>
+  <text x="214" y="178" font-size="11" fill="#312e81" text-anchor="middle" dominant-baseline="central">字 0（启动 0ns）</text>
+  <rect x="309" y="160" width="189" height="28" rx="5" fill="#e0e7ff" stroke="#4f46e5" stroke-width="1"/>
+  <text x="403" y="178" font-size="11" fill="#312e81" text-anchor="middle" dominant-baseline="central">字 4（启动 40ns）</text>
+
+  <text x="20" y="218" font-size="11.5" font-weight="700" fill="#4f46e5">M1</text>
+  <rect x="167" y="198" width="189" height="28" rx="5" fill="#e0e7ff" stroke="#4f46e5" stroke-width="1"/>
+  <text x="261" y="216" font-size="11" fill="#312e81" text-anchor="middle" dominant-baseline="central">字 1（启动 10ns）</text>
+  <rect x="356" y="198" width="189" height="28" rx="5" fill="#e0e7ff" stroke="#4f46e5" stroke-width="1"/>
+  <text x="450" y="216" font-size="11" fill="#312e81" text-anchor="middle" dominant-baseline="central">字 5（启动 50ns）</text>
+
+  <text x="20" y="256" font-size="11.5" font-weight="700" fill="#4f46e5">M2</text>
+  <rect x="214" y="236" width="189" height="28" rx="5" fill="#e0e7ff" stroke="#4f46e5" stroke-width="1"/>
+  <text x="308" y="254" font-size="11" fill="#312e81" text-anchor="middle" dominant-baseline="central">字 2（启动 20ns）</text>
+  <rect x="403" y="236" width="189" height="28" rx="5" fill="#e0e7ff" stroke="#4f46e5" stroke-width="1"/>
+  <text x="497" y="254" font-size="11" fill="#312e81" text-anchor="middle" dominant-baseline="central">字 6（启动 60ns）</text>
+
+  <text x="20" y="294" font-size="11.5" font-weight="700" fill="#4f46e5">M3</text>
+  <rect x="261" y="274" width="189" height="28" rx="5" fill="#e0e7ff" stroke="#4f46e5" stroke-width="1"/>
+  <text x="355" y="292" font-size="11" fill="#312e81" text-anchor="middle" dominant-baseline="central">字 3（启动 30ns）</text>
+  <rect x="451" y="274" width="189" height="28" rx="5" fill="#e0e7ff" stroke="#4f46e5" stroke-width="1"/>
+  <text x="545" y="292" font-size="11" fill="#312e81" text-anchor="middle" dominant-baseline="central">字 7（启动 70ns）</text>
+
+  <line x1="120" y1="320" x2="309" y2="320" stroke="#4f46e5" stroke-width="1.5" marker-start="url(#cyBlue)" marker-end="url(#cyBlue)"/>
+  <text x="214" y="338" font-size="11" fill="#3730a3" text-anchor="middle">存储周期 Tm = 40ns：M0 必须隔 40ns 才能再次启动</text>
+
+  <rect x="20" y="352" width="640" height="58" rx="8" fill="#eef2ff" stroke="#c7d2fe" stroke-width="1"/>
+  <text x="34" y="374" font-size="11.5" fill="#312e81"><tspan font-weight="700">首字 40ns，8 字共 40 + 7×10 = 110ns</tspan>；改为单体顺序读出要 8×40 = 320ns。</text>
+  <text x="34" y="395" font-size="11.5" fill="#3730a3">多体快在「同体恢复期间，别的体继续读」；总线周期不是存储体恢复时间。</text>
+</svg>

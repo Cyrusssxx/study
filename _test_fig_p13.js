@@ -3,7 +3,7 @@
  *     CO 6.1.3 总线带宽乘法链 · CO 4.2.1 相对转移以取指后的 PC 为基准。
  * 判据框：CN 4.1.1 IP 首部三把尺子 · CN 1.2.2 服务的三组分类。
  * 锁精确总量：fig-img 182（co43/os65/cn43/ds31）、黄框 311（74/77/54/106）。
- * 行号双基线（本批零漂移）：CO 1810 / OS 3660 / CN 1108 / DS 1173·1175；jsdom 1962 / 3668 / 1220 / 1330。
+ * 行号双基线（本批零漂移）：CO 1811 / OS 3660 / CN 1108 / DS 1173·1175；jsdom 1963 / 3668 / 1220 / 1330。
  */
 const fs = require('fs');
 const path = require('path');
@@ -199,7 +199,7 @@ check('CSS .key-callout 无绝对定位 / z-index / 负外边距遮挡',
 check('笔记 JSON 里没有 SVG 专有的 tspan', SUBS.every(s => !RAW[s].includes('tspan')), true);
 
 // ---------- 5. 行号双基线（图块与黄框都不参与行号） ----------
-const LINE_BASE = { co: [1810, 1810], os: [3420, 3420], cn: [1108, 1108], ds: [1173, 1175] };
+const LINE_BASE = { co: [1811, 1811], os: [3420, 3420], cn: [1108, 1108], ds: [1173, 1175] };
 for (const sub of SUBS) {
   let paired = 0, open = 0;
   for (const { h } of allHtmls(sub)) {
@@ -324,7 +324,7 @@ if (!JSDOM || !IDBFactory) {
       }
       return out;
     }
-    const JSDOM_BASE = { co: 1962, os: 3424, cn: 1220, ds: 1330 };
+    const JSDOM_BASE = { co: 1963, os: 3424, cn: 1220, ds: 1330 };
     for (const sub of SUBS) {
       const a = await render(sub, RAW[sub]);
       check(sub + ' 真实渲染 .anno-line = ' + JSDOM_BASE[sub], a.lines.length, JSDOM_BASE[sub]);
