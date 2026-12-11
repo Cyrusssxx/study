@@ -1,73 +1,100 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 680 610" width="680" height="610" font-family="-apple-system,BlinkMacSystemFont,'Segoe UI','Microsoft YaHei',sans-serif">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 680 812" width="680" height="812" font-family="-apple-system,BlinkMacSystemFont,'Segoe UI','Microsoft YaHei',sans-serif">
   <defs>
     <marker id="hArrO" markerWidth="9" markerHeight="9" refX="7" refY="4.5" orient="auto"><path d="M0,0 L8,4.5 L0,9 Z" fill="#b45309"/></marker>
     <marker id="hArrB" markerWidth="9" markerHeight="9" refX="7" refY="4.5" orient="auto"><path d="M0,0 L8,4.5 L0,9 Z" fill="#4a7ab8"/></marker>
     <marker id="hArrG" markerWidth="9" markerHeight="9" refX="7" refY="4.5" orient="auto"><path d="M0,0 L8,4.5 L0,9 Z" fill="#16a34a"/></marker>
   </defs>
-  <rect x="0" y="0" width="680" height="610" fill="#ffffff"/>
-  <text x="20" y="28" font-size="16" font-weight="700" fill="#312e81">RTS/CTS 四步握手 · 左右生命线版（对照 TCP 四次挥手读）</text>
-  <text x="20" y="48" font-size="11.5" fill="#64748b">A 与 AP 各占一条生命线：第一步前等 <tspan font-weight="700">DIFS</tspan>（长、竞争），后三步都隔 <tspan font-weight="700">SIFS</tspan>（短、优先）；C 的 NAV 见右侧时序条</text>
+  <rect x="0" y="0" width="680" height="812" fill="#ffffff"/>
+  <text x="20" y="28" font-size="16" font-weight="700" fill="#312e81">RTS/CTS 四步握手 · 每条 NAV 的长度与来源</text>
+  <text x="20" y="48" font-size="11" fill="#64748b">第一步前等 <tspan font-weight="700">DIFS</tspan>（竞争），后三步隔 <tspan font-weight="700">SIFS</tspan>（优先）；NAV 由帧里的 duration 字段设置，都写到 ACK 结束</text>
 
-  <text x="150" y="76" font-size="12" font-weight="700" fill="#1e3a8a" text-anchor="middle">发送站 A</text>
-  <text x="410" y="76" font-size="12" font-weight="700" fill="#166534" text-anchor="middle">接收站 AP</text>
+  <text x="140" y="76" font-size="12" font-weight="700" fill="#1e3a8a" text-anchor="middle">发送站 A</text>
+  <text x="390" y="76" font-size="12" font-weight="700" fill="#166534" text-anchor="middle">接收站 AP</text>
   <text x="600" y="76" font-size="11" font-weight="700" fill="#b91c1c" text-anchor="middle">隐藏站 C</text>
-  <line x1="150" y1="86" x2="150" y2="412" stroke="#94a3b8" stroke-width="1.4"/>
-  <line x1="410" y1="86" x2="410" y2="412" stroke="#94a3b8" stroke-width="1.4"/>
-  <line x1="600" y1="86" x2="600" y2="410" stroke="#cbd5e1" stroke-width="1.2" stroke-dasharray="4 4"/>
+  <line x1="140" y1="86" x2="140" y2="352" stroke="#94a3b8" stroke-width="1.4"/>
+  <line x1="390" y1="86" x2="390" y2="352" stroke="#94a3b8" stroke-width="1.4"/>
+  <line x1="600" y1="86" x2="600" y2="350" stroke="#cbd5e1" stroke-width="1.2" stroke-dasharray="4 4"/>
 
-  <rect x="92" y="94" width="116" height="22" rx="4" fill="#eef2ff" stroke="#c7d2fe" stroke-width="1"/>
-  <text x="150" y="109" font-size="10" fill="#3730a3" text-anchor="middle">有数据要发</text>
-  <rect x="352" y="94" width="116" height="22" rx="4" fill="#f0fdf4" stroke="#bbf7d0" stroke-width="1"/>
-  <text x="410" y="109" font-size="10" fill="#166534" text-anchor="middle">信道空闲侦听</text>
+  <!-- ① RTS A→AP -->
+  <rect x="150" y="128" width="46" height="17" rx="3" fill="#f1f5f9" stroke="#94a3b8" stroke-width="1"/>
+  <text x="173" y="140" font-size="9" fill="#475569" text-anchor="middle">DIFS</text>
+  <line x1="140" y1="162" x2="386" y2="174" stroke="#b45309" stroke-width="1.8" marker-end="url(#hArrO)"/>
+  <text x="264" y="156" font-size="11.5" font-weight="700" fill="#92400e" text-anchor="middle">① RTS：A 填 duration ＝ 余下全部（3 帧 + 3 个 SIFS）</text>
 
-  <!-- ① RTS A→B -->
-  <rect x="160" y="120" width="46" height="17" rx="3" fill="#f1f5f9" stroke="#94a3b8" stroke-width="1"/>
-  <text x="183" y="132" font-size="9" fill="#475569" text-anchor="middle">DIFS</text>
-  <line x1="150" y1="154" x2="406" y2="166" stroke="#b45309" stroke-width="1.8" marker-end="url(#hArrO)"/>
-  <text x="282" y="148" font-size="11.5" font-weight="700" fill="#92400e" text-anchor="middle">① RTS：我要占用信道多久（短帧）</text>
+  <!-- ② CTS AP→A -->
+  <rect x="350" y="184" width="46" height="17" rx="3" fill="#fef3c7" stroke="#fbbf24" stroke-width="1"/>
+  <text x="373" y="196" font-size="9" fill="#92400e" text-anchor="middle">SIFS</text>
+  <line x1="390" y1="216" x2="144" y2="228" stroke="#b45309" stroke-width="1.8" marker-end="url(#hArrO)"/>
+  <text x="264" y="210" font-size="11.5" font-weight="700" fill="#92400e" text-anchor="middle">② CTS：AP 填 duration ＝ 余下 2 帧 + 2 个 SIFS</text>
+  <path d="M394 224 L594 240" stroke="#b45309" stroke-width="1.4" stroke-dasharray="5 3" marker-end="url(#hArrO)" fill="none"/>
+  <text x="540" y="230" font-size="9.5" font-weight="700" fill="#b91c1c" text-anchor="middle">CTS 带 duration</text>
+  <text x="600" y="252" font-size="9.5" fill="#b91c1c" text-anchor="middle">C 听到</text>
 
-  <!-- ② CTS B→A -->
-  <rect x="362" y="180" width="46" height="17" rx="3" fill="#fef3c7" stroke="#fbbf24" stroke-width="1"/>
-  <text x="385" y="192" font-size="9" fill="#92400e" text-anchor="middle">SIFS</text>
-  <line x1="410" y1="212" x2="154" y2="224" stroke="#b45309" stroke-width="1.8" marker-end="url(#hArrO)"/>
-  <text x="282" y="206" font-size="11.5" font-weight="700" fill="#92400e" text-anchor="middle">② CTS：准了，大家闭嘴（也广播给 C）</text>
-  <path d="M414 222 L594 238" stroke="#b45309" stroke-width="1.4" stroke-dasharray="5 3" marker-end="url(#hArrO)" fill="none"/>
-  <text x="540" y="226" font-size="9.5" font-weight="700" fill="#b91c1c" text-anchor="middle">CTS 带 duration</text>
-  <text x="600" y="248" font-size="9.5" fill="#b91c1c" text-anchor="middle">C 听到 CTS</text>
+  <!-- C 的 NAV 条：CTS 发完 → ACK 结束 -->
+  <rect x="586" y="256" width="28" height="96" rx="4" fill="#fee2e2" stroke="#ef4444" stroke-width="1.4"/>
+  <text x="600" y="274" font-size="10" font-weight="700" fill="#b91c1c" text-anchor="middle">NAV</text>
+  <text x="600" y="288" font-size="9" fill="#991b1b" text-anchor="middle">(C)</text>
+  <text x="578" y="260" font-size="9" fill="#b91c1c" text-anchor="end">CTS 完</text>
+  <text x="578" y="355" font-size="9" fill="#b91c1c" text-anchor="end">ACK 完</text>
 
-  <!-- C 的 NAV 时序条：CTS 发完 → ACK 结束 -->
-  <rect x="586" y="252" width="28" height="128" rx="4" fill="#fee2e2" stroke="#ef4444" stroke-width="1.4"/>
-  <text x="600" y="270" font-size="10" font-weight="700" fill="#b91c1c" text-anchor="middle">NAV</text>
-  <text x="600" y="285" font-size="9" fill="#991b1b" text-anchor="middle">(C)</text>
-  <text x="578" y="256" font-size="9" fill="#b91c1c" text-anchor="end">CTS 完</text>
-  <text x="578" y="382" font-size="9" fill="#b91c1c" text-anchor="end">ACK 完</text>
+  <!-- ③ DATA A→AP -->
+  <rect x="150" y="242" width="46" height="17" rx="3" fill="#fef3c7" stroke="#fbbf24" stroke-width="1"/>
+  <text x="173" y="254" font-size="9" fill="#92400e" text-anchor="middle">SIFS</text>
+  <line x1="140" y1="274" x2="386" y2="286" stroke="#4a7ab8" stroke-width="2" marker-end="url(#hArrB)"/>
+  <text x="264" y="268" font-size="11.5" font-weight="700" fill="#1e3a8a" text-anchor="middle">③ DATA：A 填 duration ＝ SIFS + ACK</text>
 
-  <!-- ③ DATA A→B -->
-  <rect x="160" y="250" width="46" height="17" rx="3" fill="#fef3c7" stroke="#fbbf24" stroke-width="1"/>
-  <text x="183" y="262" font-size="9" fill="#92400e" text-anchor="middle">SIFS</text>
-  <line x1="150" y1="282" x2="406" y2="294" stroke="#4a7ab8" stroke-width="2" marker-end="url(#hArrB)"/>
-  <text x="282" y="276" font-size="11.5" font-weight="700" fill="#1e3a8a" text-anchor="middle">③ DATA：长帧，此时无站敢抢信道</text>
+  <!-- ④ ACK AP→A -->
+  <rect x="350" y="304" width="46" height="17" rx="3" fill="#fef3c7" stroke="#fbbf24" stroke-width="1"/>
+  <text x="373" y="316" font-size="9" fill="#92400e" text-anchor="middle">SIFS</text>
+  <line x1="390" y1="336" x2="144" y2="348" stroke="#16a34a" stroke-width="1.8" marker-end="url(#hArrG)"/>
+  <text x="264" y="330" font-size="11.5" font-weight="700" fill="#166534" text-anchor="middle">④ ACK：确认，收到才结束这次占用</text>
 
-  <!-- ④ ACK B→A -->
-  <rect x="362" y="320" width="46" height="17" rx="3" fill="#fef3c7" stroke="#fbbf24" stroke-width="1"/>
-  <text x="385" y="332" font-size="9" fill="#92400e" text-anchor="middle">SIFS</text>
-  <line x1="410" y1="352" x2="154" y2="364" stroke="#16a34a" stroke-width="1.8" marker-end="url(#hArrG)"/>
-  <text x="282" y="346" font-size="11.5" font-weight="700" fill="#166534" text-anchor="middle">④ ACK：收到才确认，收不到就重传</text>
+  <!-- 三站各设的 NAV -->
+  <rect x="20" y="360" width="640" height="140" rx="8" fill="#fef2f2" stroke="#fca5a5" stroke-width="1.2"/>
+  <text x="34" y="381" font-size="11.5" font-weight="700" fill="#991b1b">三站各设的 NAV · 谁听到哪帧，就按那帧的 duration 设</text>
+  <line x1="30" x2="650" y1="389" y2="389" stroke="#fca5a5" stroke-width="1"/>
+  <text x="34" y="406" font-size="10" font-weight="700" fill="#7f1d1d">站</text>
+  <text x="168" y="406" font-size="10" font-weight="700" fill="#7f1d1d">NAV 长度</text>
+  <text x="520" y="406" font-size="10" font-weight="700" fill="#7f1d1d">来源</text>
+  <line x1="30" x2="650" y1="412" y2="412" stroke="#fecaca" stroke-width="1"/>
+  <text x="34" y="432" font-size="10.5" font-weight="700" fill="#1e3a8a">A（发送方）</text>
+  <text x="168" y="432" font-size="10.5" font-weight="700" fill="#334155">SIFS + DATA + SIFS + ACK</text>
+  <text x="520" y="432" font-size="10" fill="#475569">听到 CTS</text>
+  <line x1="30" x2="650" y1="440" y2="440" stroke="#fecaca" stroke-width="1"/>
+  <text x="34" y="460" font-size="10.5" font-weight="700" fill="#166534">AP（接收方）</text>
+  <text x="168" y="460" font-size="10.5" font-weight="700" fill="#334155">SIFS + CTS + SIFS + DATA + SIFS + ACK</text>
+  <text x="520" y="460" font-size="10" fill="#475569">听到 RTS</text>
+  <line x1="30" x2="650" y1="468" y2="468" stroke="#fecaca" stroke-width="1"/>
+  <text x="34" y="488" font-size="10.5" font-weight="700" fill="#b91c1c">C（隐藏站）</text>
+  <text x="168" y="488" font-size="10.5" font-weight="700" fill="#334155">SIFS + DATA + SIFS + ACK</text>
+  <text x="520" y="488" font-size="10" fill="#475569">听到 CTS（Q220）</text>
 
-  <rect x="92" y="388" width="116" height="22" rx="4" fill="#f1f5f9" stroke="#cbd5e1" stroke-width="1"/>
-  <text x="150" y="403" font-size="10" fill="#475569" text-anchor="middle">收到 ACK，完成</text>
-  <rect x="352" y="388" width="116" height="22" rx="4" fill="#f1f5f9" stroke="#cbd5e1" stroke-width="1"/>
-  <text x="410" y="403" font-size="10" fill="#475569" text-anchor="middle">交付数据</text>
+  <!-- 三帧各自写的 duration -->
+  <rect x="20" y="510" width="640" height="140" rx="8" fill="#eff6ff" stroke="#93c5fd" stroke-width="1.2"/>
+  <text x="34" y="531" font-size="11.5" font-weight="700" fill="#1e40af">三帧各自的 duration · 帧发完后还要占用多久</text>
+  <line x1="30" x2="650" y1="539" y2="539" stroke="#93c5fd" stroke-width="1"/>
+  <text x="34" y="556" font-size="10" font-weight="700" fill="#1e3a8a">帧（填写者）</text>
+  <text x="168" y="556" font-size="10" font-weight="700" fill="#1e3a8a">duration ＝ NAV 长度</text>
+  <text x="520" y="556" font-size="10" font-weight="700" fill="#1e3a8a">余下帧数</text>
+  <line x1="30" x2="650" y1="562" y2="562" stroke="#bfdbfe" stroke-width="1"/>
+  <text x="34" y="582" font-size="10.5" font-weight="700" fill="#92400e">RTS（A 填）</text>
+  <text x="168" y="582" font-size="10.5" font-weight="700" fill="#334155">SIFS + CTS + SIFS + DATA + SIFS + ACK</text>
+  <text x="520" y="582" font-size="10" fill="#475569">3 帧 + 3 SIFS</text>
+  <line x1="30" x2="650" y1="590" y2="590" stroke="#bfdbfe" stroke-width="1"/>
+  <text x="34" y="610" font-size="10.5" font-weight="700" fill="#92400e">CTS（AP 填）</text>
+  <text x="168" y="610" font-size="10.5" font-weight="700" fill="#334155">SIFS + DATA + SIFS + ACK</text>
+  <text x="520" y="610" font-size="10" fill="#475569">2 帧 + 2 SIFS</text>
+  <line x1="30" x2="650" y1="618" y2="618" stroke="#bfdbfe" stroke-width="1"/>
+  <text x="34" y="638" font-size="10.5" font-weight="700" fill="#92400e">DATA（A 填）</text>
+  <text x="168" y="638" font-size="10.5" font-weight="700" fill="#334155">SIFS + ACK</text>
+  <text x="520" y="638" font-size="10" fill="#475569">1 帧 + 1 SIFS</text>
 
-  <!-- NAV 三要素 -->
-  <rect x="20" y="424" width="640" height="98" rx="8" fill="#fef2f2" stroke="#fca5a5" stroke-width="1.2"/>
-  <text x="34" y="443" font-size="11.5" font-weight="700" fill="#991b1b">NAV 三要素 · 图中红条就是 <tspan font-weight="700">C 的 NAV</tspan>（不是 A 的，也不是 AP 的）</text>
-  <text x="34" y="465" font-size="10.5" fill="#334155"><tspan font-weight="700">谁的：</tspan>C（隐藏站）。C 听不到 A 的 RTS，只听到 AP 的 CTS，所以 C 不知道 A 要发多久，靠 CTS 里的 duration 设 NAV。</text>
-  <text x="34" y="487" font-size="10.5" fill="#334155"><tspan font-weight="700">多长：</tspan>从 CTS 发完起，到 ACK 结束止 ＝ <tspan font-weight="700">SIFS + DATA + SIFS + ACK</tspan>（2024 Q220）；不含 CTS 本帧，也不含后面的 DIFS/退避。</text>
-  <text x="34" y="509" font-size="10.5" fill="#334155"><tspan font-weight="700">怎么加的：</tspan>AP 在 CTS 帧的 duration 字段写明剩余占用时间；C 收到 CTS 就按该值设置 NAV 定时器，归零前一直静默不发送。</text>
-
-  <rect x="20" y="530" width="640" height="68" rx="8" fill="#fefce8" stroke="#fde68a" stroke-width="1"/>
-  <text x="34" y="550" font-size="11.5" font-weight="700" fill="#854d0e">对照 TCP 读图 · 三条判据</text>
-  <text x="34" y="571" font-size="10.5" fill="#334155">① 只有<tspan font-weight="700">第一步等 DIFS</tspan>（竞争），后三步隔 SIFS（优先）；② 只有 <tspan font-weight="700">DATA 是长帧</tspan>，冲突只发生在 RTS 阶段，浪费小。</text>
-  <text x="34" y="590" font-size="10.5" fill="#334155">③ C 听 <tspan font-weight="700">CTS</tspan> 设 NAV（Q220），不是听 RTS —— 这就是隐藏终端；听到 RTS 的站 NAV 还要多算一个 SIFS+CTS。</text>
+  <!-- 推导规律 -->
+  <rect x="20" y="660" width="640" height="140" rx="8" fill="#fefce8" stroke="#fde68a" stroke-width="1"/>
+  <text x="34" y="681" font-size="11.5" font-weight="700" fill="#854d0e">怎么来的 · 从本帧发完数到 ACK 结束</text>
+  <text x="34" y="703" font-size="10.5" fill="#334155"><tspan font-weight="700">规律：</tspan>余下几帧，就有几个 SIFS；每帧后面跟 1 个 SIFS，一直数到 ACK（ACK 是最后一帧，不再带 NAV）。</text>
+  <text x="34" y="725" font-size="10.5" fill="#92400e"><tspan font-weight="700">RTS 后 3 帧：</tspan>SIFS + CTS + SIFS + DATA + SIFS + ACK</text>
+  <text x="34" y="746" font-size="10.5" fill="#92400e"><tspan font-weight="700">CTS 后 2 帧：</tspan>SIFS + DATA + SIFS + ACK　　<tspan font-weight="700">DATA 后 1 帧：</tspan>SIFS + ACK</text>
+  <text x="34" y="768" font-size="10.5" font-weight="700" fill="#991b1b">易错：NAV 不含本帧自身、不含 DIFS/退避；C 听不到 A 的 RTS，只听到 AP 的 CTS，这就是隐藏终端（Q220）。</text>
+  <text x="34" y="789" font-size="10" fill="#475569">对照 TCP：只有第一步等 DIFS（竞争），后三步隔 SIFS；只有 DATA 是长帧，冲突只发生在 RTS 阶段。</text>
 </svg>
