@@ -49,10 +49,11 @@ check('计组笔记仍是 CRLF + 无尾换行（防 json.dump 污染）',
 check('计组配图引用 >= 5 张（后续批次只增不减）',
   (notesRaw.match(/fig-img/g) || []).length >= 5, true);
 check('7.3.3 引用新图 co_fig_io_modes.svg', h733.includes('img/co_fig_io_modes.svg'), true);
-// 7.3.3 现有五张图：io_modes / dma_phase / disk_io_stages / io_dma_datapath
-// + cycle_vs_interleave（周期挪用 vs 交替访存）。每张图 = 图题段 + img 段 = 2 段，故期望 10。
-check('图题与图都带 data-fig="1"（7.3.3 五张图 ×2 段）',
-  (h733.match(/<p class="paragraph" data-fig="1">/g) || []).length, 10);
+// 7.3.3 现有六张图：io_modes / dma_phase / disk_io_stages / io_dma_datapath
+// + cycle_vs_interleave（周期挪用 vs 交替访存）+ io_read_path（三方式数据通路）。
+// 每张图 = 图题段 + img 段 = 2 段，故期望 12。
+check('图题与图都带 data-fig="1"（7.3.3 六张图 ×2 段）',
+  (h733.match(/<p class="paragraph" data-fig="1">/g) || []).length, 12);
 
 const iDiffEnd = h733.indexOf('⑥从数据传送看');
 const iFig = h733.indexOf('co_fig_io_modes.svg');
@@ -74,7 +75,7 @@ check('全计组黄框 >= 4 个（后续批次只增不减）',
 check('加粗总量提升（>=800）', (notesRaw.match(/<b>/g) || []).length >= 800, true);
 
 check('对比表存在且为 4 列', h733.includes('<table class="mc-table">'), true);
-check('对比表 23 行（三种 I/O 11 行 + 周期挪用/交替访存 8 行 + 并行度表）', (h733.match(/<tr>/g) || []).length, 23);
+check('对比表 25 行（三种 I/O 13 行 + 周期挪用/交替访存 8 行 + 并行度表）', (h733.match(/<tr>/g) || []).length, 25);
 check('对比表覆盖三个方式',
   ['程序查询', '程序中断', 'DMA'].every(k => h733.slice(h733.indexOf('<table')).includes(k)), true);
 

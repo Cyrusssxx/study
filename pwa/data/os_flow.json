@@ -1,6 +1,6 @@
 {
  "title": "操作系统 · 流程图速查",
- "subtitle": "从讲义配图精选，按流程/顺序主题归类 · 共 57 张 · 点图放大 / 点标题跳回讲义",
+ "subtitle": "从讲义配图精选，按流程/顺序主题归类 · 共 58 张 · 点图放大 / 点标题跳回讲义",
  "groups": [
   {
    "name": "0 · 贯通全链路：open → mmap → 缺页 → 落盘",
@@ -233,6 +233,12 @@
      "sec": "3.2.5",
      "order": "[[k:并发进程过多]] → [[k:每进程页框小于工作集]] → [[w:频繁缺页、换入换出]] → [[k:磁盘忙而 CPU 空]] → 抖动；治本：[[k:局部置换]] + [[k:工作集模型动态调驻留集]]，救急：[[w:降低多道程序度]]",
      "inline": "<figure class=\"struct-fig ev-fig\"><svg class=\"struct-svg\" viewBox=\"0 0 720 470\" xmlns=\"http://www.w3.org/2000/svg\">\n<text class=\"ev-title\" x=\"360\" y=\"26\">抖动（颠簸）与工作集：一条因果链 + 四条对策</text>\n<text class=\"ev-sub\" x=\"360\" y=\"48\">特征：磁盘交换区很忙，CPU 利用率却很低</text>\n<rect class=\"ev-box2\" x=\"24\" y=\"62\" width=\"156\" height=\"52\" rx=\"8\"/><text class=\"ev-label\" x=\"102\" y=\"94\">① 并发进程过多</text>\n<path class=\"ev-line\" d=\"M184 88 H194\" marker-end=\"url(#evArr)\"/>\n<rect class=\"ev-box2\" x=\"198\" y=\"62\" width=\"156\" height=\"52\" rx=\"8\"/><text class=\"ev-key\" x=\"276\" y=\"94\">② 页框 &lt; 工作集</text>\n<path class=\"ev-line\" d=\"M358 88 H368\" marker-end=\"url(#evArr)\"/>\n<rect class=\"ev-box2\" x=\"372\" y=\"62\" width=\"156\" height=\"52\" rx=\"8\"/><text class=\"ev-label\" x=\"450\" y=\"94\">③ 频繁缺页置换</text>\n<path class=\"ev-line\" d=\"M532 88 H542\" marker-end=\"url(#evArr)\"/>\n<rect class=\"ev-box2\" x=\"546\" y=\"62\" width=\"150\" height=\"52\" rx=\"8\"/><text class=\"ev-warn\" x=\"621\" y=\"94\">④ 抖动</text>\n<rect class=\"ev-box\" x=\"24\" y=\"132\" width=\"330\" height=\"104\" rx=\"8\"/>\n<text class=\"ev-key\" x=\"40\" y=\"156\" style=\"text-anchor:start\">工作集 W(t,Δ)</text>\n<text class=\"ev-note\" x=\"40\" y=\"180\" style=\"text-anchor:start\">时刻 t 往前 Δ 次访问涉及的不同页集（去重），</text>\n<text class=\"ev-note\" x=\"40\" y=\"202\" style=\"text-anchor:start\">反映进程近期真正需要的页；窗口太大不灵敏，</text>\n<text class=\"ev-note\" x=\"40\" y=\"224\" style=\"text-anchor:start\">太小不稳定。驻留集应不小于工作集。</text>\n<rect class=\"ev-box\" x=\"366\" y=\"132\" width=\"330\" height=\"104\" rx=\"8\"/>\n<text class=\"ev-key\" x=\"382\" y=\"156\" style=\"text-anchor:start\">关系链（按王道口径）</text>\n<text class=\"ev-note\" x=\"382\" y=\"180\" style=\"text-anchor:start\">工作集 ⊆ 驻留集 ⊆ 内存</text>\n<text class=\"ev-note\" x=\"382\" y=\"202\" style=\"text-anchor:start\">驻留集 = 此刻实际分配的页框；工作集 = 最近</text>\n<text class=\"ev-note\" x=\"382\" y=\"224\" style=\"text-anchor:start\">k 次访问用到的页。块数少于工作集必然抖动。</text>\n<rect class=\"ev-box\" x=\"24\" y=\"252\" width=\"672\" height=\"106\" rx=\"8\"/>\n<text class=\"ev-key\" x=\"40\" y=\"276\" style=\"text-anchor:start\">四条对策（前两条治本，后两条救急）</text>\n<text class=\"ev-note\" x=\"40\" y=\"300\" style=\"text-anchor:start\">① 局部置换——一个进程抖动不波及别人　② 工作集模型——按工作集大小动态调驻留集</text>\n<text class=\"ev-note\" x=\"40\" y=\"324\" style=\"text-anchor:start\">③ 控制缺页率——L≈S 时 CPU 利用率最高（L 为缺页处理时间，S 为两次缺页间隔）</text>\n<text class=\"ev-note\" x=\"40\" y=\"348\" style=\"text-anchor:start\">④ 降低多道程序度——已发生抖动最直接有效：挂起若干进程，让留下的进程页框够用</text>\n<rect class=\"ev-warnbox\" x=\"24\" y=\"374\" width=\"672\" height=\"34\" rx=\"6\"/>\n<text class=\"ev-warn\" x=\"40\" y=\"396\" style=\"text-anchor:start\">易错 · 磁盘利用率 90%+ 而 CPU 闲置 = 抖动；瓶颈是置换频率，扩交换区 / 换更快磁盘都无效</text>\n</svg></figure>"
+    },
+    {
+     "n": "进程内存映像：变量 / 代码 / PCB 存哪一段（2025-46）",
+     "order": "[[k:ptr 全局指针→读/写数据段；ptr 指向的 malloc 字符串→堆]]；[[w:length 局部变量→用户栈（若在寄存器则不在内存）；main 代码→只读代码段；PCB→内核区，不属于用户地址空间]]",
+     "sec": "2.1.3",
+     "src": "img/os_fig_var_location.svg"
     }
    ]
   },

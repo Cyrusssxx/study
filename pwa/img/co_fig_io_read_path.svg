@@ -1,0 +1,119 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 950" width="800" height="950" font-family="'Segoe UI','Microsoft YaHei',sans-serif">
+  <defs>
+    <marker id="arCpu" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto">
+      <path d="M0 0 L9 5 L0 10 Z" fill="#2c4a6b"/>
+    </marker>
+    <marker id="arDma" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto">
+      <path d="M0 0 L9 5 L0 10 Z" fill="#2f6b52"/>
+    </marker>
+  </defs>
+  <rect width="800" height="950" fill="#fbfcfe"/>
+
+  <text x="24" y="28" font-size="14.5" font-weight="700" fill="#2c4a6b">一次 read() 的三种 I/O 方式：每一步由谁操作、数据走哪条路</text>
+  <text x="24" y="47" font-size="10.5" fill="#6b7a8d">上方 2 次上下文切换三种方式都一样；差别在<tspan font-weight="700" fill="#2c4a6b">准备 / 搬数据 / 收尾</tspan>各由谁干</text>
+
+  <rect x="24" y="58" width="752" height="66" rx="8" fill="#eef4fb" stroke="#a9c3e0"/>
+  <text x="40" y="78" font-size="11.5" font-weight="700" fill="#2c4a6b">read() 的 2 次进程上下文切换（三种方式完全相同）</text>
+  <rect x="40" y="86" width="356" height="28" rx="5" fill="#fff" stroke="#a9c3e0"/>
+  <text x="52" y="104" font-size="10" fill="#2c4a6b">① 用户态 → 内核态：trap 陷入，CPU 查 fd / 参数</text>
+  <rect x="408" y="86" width="352" height="28" rx="5" fill="#fff" stroke="#a9c3e0"/>
+  <text x="420" y="104" font-size="10" fill="#2c4a6b">② 内核态 → 用户态：系统调用返回，CPU 恢复现场</text>
+
+  <!-- ① 程序查询 -->
+  <rect x="24" y="136" width="752" height="234" rx="10" fill="#eef4fb" stroke="#a9c3e0"/>
+  <text x="40" y="158" font-size="12.5" font-weight="700" fill="#2c4a6b">① 程序查询 / 定时轮询</text>
+  <text x="760" y="158" text-anchor="end" font-size="10.5" fill="#6b7a8d">中断 0 · 无 DMA · 无页缓存中转 · CPU 全程忙等</text>
+  <line x1="40" y1="166" x2="760" y2="166" stroke="#a9c3e0" stroke-width="0.7"/>
+  <rect x="40" y="174" width="172" height="38" rx="5" fill="#fff" stroke="#a9c3e0"/>
+  <text x="50" y="189" font-size="10" font-weight="700" fill="#2c4a6b">① 预处理</text>
+  <text x="50" y="204" font-size="9.5" fill="#6b7a8d">CPU：设地址 / 计数、发命令</text>
+  <rect x="228" y="174" width="172" height="38" rx="5" fill="#fff" stroke="#a9c3e0"/>
+  <text x="238" y="189" font-size="10" font-weight="700" fill="#2c4a6b">② 就绪判定</text>
+  <text x="238" y="204" font-size="9.5" fill="#6b7a8d">CPU：读状态端口、循环查</text>
+  <rect x="416" y="174" width="172" height="38" rx="5" fill="#fff" stroke="#a9c3e0"/>
+  <text x="426" y="189" font-size="10" font-weight="700" fill="#2c4a6b">③ 搬数据</text>
+  <text x="426" y="204" font-size="9.5" fill="#6b7a8d">CPU：读端口 → 寄存器 → 存</text>
+  <rect x="604" y="174" width="172" height="38" rx="5" fill="#fff" stroke="#a9c3e0"/>
+  <text x="614" y="189" font-size="10" font-weight="700" fill="#2c4a6b">④ 收尾</text>
+  <text x="614" y="204" font-size="9.5" fill="#6b7a8d">CPU：改参数、计数=0 退出</text>
+  <text x="40" y="244" font-size="10" fill="#6b7a8d">用户空间</text>
+  <rect x="140" y="220" width="600" height="30" rx="6" fill="#e8f5ec" stroke="#7dbb97"/>
+  <text x="154" y="240" font-size="11" fill="#2f6b52">buf[100] 用户缓冲区</text>
+  <text x="40" y="292" font-size="10" fill="#6b7a8d">内核空间</text>
+  <rect x="140" y="268" width="600" height="30" rx="6" fill="#fdf3dd" stroke="#d9ad5c"/>
+  <text x="154" y="288" font-size="11" fill="#7a5310">CPU 通用寄存器（总线：设备 → CPU → 主存）</text>
+  <text x="40" y="340" font-size="10" fill="#6b7a8d">磁盘</text>
+  <rect x="140" y="316" width="600" height="30" rx="6" fill="#eef4fb" stroke="#a9c3e0"/>
+  <text x="154" y="336" font-size="11" fill="#2c4a6b">磁盘块 205　设备侧：数据缓冲寄存器 + 状态寄存器</text>
+  <line x1="166" y1="316" x2="166" y2="300" stroke="#2c4a6b" stroke-width="1.6" marker-end="url(#arCpu)"/>
+  <text x="182" y="310" font-size="10" fill="#2c4a6b">CPU 执行 IN 读数据端口（逐字）</text>
+  <line x1="166" y1="268" x2="166" y2="252" stroke="#2c4a6b" stroke-width="1.6" marker-end="url(#arCpu)"/>
+  <text x="182" y="262" font-size="10" fill="#2c4a6b">CPU 执行 STORE 写入 buf（逐字）</text>
+
+  <!-- ② 程序中断 -->
+  <rect x="24" y="382" width="752" height="234" rx="10" fill="#eef4fb" stroke="#a9c3e0"/>
+  <text x="40" y="404" font-size="12.5" font-weight="700" fill="#2c4a6b">② 程序中断</text>
+  <text x="760" y="404" text-anchor="end" font-size="10.5" fill="#6b7a8d">中断 N（每字一次）· 无 DMA · 无页缓存中转</text>
+  <line x1="40" y1="412" x2="760" y2="412" stroke="#a9c3e0" stroke-width="0.7"/>
+  <rect x="40" y="420" width="172" height="38" rx="5" fill="#fff" stroke="#a9c3e0"/>
+  <text x="50" y="435" font-size="10" font-weight="700" fill="#2c4a6b">① 预处理</text>
+  <text x="50" y="450" font-size="9.5" fill="#6b7a8d">CPU：启动设备、开中断</text>
+  <rect x="228" y="420" width="172" height="38" rx="5" fill="#fff" stroke="#a9c3e0"/>
+  <text x="238" y="435" font-size="10" font-weight="700" fill="#2c4a6b">② 就绪通知</text>
+  <text x="238" y="450" font-size="9.5" fill="#6b7a8d">设备：发中断请求（INTR）</text>
+  <rect x="416" y="420" width="172" height="38" rx="5" fill="#fff" stroke="#a9c3e0"/>
+  <text x="426" y="435" font-size="10" font-weight="700" fill="#2c4a6b">③ 搬数据</text>
+  <text x="426" y="450" font-size="9.5" fill="#6b7a8d">CPU：ISR 读端口 → 存 buf</text>
+  <rect x="604" y="420" width="172" height="38" rx="5" fill="#fff" stroke="#a9c3e0"/>
+  <text x="614" y="435" font-size="10" font-weight="700" fill="#2c4a6b">④ 收尾</text>
+  <text x="614" y="450" font-size="9.5" fill="#6b7a8d">硬件存断点 / CPU 恢复现场</text>
+  <text x="40" y="490" font-size="10" fill="#6b7a8d">用户空间</text>
+  <rect x="140" y="466" width="600" height="30" rx="6" fill="#e8f5ec" stroke="#7dbb97"/>
+  <text x="154" y="486" font-size="11" fill="#2f6b52">buf[100] 用户缓冲区</text>
+  <text x="40" y="538" font-size="10" fill="#6b7a8d">内核空间</text>
+  <rect x="140" y="514" width="600" height="30" rx="6" fill="#fdf3dd" stroke="#d9ad5c"/>
+  <text x="154" y="534" font-size="11" fill="#7a5310">中断向量 + 现场栈 + CPU 通用寄存器</text>
+  <text x="40" y="586" font-size="10" fill="#6b7a8d">磁盘</text>
+  <rect x="140" y="562" width="600" height="30" rx="6" fill="#eef4fb" stroke="#a9c3e0"/>
+  <text x="154" y="582" font-size="11" fill="#2c4a6b">磁盘块 205　就绪后发中断（准备阶段与 CPU 并行）</text>
+  <line x1="166" y1="562" x2="166" y2="546" stroke="#2c4a6b" stroke-width="1.6" marker-end="url(#arCpu)"/>
+  <text x="182" y="556" font-size="10" fill="#2c4a6b">每字一次中断 → 隐指令保存断点 → ISR 读端口</text>
+  <line x1="166" y1="514" x2="166" y2="498" stroke="#2c4a6b" stroke-width="1.6" marker-end="url(#arCpu)"/>
+  <text x="182" y="508" font-size="10" fill="#2c4a6b">CPU 存字到 buf → IRET 恢复现场返回</text>
+
+  <!-- ③ DMA -->
+  <rect x="24" y="628" width="752" height="234" rx="10" fill="#eaf6ee" stroke="#7dbb97"/>
+  <text x="40" y="650" font-size="12.5" font-weight="700" fill="#2f6b52">③ DMA（传统 read 的情形）</text>
+  <text x="760" y="650" text-anchor="end" font-size="10.5" fill="#6b7a8d">中断 1（整块传完）· 拷贝 2 · 页缓存命中时只有 1 次</text>
+  <line x1="40" y1="658" x2="760" y2="658" stroke="#7dbb97" stroke-width="0.7"/>
+  <rect x="40" y="666" width="172" height="38" rx="5" fill="#fff" stroke="#7dbb97"/>
+  <text x="50" y="681" font-size="10" font-weight="700" fill="#2f6b52">① 预处理</text>
+  <text x="50" y="696" font-size="9.5" fill="#6b7a8d">CPU：设主存地址 / 字数</text>
+  <rect x="228" y="666" width="172" height="38" rx="5" fill="#fff" stroke="#7dbb97"/>
+  <text x="238" y="681" font-size="10" font-weight="700" fill="#2f6b52">② 总线仲裁</text>
+  <text x="238" y="696" font-size="9.5" fill="#6b7a8d">设备 DREQ → DMA 控制器 HRQ</text>
+  <rect x="416" y="666" width="172" height="38" rx="5" fill="#fff" stroke="#7dbb97"/>
+  <text x="426" y="681" font-size="10" font-weight="700" fill="#2f6b52">③ 搬数据</text>
+  <text x="426" y="696" font-size="9.5" fill="#6b7a8d">DMA 控制器：接管总线整块搬</text>
+  <rect x="604" y="666" width="172" height="38" rx="5" fill="#fff" stroke="#7dbb97"/>
+  <text x="614" y="681" font-size="10" font-weight="700" fill="#2f6b52">④ 收尾</text>
+  <text x="614" y="696" font-size="9.5" fill="#6b7a8d">DMA 发中断 → CPU 后处理</text>
+  <text x="40" y="736" font-size="10" fill="#6b7a8d">用户空间</text>
+  <rect x="140" y="712" width="600" height="30" rx="6" fill="#e8f5ec" stroke="#7dbb97"/>
+  <text x="154" y="732" font-size="11" fill="#2f6b52">buf[100] 用户缓冲区</text>
+  <text x="40" y="784" font-size="10" fill="#6b7a8d">内核空间</text>
+  <rect x="140" y="760" width="600" height="30" rx="6" fill="#fdf3dd" stroke="#d9ad5c"/>
+  <text x="154" y="780" font-size="11" fill="#7a5310">内核缓冲区 / 页缓存　[磁盘块 205 : 5KB]</text>
+  <text x="40" y="832" font-size="10" fill="#6b7a8d">磁盘</text>
+  <rect x="140" y="808" width="600" height="30" rx="6" fill="#eef4fb" stroke="#a9c3e0"/>
+  <text x="154" y="828" font-size="11" fill="#2c4a6b">磁盘块 205　HLDA 交还总线后由 DMA 发中断</text>
+  <line x1="166" y1="808" x2="166" y2="792" stroke="#2f6b52" stroke-width="2.2" marker-end="url(#arDma)"/>
+  <text x="182" y="802" font-size="10.5" font-weight="700" fill="#2f6b52">拷贝① DMA 硬件搬：设备 → 内核缓冲，数据不进 CPU</text>
+  <line x1="166" y1="760" x2="166" y2="744" stroke="#2c4a6b" stroke-width="1.6" marker-end="url(#arCpu)"/>
+  <text x="182" y="754" font-size="10.5" font-weight="700" fill="#2c4a6b">拷贝② CPU copy：执行内核代码把数据搬到用户 buf</text>
+
+  <rect x="24" y="874" width="752" height="62" rx="8" fill="#fff6e5" stroke="#d9ad5c"/>
+  <text x="40" y="893" font-size="10.5" fill="#7a5310">易错①：2 次上下文切换是 read 的入口 / 返回；中断只存断点 + 现场，不算进程切换；read 阻塞挂起时另算调度。</text>
+  <text x="40" y="911" font-size="10.5" fill="#7a5310">易错②：DMA 只省「设备 → 内核」那一段；页缓存命中则无需读盘、只剩 CPU copy 一次；查询 / 中断数据必经 CPU 寄存器。</text>
+  <text x="40" y="929" font-size="10.5" fill="#7a5310">易错③：DMA 优先级高于中断（高速设备丢数据风险）；多个 DMA 请求之间、多个中断源之间再各自仲裁。</text>
+</svg>
