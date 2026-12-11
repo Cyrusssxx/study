@@ -535,6 +535,994 @@
      "t": "p",
      "text": "例题 2-9 (按 A[0] 划分) 的解法就是快排的单趟 Partition 。\n例题 2-10 (划分为大小两半) 的解法，则是在 Partition 思想的基础上，不断调整，直到基准 pivot 的最终\n位置恰好是 n/2 。这被称为 快速选择 (Quick Select) 算法。\n快速排序 (Quick Sort) vs. 快速选择 (Quick Select)\n目标不同：快排的目标是整个数组有序；快选的目标是找到第 k 小的元素。\n递归方式不同：\n快排：划分后，递归处理左右两个子区间。 T(n) = 2T(n/2) + O(n) -> O(nlogn)\n快选：划分后，根据划分点的位置，只递归处理其中一个子区间。 T(n) = T(n/2) + O(n) -> O(n)\n这就是为什么“找中位数”比“完整排序”更快的原因。",
      "page": 21
+    },
+    {
+     "t": "h",
+     "lvl": 3,
+     "page": 26,
+     "text": "2.7 章节习题 · 解析与答案"
+    },
+    {
+     "t": "h",
+     "lvl": 4,
+     "page": 26,
+     "text": "习题 2-1"
+    },
+    {
+     "t": "p",
+     "page": 26,
+     "text": "（13 分）已知升序数组 A 含有 n 个整数，求是否存在值为 x 的元素，存在返回数组下标，不存在则返回 -1。设计一个在\n时间上尽可能高效的算法实现该功能。\n例：A={1, 2, 3, 7, 8, 11, 15}，n = 7，x = 8，则返回数组下标为 4。\n（1）给出算法的基本设计思想。\n（2）根据设计思想，采用 C、C++或 Java 语言描述算法，关键之处给出注释。\n（3）说明你所设计算法的时间复杂度和空间复杂度。\n\n\n\n\n暴力解\n\n优化解"
+    },
+    {
+     "t": "p",
+     "page": 26,
+     "text": "【解法1】暴力解：枚举\n\n（1）遍历一趟数组，依次判断每个元素是否为 x，是则返回数组下标，如果遍历完还没找到则返回 -1。\n（2）伪代码如下："
+    },
+    {
+     "t": "code",
+     "page": 26,
+     "text": "int ans(int A[], int n, int x)\n{\n    for (int i=0; i<n; i++)\n        if (A[i]==x) return i;\n    return -1;\n}"
+    },
+    {
+     "t": "p",
+     "page": 26,
+     "text": "（3）时间复杂度：O(n)\n                   空间复杂度：O(1)"
+    },
+    {
+     "t": "p",
+     "page": 26,
+     "text": "【解法2】优化解：折半查找\n\n（1）以 0、n-1 分别作为左、右边界对升序数组 A 折半查找，查找到 x 则返回数组下标，查找失败则返回 -1。\n（2）伪代码如下："
+    },
+    {
+     "t": "code",
+     "page": 26,
+     "text": "int B_Search(int A[], int L, int R, int x)\n{ \n    int mid;\n    while (L<=R)\n    {\n        mid=(L+R)/2;                            // mid 取中间数，向下取整\n        if (x==A[mid]) return mid;              // 查找成功，返回数组下标 mid\n        if (x<A[mid]) R=mid-1;                  // 取左一半\n        else L=mid+1;                           // 取右一半\n    }\n    return -1;                                  // 查找失败\n}"
+    },
+    {
+     "t": "p",
+     "page": 26,
+     "text": "（3）时间复杂度：O(logn)\n                 空间复杂度：O(1)"
+    },
+    {
+     "t": "p",
+     "page": 26,
+     "text": "【要点】题设\"升序 + 时间高效\"是折半查找的信号：暴力枚举 O(n) 可得分但不最优。易错：折半区间用 L<=R，命中即返回下标，失败返回 -1。"
+    },
+    {
+     "t": "h",
+     "lvl": 4,
+     "page": 26,
+     "text": "习题 2-2"
+    },
+    {
+     "t": "p",
+     "page": 26,
+     "text": "（13 分）已知两个整数升序数组 A 和 B，他们的元素数分别为 n 和 m，请将他们合并成一个新的升序数组 C，并输出 C \n数组。设计一个尽可能高效的算法实现该功能。\n例：A = {1, 2, 7}，n = 3，B = {3, 4, 5, 10}，m = 4，则 C = {1, 2, 3, 4, 5, 7, 10}。\n（1）给出算法的基本设计思想。\n（2）根据设计思想，采用 C、C++或 Java 语言描述算法，关键之处给出注释。\n（3）说明你所设计算法的时间复杂度和空间复杂度。\n\n\n\n\n暴力解\n\n优化解"
+    },
+    {
+     "t": "p",
+     "page": 26,
+     "text": "【解法1】暴力解：快速排序\n\n（1）先开辟一个足够大的新数组 C，将数组 A 和数组 B 的所有元素依次放入数组 C 中，然后对整个 C 数组进行快速排\n序，使其成为升序数组。\n（2）伪代码如下："
+    },
+    {
+     "t": "code",
+     "page": 26,
+     "text": "// 快速排序函数\nvoid Qsort(int A[], int L, int R)\n{\n    if (L >= R) return;                         // 区间内元素个数为 0 或 1，自然有序，递归"
+    },
+    {
+     "t": "p",
+     "page": 26,
+     "text": "终止"
+    },
+    {
+     "t": "code",
+     "page": 26,
+     "text": "    int i = L, j = R;\n    int pivot = A[L];                           // 选取区间第一个元素作为基准\n    // 不断交换左边比 pivot 大的数和右边比 pivot 小的数\n    while (i < j)\n    {\n        while (i < j && A[j] >= pivot) j--;     // 从右向左找第一个小于 pivot 的数\n        while (i < j && A[i] <= pivot) i++;     // 从左向右找第一个大于 pivot 的数\n        if (i < j) swap(A[i], A[j]);\n    }\n    // 将基准值 A[L] 与 A[i] 交换\n    swap(A[L], A[i]);\n    // 递归处理左右两个子区间\n    Qsort(A, L, i - 1);\n    Qsort(A, i + 1, R);\n}\nint ans(int A[], int n, int B[], int m)\n{\n    int C[m + n];\n    for (int i = 0; i < n; i++)\n        C[i] = A[i];\n    for (int i = 0; i < m; i++)\n        C[n + i] = B[i];\n    Qsort(C, 0, m + n - 1);\n    输出数组 C\n}"
+    },
+    {
+     "t": "p",
+     "page": 26,
+     "text": "（3）时间复杂度：O((n+m)log(n+m))\n        空间复杂度：O(log(n+m))"
+    },
+    {
+     "t": "p",
+     "page": 26,
+     "text": "【解法2】优化解：多指针法\n\n（1）设置三个指针 i、j、k 分别指向数组 A、B、C 的起始位置。比较 A[i] 和 B[j] 的值，将较小的元素放入 C[k]，并将\n对应的指针（i 或 j）和 k 都后移一位。重复此过程，直到其中一个数组遍历完毕。最后，将另一个数组中剩余的元素直接\n复制到 C 数组的末尾。\n（2）伪代码如下："
+    },
+    {
+     "t": "code",
+     "page": 26,
+     "text": "void Merge(int A[], int n, int B[], int m)\n{\n    int C[m + n];\n    int i = 0, j = 0, k = 0;\n    // 比较并合并\n    while (i < n && j < m)\n    {\n        if (A[i] < B[j]) C[k++] = A[i++];\n        else C[k++] = B[j++];\n    }\n    // 复制剩余元素\n    while (i < n) C[k++] = A[i++];\n    while (j < m) C[k++] = B[j++];\n    输出数组 C\n}"
+    },
+    {
+     "t": "p",
+     "page": 26,
+     "text": "3）时间复杂度：O(n+m)\n                 空间复杂度：O(n+m)"
+    },
+    {
+     "t": "p",
+     "page": 26,
+     "text": "【要点】两数组都已升序，直接用双指针归并一次扫描 O(n+m) 最优；先拼再快排 O((n+m)log(n+m)) 得分低。易错：收尾要把未遍历完数组的剩余元素整段拷入 C。"
+    },
+    {
+     "t": "h",
+     "lvl": 4,
+     "page": 26,
+     "text": "习题 2-3"
+    },
+    {
+     "t": "p",
+     "page": 26,
+     "text": "（15 分）已知数组 A 中有 n 个非负元素，每个元素绝对值<n，其中只有一个数重复出现过，请输出这个数，否则输\n出-1。设计一个时间上尽可能高效的算法实现该功能。\n例：n = 6，A = {1, 2, 5, 2, 4, 3}，则 2 重复出现，输出 2。\n（1）给出算法的基本设计思想。\n（2）根据设计思想，采用 C、C++或 Java 语言描述算法，关键之处给出注释。\n（3）说明你所设计算法的时间复杂度和空间复杂度。\n\n\n\n\n暴力解\n\n暴力解\n\n优化解"
+    },
+    {
+     "t": "p",
+     "page": 26,
+     "text": "【解法1】暴力解：枚举法\n\n（1）两层循环i和j枚举，判断A[i]和A[j]是否相等（i< j），如果相等则说明这个数重复出现过，输出A[i]。如果没发现相\n等的则输出-1。\n（2）伪代码如下："
+    },
+    {
+     "t": "code",
+     "page": 26,
+     "text": "int ans(int A[], int n)\n{\n    for (int i = 0; i < n; i++)\n        for (int j = i + 1; j < n; j++)\n            if (A[i] == A[j]) return A[i];\n    return -1;\n}"
+    },
+    {
+     "t": "p",
+     "page": 26,
+     "text": "（3）时间复杂度：O(n²)\n                   空间复杂度：O(1)"
+    },
+    {
+     "t": "p",
+     "page": 26,
+     "text": "【解法2】暴力解：快速排序\n\n（1）先将数组 A 快速排序后，在排序好的数组中查找是否有重复元素，然后遍历C数组判断如果某个元素和他前一个元素\n相等说明有重复元素，输出。如果最终都没有发现发现有重复元素，则输出-1。\n（2）伪代码如下："
+    },
+    {
+     "t": "code",
+     "page": 26,
+     "text": "// 快速排序函数\nvoid Qsort(int A[], int L, int R)\n{\n    if (L >= R) return;                         // 区间内元素个数为 0 或 1，自然有序，递归"
+    },
+    {
+     "t": "p",
+     "page": 26,
+     "text": "终止"
+    },
+    {
+     "t": "code",
+     "page": 26,
+     "text": "    int i = L, j = R;\n    int pivot = A[L];                           // 选取区间第一个元素作为基准\n    // 不断交换左边比 pivot 大的数和右边比 pivot 小的数\n    while (i < j)\n    {\n        while (i < j && A[j] >= pivot) j--;     // 从右向左找第一个小于 pivot 的数\n        while (i < j && A[i] <= pivot) i++;     // 从左向右找第一个大于 pivot 的数\n        if (i < j) swap(A[i], A[j]);\n    }\n    // 将基准值 A[L] 与 A[i] 交换\n    swap(A[L], A[i]);\n    // 递归处理左右两个子区间\n    Qsort(A, L, i - 1);\n    Qsort(A, i + 1, R);\n}\nint ans(int A[], int n)\n{\n    Qsort(A, 0, n - 1);\n    for (int i = 1; i < n; i++)\n        if (A[i] == A[i - 1]) return A[i];\n    return -1;\n}"
+    },
+    {
+     "t": "p",
+     "page": 26,
+     "text": "（3）时间复杂度：O(nlogn)\n               空间复杂度：O(logn)"
+    },
+    {
+     "t": "p",
+     "page": 26,
+     "text": "【解法3】优化解：散列表\n\n（1）设置count数组表示某个数出现的次数，循环遍历数组A并更新count数组，访问A[i]时如果发现count[A[i]]已经>0\n说明之前A[i]已经出现过，输出A[i]。如果最终都没有发现有重复元素，则输出-1。\n（2）伪代码如下："
+    },
+    {
+     "t": "code",
+     "page": 26,
+     "text": "int ans(int A[], int n)\n{\n    int count[n] = {0};\n    for (int i = 0; i < n; i++)\n    {\n        if (count[A[i]] > 0) return A[i];\n        count[A[i]]++;\n    }\n    return -1;\n}"
+    },
+    {
+     "t": "p",
+     "page": 26,
+     "text": "（3）时间复杂度：O(n)\n                   空间复杂度：O(n)"
+    },
+    {
+     "t": "p",
+     "page": 26,
+     "text": "【要点】\"元素绝对值 < n + 只有一个重复\"是散列表计数信号：count[A[i]] 首次 >0 即为答案，O(n)/O(n)。快排后查相邻 O(nlogn) 也可，但空间更省。"
+    },
+    {
+     "t": "h",
+     "lvl": 4,
+     "page": 26,
+     "text": "习题 2-4"
+    },
+    {
+     "t": "p",
+     "page": 26,
+     "text": "（15 分）已知整数数组 A 含有 n 个不相等的整数（n 为奇数，且数组 A 中每个元素的绝对值 ≤ n）。设计一个时间上尽\n可能高效的算法，求数组 A 的中位数。\n例：n=5，A={-3, 0, 4, -2, 3}，则中位数为 0。\n（1）给出算法的基本设计思想。\n（2）根据设计思想，采用 C、C++或 Java 语言描述算法，关键之处给出注释。\n（3）说明你所设计算法的时间复杂度和空间复杂度。\n\n\n\n\n暴力解\n\n暴力解\n\n优化解\n\n优化解"
+    },
+    {
+     "t": "p",
+     "page": 26,
+     "text": "【解法1】暴力解：枚举法\n\n（1）对每个元素 A[i] ，计算比它小的元素个数 count，如果恰好为 n/2 ，则为中位数。\n（2）伪代码如下："
+    },
+    {
+     "t": "code",
+     "page": 26,
+     "text": "int ans(int A[], int n)\n{\n    for (int i = 0; i < n; i++)\n    {\n        int count = 0;\n        for (int j = 0; j < n; j++)\n            if (A[j] < A[i]) count++;\n        if (count == n / 2) return A[i];\n    }\n    return -1;\n}"
+    },
+    {
+     "t": "p",
+     "page": 26,
+     "text": "（3）时间复杂度：O(n²)\n                   空间复杂度：O(1)"
+    },
+    {
+     "t": "p",
+     "page": 26,
+     "text": "【解法2】暴力解：快速排序\n\n（1）将数组 A 快速排序，输出排序后数组 A 最中间的数 A[n/2] 即是中位数。\n（2）伪代码如下："
+    },
+    {
+     "t": "code",
+     "page": 26,
+     "text": "// 快速排序函数\nvoid Qsort(int A[], int L, int R)\n{\n    if (L >= R) return;                         // 区间内元素个数为 0 或 1，自然有序，递归"
+    },
+    {
+     "t": "p",
+     "page": 26,
+     "text": "终止"
+    },
+    {
+     "t": "code",
+     "page": 26,
+     "text": "    int i = L, j = R;\n    int pivot = A[L];                           // 选取区间第一个元素作为基准\n    // 不断交换左边比 pivot 大的数和右边比 pivot 小的数\n    while (i < j)\n    {\n        while (i < j && A[j] >= pivot) j--;     // 从右向左找第一个小于 pivot 的数\n        while (i < j && A[i] <= pivot) i++;     // 从左向右找第一个大于 pivot 的数\n        if (i < j) swap(A[i], A[j]);\n    }\n    // 将基准值 A[L] 与 A[i] 交换\n    swap(A[L], A[i]);\n    // 递归处理左右两个子区间\n    Qsort(A, L, i - 1);\n    Qsort(A, i + 1, R);\n}\nint ans(int A[],int n)\n{\n    Qsort(A, 0, n-1);\n    return A[n/2];\n}"
+    },
+    {
+     "t": "p",
+     "page": 26,
+     "text": "（3）时间复杂度：O(nlogn)\n                空间复杂度：O(logn)"
+    },
+    {
+     "t": "p",
+     "page": 26,
+     "text": "【解法3】优化解：散列表\n\n（1）设置散列表 count[2n+1]，散列函数 f(x) = x - n，其中 count[i] 表示 i-n 这个数出现的次数，循环遍历数组 A 并更\n新 count 数组。之后 i 从 0 遍历到 2n，每次将 count[i] 累加，当累加变量 >= n / 2 时输出 i - n 并退出程序。\n（2）伪代码如下："
+    },
+    {
+     "t": "code",
+     "page": 26,
+     "text": "int ans(int A[], int n)\n{\n    int count[2 * n + 1] = {0};                 // 散列表记录x-n出现的次数\n    for (int i = 0; i < n; i++)\n        count[A[i] + n]++;\n    int sum = 0;                                    // 累计到目前为止已经是第几小的数了\n    for (int i = 0; i < 2*n+1; i++)\n    {\n        sum = sum + count[i];\n        if (sum > n/2)\n            return i-n;\n    }\n}"
+    },
+    {
+     "t": "p",
+     "page": 26,
+     "text": "（3）时间复杂度：O(n)\n                   空间复杂度：O(n)"
+    },
+    {
+     "t": "p",
+     "page": 26,
+     "text": "【解法4】优化解：多指针法\n\n（1）对无序数组使用多指针法，类似快速排序，但是在递归调用区间[L, i-1]和[i+1, R]时，因为中位数只可能出现在下标\n包含n/2的区间中，所以增加一个判断，只调用其中一个区间。\n（2）伪代码如下："
+    },
+    {
+     "t": "code",
+     "page": 26,
+     "text": "void Qsort_Select(int A[], int L, int R)\n{\n    if (L >= R) return;                         // 区间内元素个数为 0 或 1，自然有序，递归"
+    },
+    {
+     "t": "p",
+     "page": 26,
+     "text": "终止"
+    },
+    {
+     "t": "code",
+     "page": 26,
+     "text": "    int i = L, j = R;\n    int pivot = A[L];                           // 选取区间第一个元素作为基准\n    // 不断交换左边比 pivot 大的数和右边比 pivot 小的数\n    while (i < j)\n    {\n        while (i < j && A[j] >= pivot) j--;     // 从右向左找第一个小于 pivot 的数\n        while (i < j && A[i] <= pivot) i++;     // 从左向右找第一个大于 pivot 的数\n        if (i < j) swap(A[i], A[j]);\n    }\n    // 将基准值 A[L] 与 A[i] 交换\n    swap(A[L], A[i]);\n    if (L <= n/2 && i-1 >= n/2)\n        Quick_Select(A, L, i-1, n);             // 左区间包括中位数\n    else\n        Quick_Select(A, i+1, R, n);             // 右区间包括中位数\n}\nint ans(int A[], int n)\n{\n    Quick_Select(A, 0, n-1, n);\n    return A[n/2];\n}"
+    },
+    {
+     "t": "p",
+     "page": 26,
+     "text": "（3）时间复杂度：O(n)\n                    空间复杂度：O(logn)"
+    },
+    {
+     "t": "p",
+     "page": 26,
+     "text": "【要点】无序数组求中位数＝求第 n/2 小。快选（只递归含中位数的那一半）平均 O(n) 最优；值域 |A[i]|≤n 时散列计数也可 O(n)。易错：快选不能像快排那样递归两边。"
+    },
+    {
+     "t": "h",
+     "lvl": 4,
+     "page": 26,
+     "text": "习题 2-5"
+    },
+    {
+     "t": "p",
+     "page": 26,
+     "text": "（15 分）已知数组 A 含有 n 个整数，现在要将小于 k 的元素放在数组右侧，大于等于 k 的元素放在左侧，设计一个时间\n上尽可能高效的算法实现这个功能。\n例：n = 7，A = {4, 5, 9, 3, 7, 10, 1}，k = 6，则处理之后的数组可以为 {10, 7, 9, 3, 5, 4, 1}，其中 10、7、9 比 5 大，在\n数组左侧；而 3、5、4、1 小于等于 5，在数组右侧。\n（1）给出算法的基本设计思想。\n（2）根据设计思想，采用 C、C++或 Java 语言描述算法，关键之处给出注释。\n（3）说明你所设计算法的时间复杂度和空间复杂度。\n\n\n\n\n暴力解\n\n优化解"
+    },
+    {
+     "t": "p",
+     "page": 26,
+     "text": "【解法1】暴力解：快速排序\n\n（1）将数组A快速排序得到升序数组，然后将数组A翻转并输出即可得到降序数组，满足小于k的元素在右侧，大于大于k\n的元素在左侧。\n（2）伪代码如下："
+    },
+    {
+     "t": "code",
+     "page": 26,
+     "text": "// 快速排序函数\nvoid Qsort(int A[], int L, int R)\n{\n    if (L >= R) return;                         // 区间内元素个数为 0 或 1，自然有序，递归"
+    },
+    {
+     "t": "p",
+     "page": 26,
+     "text": "终止"
+    },
+    {
+     "t": "code",
+     "page": 26,
+     "text": "    int i = L, j = R;\n    int pivot = A[L];                           // 选取区间第一个元素作为基准\n    // 不断交换左边比 pivot 大的数和右边比 pivot 小的数\n    while (i < j)\n    {\n        while (i < j && A[j] >= pivot) j--;     // 从右向左找第一个小于 pivot 的数\n        while (i < j && A[i] <= pivot) i++;     // 从左向右找第一个大于 pivot 的数\n        if (i < j) swap(A[i], A[j]);\n    }\n    // 将基准值 A[L] 与 A[i] 交换\n    swap(A[L], A[i]);\n    // 递归处理左右两个子区间\n    Qsort(A, L, i - 1);\n    Qsort(A, i + 1, R);\n}\nint ans(int A[], int n, int k)\n{\n    Qsort(A, 0, n-1);\n    输出数组 A\n}"
+    },
+    {
+     "t": "p",
+     "page": 26,
+     "text": "（3）时间复杂度：O(nlogn)\n                空间复杂度：O(logn)"
+    },
+    {
+     "t": "p",
+     "page": 26,
+     "text": "【解法2】优化解：多指针法\n\n（1）该方法类似快速排序，只需要把左侧小于 k 的元素和右侧大于 k 的元素不断交换即可。左右分别设置指针 i、j，j 从\n右往左移动直到 A[j]>k，i 从左往右移动直到 A[i]<k，交换 A[i] 和 A[j]。不断重复该过程直到 i 和 j 相遇。\n（2）伪代码如下："
+    },
+    {
+     "t": "code",
+     "page": 26,
+     "text": "void Multiointers(int A[], int L, int R, int k)\n{ \n    if (L>=R) return;                           // 当前区间元素个数<=1则退出\n    int pivot, i=L, j=R;                        // i和j是左右两个数组下标移动\n    pivot=k;\n    while (i<j)\n    {\n        while (i<j && A[j]<=pivot) j--;\n        while (i<j && A[i]>=pivot) i++;\n        if (i<j) swap(A[i], A[j]);                  // A[j]>k，A[i]<k\n    }\n}\nint ans(int A[], int n, int k)\n{\n    Multiointers(A, 0, n-1, k);\n    按顺序输出A数组\n}"
+    },
+    {
+     "t": "p",
+     "page": 26,
+     "text": "（3）时间复杂度：O(n)\n                空间复杂度：O(1)"
+    },
+    {
+     "t": "p",
+     "page": 26,
+     "text": "【要点】本质是快排的单趟 Partition：以 k 为枢值双向扫描交换，一趟 O(n) 完成划分；整体快排 O(nlogn) 属暴力。易错：题目\"≥k 在左、<k 在右\"，注意与常见升序划分方向相反。"
+    },
+    {
+     "t": "h",
+     "lvl": 4,
+     "page": 26,
+     "text": "习题 2-6"
+    },
+    {
+     "t": "p",
+     "page": 26,
+     "text": "（13 分）有一个数组 A 由 n 个互不相同的正整数组成（n 为奇数），该序列中的数先减后增，中位数是最小值，输入一\n个整数 key。请设计一个时间和空间上尽可能高效的算法，判断 key 是否在该数组中，如果是则返回数组下标（下标从 0 \n开始），否则返回-1。例如对应 A = {10, 7, 5, 2, 6, 13, 15}，key = 5 时返回下标 2，若 key = 8 则返回 -1。\n（1）给出算法的基本设计思想。\n（2）根据设计思想，采用 C 或 C++语言描述算法，关键之处给出注释。\n（3）说明你所设计算法的时间复杂度和空间复杂度。\n\n\n\n\n暴力解\n\n优化解"
+    },
+    {
+     "t": "p",
+     "page": 26,
+     "text": "【解法1】暴力解：枚举，扫描一遍数组\n\n（1）循环i扫描一次数组，如果A[i]==key则返回i，如果没找到则返回-1。\n（2）伪代码如下："
+    },
+    {
+     "t": "code",
+     "page": 26,
+     "text": "int ans(int A[], int n, int key)\n{\n    for (int i = 0; i < n; i++)\n        if (A[i] == key) return i;\n    return -1;\n}"
+    },
+    {
+     "t": "p",
+     "page": 26,
+     "text": "（3）时间复杂度：O(n)\n                   空间复杂度：O(1)"
+    },
+    {
+     "t": "p",
+     "page": 26,
+     "text": "【解法2】优化解：折半查找两次\n\n（1）A[0…n/2]递减，前半段折半查找一次；A[n/2…n-1]递增，后半段再折半查找一次。\n（注意：因为一个是降序一个是升序，这两次写法会有不同，也可以合成一种写法）\n（2）伪代码如下："
+    },
+    {
+     "t": "code",
+     "page": 26,
+     "text": "// 在升序数组中查找\nint B_Search_up(int A[], int L, int R, int x)\n{\n    int mid;\n    while (L <= R)                      // 只要区间不为空就继续\n    {\n        mid = (R + L) / 2;              // 防溢出\n        if (A[mid] == x)\n            return mid;                 // 找到了，立即返回\n        else \n            if (x > A[mid]) R = mid - 1;\n            else L = mid + 1;           // x 在右半边，mid 被排除\n    }\n    return -1;                          // 循环结束，说明没找到\n}\n// 在降序数组中查找\nint B_Search_down(int A[], int L, int R, int x)\n{\n    int mid;\n    while (L <= R)                      // 只要区间不为空就继续\n    {\n        mid = (R + L) / 2;              // 防溢出\n        if (A[mid] == x)\n            return mid;                 // 找到了，立即返回\n        else \n            if (x < A[mid]) R = mid - 1;\n            else L = mid + 1;           // x 在右半边，mid 被排除\n    }\n    return -1;                          // 循环结束，说明没找到\n}\nint ans(int A[], int n, int key)\n{\n    int i;\n    i=B_Search_down(A, 0, n/2-1, key);  // 折半查找降序序列\n    if (i!=-1)\n        return i;                       // 折半查找降序成功\n    i=B_Search_up(A, n/2, n-1, key);    // 折半查找升序序列\n    return i;\n}"
+    },
+    {
+     "t": "p",
+     "page": 26,
+     "text": "（3）时间复杂度：O(logn)\n                空间复杂度：O(1)"
+    },
+    {
+     "t": "p",
+     "page": 26,
+     "text": "【要点】\"先减后增、最小值为中点\"→ 数组由降序段 + 升序段构成，两段各折半一次 O(logn)。易错：降序段的折半比较方向与升序相反；中点 n/2 属于哪一段要分清。"
+    },
+    {
+     "t": "h",
+     "lvl": 4,
+     "page": 26,
+     "text": "习题 2-7"
+    },
+    {
+     "t": "p",
+     "page": 26,
+     "text": "（13 分）定义距离 d = |x – y|，给定 2 个长度为 n 的升序数组 a、b，x 是数组 a 中的某个元素，y 是数组 b 中的某个元\n素。请设计一个尽可能高效的算法，计算并输出所有可能的的最小距离 d。例如 数组 a = {–16, –8, 5, 8, 13}，b ={-2, 0, \n2, 6, 10}，则最小距离为 1，相应的 x=5, y=6, d= |5 – 6|=1。\n（1）给出算法的基本设计思想。\n（2）根据设计思想，采用 C 或 C++语言描述算法，关键之处给出注释。\n（3）说明你所设计算法的时间复杂度和空间复杂度。\n\n\n\n\n暴力解\n\n优化解"
+    },
+    {
+     "t": "p",
+     "page": 26,
+     "text": "【解法1】暴力解：枚举\n\n（1）使用双指针 i, j 分别指向 a, b，同步遍历。每次移动指向较小元素的指针，才有可能获得更小的距离。\n（2）伪代码如下："
+    },
+    {
+     "t": "code",
+     "page": 26,
+     "text": "int ans(int a[], int b[], int n)\n{\n    int D_min = INT_MAX;                        // D_min初值为最大\n    for (int i = 0; i < n; i++)\n    for (int j = 0; j < n; j++)\n        D_min = min(D_min, abs(a[i] - b[j]));\n    return D_min;\n}"
+    },
+    {
+     "t": "p",
+     "page": 26,
+     "text": "（3）时间复杂度：O(n²)\n                  空间复杂度：O(1)"
+    },
+    {
+     "t": "p",
+     "page": 26,
+     "text": "【解法2】优化解：多指针法\n\n（1）使用双指针 i, j 分别指向 a, b，同步遍历。每次移动指向较小元素的指针，才有可能获得更小的距离。\n（2）伪代码如下："
+    },
+    {
+     "t": "code",
+     "page": 26,
+     "text": "int ans(int a[], int b[], int n)\n{\n    int D_min = INT_MAX;                            // D_min初值为最大\n    int i = 0, j = 0;\n    while (i<n && j<n)\n    {\n        D_min = min(D_min, abs(a[i] - b[j]));\n        if (a[i]<b[j]) i++;\n        else j++;\n    }\n    return D_min;\n}"
+    },
+    {
+     "t": "p",
+     "page": 26,
+     "text": "（3）时间复杂度：O(n)\n                   空间复杂度：O(1)"
+    },
+    {
+     "t": "p",
+     "page": 26,
+     "text": "【要点】两升序数组求最小距离，双指针同步向较大元素一侧推进 O(n)；暴力两两枚举 O(n²)。易错：每次只移动指向较小元素的指针，才有机会缩小差距。"
+    },
+    {
+     "t": "h",
+     "lvl": 4,
+     "page": 26,
+     "text": "习题 2-8"
+    },
+    {
+     "t": "p",
+     "page": 26,
+     "text": "（15 分）已知升序数组 A 含有 n 个非负整数，没有重复元素，设计一个时间上尽可能高效的算法求是否存在两个数和为 \nk(k>0)，如果存在则返回 1，不存在则返回 0。\n例：A={1, 2, 3, 7, 8, 11, 15}，k=18，则 7+11=18，返回 1。\n（1）给出算法的基本设计思想。\n（2）根据设计思想，采用 C、C++或 Java 语言描述算法，关键之处给出注释。\n（3）说明你所设计算法的时间复杂度和空间复杂度。\n\n\n\n\n暴力解\n\n优化解\n\n优化解\n\n优化解\n\n注意 A[i] + A[j] == k 时还需要保证 i 和 j 不相等，这个条件一定要注意。"
+    },
+    {
+     "t": "p",
+     "page": 26,
+     "text": "【解法1】暴力解：枚举\n\n（1）二重循环i和j扫描数组，当i和j不相等且A[i]+A[j]==k时返回1，如果扫描完都没找到则返回0。\n（2）伪代码如下："
+    },
+    {
+     "t": "code",
+     "page": 26,
+     "text": "int ans(int A[], int n, int k)\n{\n    for (int i=0; i<n; i++)\n        for (int j=0; j<n; j++)\n            if (i!=j && A[i]+A[j]==k) return 1;\n    return 0;\n}"
+    },
+    {
+     "t": "p",
+     "page": 26,
+     "text": "（3）时间复杂度：O(n²)\n                  空间复杂度：O(1)"
+    },
+    {
+     "t": "p",
+     "page": 26,
+     "text": "【解法2】优化解：折半查找\n\n（1）循环i遍历数组，如果A[i]<=k则在整个数组中折半查找k-A[i]，若折半查找能够找到k-A[i]则返回1。如果i遍历完整个\n链表都无法找到则返回0。\n（2）伪代码如下："
+    },
+    {
+     "t": "code",
+     "page": 26,
+     "text": "// 折半查找\nint B_Search(int A[], int L, int R, int x)\n{\n    int mid;\n    while (L <= R)\n    {\n        mid = (R + L) / 2;\n        if (A[mid] == x)\n            return mid;\n        else \n            if (x < A[mid]) R = mid - 1;\n            else L = mid + 1;\n    }\n    return -1;\n}\nint ans(int A[], int n, int k)\n{\n    for (int i = 0; i < n; i++)\n    {\n        int j = B_Search(A, 0, n-1, k-A[i]);\n        if (i != j) return 1;                       // 需要保证 i 和 j 不相等\n    }\n    return 0;\n}"
+    },
+    {
+     "t": "p",
+     "page": 26,
+     "text": "（3）时间复杂度：O(nlogn)\n               空间复杂度：O(1)"
+    },
+    {
+     "t": "p",
+     "page": 26,
+     "text": "【解法3】优化解：散列表\n\n（1）设置count数组表示某个数出现的次数（数组下标0~k），循环遍历数组A并更新count数组，遍历i访问A[i]，如果\nA[i]<=k则判断count[k-A[i]]已经>0说明之前k-A[i]已经出现过，说明A[i]和k-A[i]都已经找到，输出1。如果最终都没有找\n到，则输出0。\n（2）伪代码如下："
+    },
+    {
+     "t": "code",
+     "page": 26,
+     "text": "int ans(int A[], int n, int k)\n{\n    int count[k+1] = {0};                           // 散列表记录某个数出现的次数\n    for (int i = 0; i < n; i++)\n    {\n        if (A[i] > k) continue;\n        if (count[k-A[i]] > 0) return 1;            // 找到A[i]和k-A[i]\n        count[A[i]]++;\n    }\n    return 0;\n}"
+    },
+    {
+     "t": "p",
+     "page": 26,
+     "text": "（3）时间复杂度：O(n)\n                   空间复杂度：O(n)"
+    },
+    {
+     "t": "p",
+     "page": 26,
+     "text": "【解法4】优化解：多指针法\n\n（1）设置变量 i、j 存储数组下标，初始 i = 0，j = n-1，此前往后循环遍历 i，对于每个 i 从上次的 j 出发往左找直到 A[i] \n+ A[j] <= k，对于这次i的取值只可能是当前的 j 能满足 A[i] + A[j] 等于 k，若能够找到 A[i] + A[j] 等于 k 则返回 1，不断\n重复这个过程直到 i 和 j 相遇，如果一直找不到就返回 0。\n（2）伪代码如下："
+    },
+    {
+     "t": "code",
+     "page": 26,
+     "text": "int ans(int A[], int n, int k)\n{\n    int j = n-1;\n    for (int i = 0; i < n; i++)\n    {\n        while (i<j && A[i]+A[j]>k) j--;\n        if (i >= j) return 0;\n        if (A[i] + A[j] == k) return 1;\n    }\n}"
+    },
+    {
+     "t": "p",
+     "page": 26,
+     "text": "（3）时间复杂度：O(n)\n                   空间复杂度：O(1)"
+    },
+    {
+     "t": "p",
+     "page": 26,
+     "text": "【要点】升序两数之和，双指针一左一右夹逼 O(n) 最优；散列补数 O(n) 亦可；暴力 O(n²)。易错：必须保证 i≠j，否则会把同一元素用两次。"
+    },
+    {
+     "t": "h",
+     "lvl": 4,
+     "page": 26,
+     "text": "习题 2-9"
+    },
+    {
+     "t": "p",
+     "page": 26,
+     "text": "（13 分）已知升序数组（无重复元素）A、B 都含有 n 个整数，设计一个时间上尽可能高效的算法求新的数组 C 使得 C \n中只存在 A、B 中都包含的元素，输出数组 C。\n（1）给出算法的基本设计思想。\n（2）根据设计思想，采用 C、C++或 Java 语言描述算法，关键之处给出注释。\n（3）说明你所设计算法的时间复杂度和空间复杂度。\n\n\n\n\n暴力解\n\n优化解"
+    },
+    {
+     "t": "p",
+     "page": 26,
+     "text": "【解法1】暴力解：枚举法\n\n1）将数组A中的每个数和数组B中的每个数比较，如果相同就存入数组C，最后输出数组C。\n2）伪代码如下："
+    },
+    {
+     "t": "code",
+     "page": 26,
+     "text": "int ans(int A[], int B[], int n)\n{\n    int C[n];\n    int k = 0;\n    for (int i = 0; i < n; i++)\n        for (int j = 0; j < n; j++)\n            if (A[i] == B[j]) C[k++] = A[i];\n    输出数组 C\n}"
+    },
+    {
+     "t": "p",
+     "page": 26,
+     "text": "（3）时间复杂度：O(n²)\n                   空间复杂度：O(1)"
+    },
+    {
+     "t": "p",
+     "page": 26,
+     "text": "【解法2】优化解：多指针法\n\n（1）使用双指针 i, j 同步遍历 A, B。若 A[i] == B[j] 则为交集元素；否则移动指向较小元素的指针。\n（2）伪代码如下："
+    },
+    {
+     "t": "code",
+     "page": 26,
+     "text": "int ans(int A[], int B[], int n)\n{\n    int C[n];\n    int i = 0, j = 0, k = 0;                    // i、j作为遍历A、B的下标\n    while (i<n && j<n)                          // 直到有一个数组遍历完\n    {\n        if (A[i] == B[j])                       // 数组A和B中都存在的元素存入C中\n        {\n            C[k++] = A[i++];\n            j++;\n        }\n        if (A[i] < B[j]) i++;                   // A[i]更小，i指针后移\n        if (A[i] > B[j]) j++;                   // B[j]更小，j指针后移\n    }\n    输出数组C\n}"
+    },
+    {
+     "t": "p",
+     "page": 26,
+     "text": "（3）时间复杂度：O(n)\n                   空间复杂度：O(1)"
+    },
+    {
+     "t": "p",
+     "page": 26,
+     "text": "【要点】两升序数组求交集＝双指针同步扫描，相等则入 C、不等则移动指向较小者的指针，O(n)/O(1)。暴力两两比较 O(n²)。"
+    },
+    {
+     "t": "h",
+     "lvl": 4,
+     "page": 26,
+     "text": "习题 2-10"
+    },
+    {
+     "t": "p",
+     "page": 26,
+     "text": "（13 分）将一个数组最开始的若干元素搬到数组的末尾，称之为数组的旋转。已知数组 A 为某个有序数组旋转后的结果\n（无重复值），设计一个时间上尽可能高效的算法求该旋转数组的最小元素。\n例：数组 A = {3, 4, 5, 6, 1, 2} 为有序数组 {1, 2, 3, 4, 5, 6} 的一个旋转数组，该数组的最小值为 1。\n（1）给出算法的基本设计思想。\n（2）根据设计思想，采用 C、C++或 Java 语言描述算法，关键之处给出注释。\n（3）说明你所设计算法的时间复杂度和空间复杂度。\n\n\n\n\n暴力解\n\n暴力解\n\n优化解"
+    },
+    {
+     "t": "p",
+     "page": 26,
+     "text": "【解法1】暴力解：快速排序\n\n1）对数组A快速排序然后输出最小值A[0]。\n2）伪代码如下："
+    },
+    {
+     "t": "code",
+     "page": 26,
+     "text": "// 快速排序\nvoid Qsort(int A[], int L, int R)\n{\n    if (L >= R) return;                         // 区间内元素个数为 0 或 1，自然有序，递归"
+    },
+    {
+     "t": "p",
+     "page": 26,
+     "text": "终止"
+    },
+    {
+     "t": "code",
+     "page": 26,
+     "text": "    int i = L, j = R;\n    int pivot = A[L];                           // 选取区间第一个元素作为基准\n    // 不断交换左边比 pivot 大的数和右边比 pivot 小的数\n    while (i < j)\n    {\n        while (i < j && A[j] >= pivot) j--;     // 从右向左找第一个小于 pivot 的数\n        while (i < j && A[i] <= pivot) i++;     // 从左向右找第一个大于 pivot 的数\n        if (i < j) swap(A[i], A[j]);\n    }\n    // 将基准值 A[L] 与 A[i] 交换\n    swap(A[L], A[i]);\n    // 递归处理左右两个子区间\n    Qsort(A, L, i - 1);\n    Qsort(A, i + 1, R);\n}\nint ans(int A[], int n)\n{\n    Qsort(A, 0, n-1);\n    return A[0];\n}"
+    },
+    {
+     "t": "p",
+     "page": 26,
+     "text": "（3）时间复杂度：O(nlogn)\n               空间复杂度：O(logn)"
+    },
+    {
+     "t": "p",
+     "page": 26,
+     "text": "【解法2】暴力解：枚举\n\n（1）遍历一趟数组，依次判断每个元素是否比当前已存在的最小值A_min更小，如果是则更新当前最小值。遍历完数组之\n后输出A_min。\n（2）伪代码如下："
+    },
+    {
+     "t": "code",
+     "page": 26,
+     "text": "int ans(int A[], int n)\n{\n    int A_min = A[0];\n    for (int i = 1; i < n; i++)\n        A_min = min(A[i], A_min);\n    return A_min;\n}"
+    },
+    {
+     "t": "p",
+     "page": 26,
+     "text": "（3）时间复杂度：O(n)\n                   空间复杂度：O(1)"
+    },
+    {
+     "t": "p",
+     "page": 26,
+     "text": "【解法3】优化解：折半查找\n\n（1）对数组进行折半查找，如果L==R或者A[mid]比A[mid-1]小那就说明已经找到最小值所在，返回A[mid]。\n每次二分，判断 mid 所在区间是否包含最小值。由于数组整体是旋转有序数组：\n若 A[mid] <= A[R]，说明右半部分有序，最小值一定在左半部分（含 mid）。\n若 A[mid] > A[R]，说明最小值一定在右半部分（不含 mid）。\n（2）伪代码如下："
+    },
+    {
+     "t": "code",
+     "page": 26,
+     "text": "int B_Search(int A[], int L, int R)\n{\n    int mid;\n    while (L < R)\n    {                                           // 如果L>R则退出循环\n        mid = (L+R)/2;                          // mid取中间数，向下取整\n        if (A[mid] <= A[R]) R = mid;            // 取左一半\n        else L = mid + 1;                       // 取右一半\n    }\n    return L;\n}\nint ans(int A[], int n)\n{\n    int i = B_Search(A, 0, n-1);\n    return A[i];\n}"
+    },
+    {
+     "t": "p",
+     "page": 26,
+     "text": "（3）时间复杂度：O(logn)\n                   空间复杂度：O(1)\n因为本题比较元素不是要查找到 x 的位置，而是根据某一种条件来缩小区间，所以用到的是折半查找的写法 2。"
+    },
+    {
+     "t": "p",
+     "page": 26,
+     "text": "【要点】旋转有序数组找最小，折半 O(logn)：A[mid]≤A[R] 说明右半有序、最小值在左半（含 mid）；否则在右半。易错：终止条件 L<R 且返回 A[L]，不是 L<=R。"
+    },
+    {
+     "t": "h",
+     "lvl": 4,
+     "page": 26,
+     "text": "习题 2-11"
+    },
+    {
+     "t": "p",
+     "page": 26,
+     "text": "（15 分）已知一个整数升序序列 A = {a0, a1,…, an-1}，其中 0 ≤ ai < n（0 ≤ i < n）。连续子序列是从原序列中选取的一\n段连续的元素构成的序列（至少包含一个元素），如 {a0, a1}、{a0} 都是连续子序列。设计一个在时间上尽可能高效的算\n法，输出元素之和 <= k 的连续子序列个数。\n例：A = {1, 2, 3, 4, 5}，n = 5，k = 6，则符合要求的连续子序列为 {1}、{2}、{3}、{4}、{5}、{1, 2}、{2, 3}、{1, 2, 3}，\n共有 8 个，返回 8。\n（1）给出算法的基本设计思想。\n（2）根据设计思想，采用 C、C++或 Java 语言描述算法，关键之处给出注释。\n（3）说明你所设计算法的时间复杂度和空间复杂度。\n\n\n\n\n暴力解\n\n优化解"
+    },
+    {
+     "t": "p",
+     "page": 26,
+     "text": "【解法1】暴力解：枚举\n\n（1）两层循环枚举，外层 i 枚举连续子序列的左边界，内层 j 枚举右边界，判断连续子序列 A[i~j] 是否满足元素之和 <= \nk（我们可以预先设置一个数组 S，S[i+1] = A[0] + A[1] + … + A[i]，只需要判断 S[j+1] - S[i] 是否 <=k 即可），如果是\n则计数器 count 加 1，最后输出 count。\n（2）伪代码如下："
+    },
+    {
+     "t": "code",
+     "page": 26,
+     "text": "int ans(int A[], int n, int k)\n{\n    int count = 0;\n    int S[n + 1] = {0};\n    for (int i = 0; i < n; i++) S[i + 1] = S[i] + A[i];\n    for (int i = 0; i < n; i++)\n        for (int j = i; j < n; j++)\n            if (S[j + 1] - S[i] <= k) count++;\n    return count;\n}"
+    },
+    {
+     "t": "p",
+     "page": 26,
+     "text": "（3）时间复杂度：O(n³)\n                   空间复杂度：O(1)"
+    },
+    {
+     "t": "p",
+     "page": 26,
+     "text": "【解法2】优化解：多指针法\n\n（1）用指针 i, j 维护一个窗口，其和 current_sum <= k。固定左端点 i，向右移动右端点 j 直到窗口和将要超过 k。此\n时，以 i 为起点的所有合法子序列有 j - i + 1 个。然后将 i 右移一位，继续该过程。\n（2）伪代码如下："
+    },
+    {
+     "t": "code",
+     "page": 26,
+     "text": "int ans(int A[], int n, int k)\n{\n    int count = 0;\n    int sum = 0;\n    int i = 0; // 窗口左边界\n    for (int j = 0; j < n; j++) // j 是窗口右边界\n    {\n        sum += A[j];\n        while (sum > k)\n        {\n            sum -= A[i];\n            i++;\n        }\n        count += (j - i + 1);\n    }\n    return count;\n}"
+    },
+    {
+     "t": "p",
+     "page": 26,
+     "text": "（3）时间复杂度：O(n)\n                   空间复杂度：O(1)"
+    },
+    {
+     "t": "p",
+     "page": 26,
+     "text": "【要点】升序且非负，用滑动窗口（双指针）统计和≤k 的连续子段数，O(n)。暴力枚举起点终点再求和 O(n³)。易错：以每个右端点 j 统计新增子段数，避免重复计数。"
+    },
+    {
+     "t": "h",
+     "lvl": 4,
+     "page": 26,
+     "text": "习题 2-12"
+    },
+    {
+     "t": "p",
+     "page": 26,
+     "text": "（13 分）已知两个非负整数序列 A = {a0, a1,…, an-1}、B = {b0, b1,…, bn-1}，求出有多少个数对 {ai, bj} 使得 ai+bj <= \n5n，设计一个在时间上尽可能高效的算法，有多少个这样的数对。\n例：A = <2, 10, 8>，B = <8, 12, 1>，n = 3，<2, 8>、<2, 12>、<2, 1>、<10, 1>、<8, 1> 共满足要求的数对，返回 5。\n（1）给出算法的基本设计思想。\n（2）根据设计思想，采用 C、C++或 Java 语言描述算法，关键之处给出注释。\n（3）说明你所设计算法的时间复杂度和空间复杂度。\n\n\n\n\n暴力解\n\n暴力解"
+    },
+    {
+     "t": "p",
+     "page": 26,
+     "text": "【解法1】暴力解：枚举\n\n（1）两层循环 i 和 j 遍历数组（保证 i < j），如果 A[i] + B[j] <= 5n 则计数器 t+1，遍历完后返回 t。\n（2）伪代码如下："
+    },
+    {
+     "t": "code",
+     "page": 26,
+     "text": "int ans(int A[], int B[], int n)\n{\n    int t = 0;\n    for (int i = 0; i < n; i++)\n        for (int j = 0; j < n; j++)\n            if (A[i] + B[j] <= 5 * n) t++;\n    return t;\n}"
+    },
+    {
+     "t": "p",
+     "page": 26,
+     "text": "（3）时间复杂度：O(n²)\n                  空间复杂度：O(1)"
+    },
+    {
+     "t": "p",
+     "page": 26,
+     "text": "【解法2】优化解：散列表\n\n（1）使用 count 数组保存A数组中每个数出现的次数，count[i] 表示i出现的次数，循环统计完 count 后计算出数组 S，\nS[i] 表示小于等于 i 的元素有多少个。然后循环扫描 B 数组看 <= 5n - B[j] 的数有多少个，加到 sum 中，循环完后返回 \nsum。\n（2）伪代码如下："
+    },
+    {
+     "t": "code",
+     "page": 26,
+     "text": "int ans(int A[], int B[], int n)\n{\n    int pair_count = 0;\n    int count[5*n+1], S[5*n+1];                 // S[i]表示≤i的数有多少个\n    for (int i = 0; i <= 5*n; i++)\n        count[i] = 0;                               // 初始化count数组\n    for (int i = 0; i < n; i++)\n        if (A[i] <= 5*n)\n    count[A[i]]++;\n    S[0] = count[0];\n    for (int i = 1; i <= 5*n; i++)\n        S[i] = S[i-1] + count[i];                   // 统计S数组\n    for (int j = 0; j < n; j++)\n        if (B[j] <= 5*n)\n            pair_count = pair_count + S[5*n-B[j]];\n    return pair_count;\n}"
+    },
+    {
+     "t": "p",
+     "page": 26,
+     "text": "（3）时间复杂度：O(n)\n                   空间复杂度：O(n)"
+    },
+    {
+     "t": "p",
+     "page": 26,
+     "text": "【要点】值域 ≤5n 是散列 + 前缀和信号：count 统计 A 中各数频次，S[i] 前缀和，对 B[j] 直接查 S[5n−B[j]]，O(n)/O(n)。暴力数对 O(n²)。"
+    },
+    {
+     "t": "h",
+     "lvl": 4,
+     "page": 26,
+     "text": "习题 2-13"
+    },
+    {
+     "t": "p",
+     "page": 26,
+     "text": "（13 分）已知数组 A 中有 n 个非负元素，每个元素 A[i] < 2n。请设计一个时间上尽可能高效的算法，求出数组 A 中第 k \n小的元素。\n例：A = {1, 2, 1, 2, 3, 3}，n = 6，k = 3，按照升序得到 {1, 1, 2, 2, 3, 3}，所以第 k 小的元素是 2（第 3、4 大元素都是 \n2），输出 2。\n（1）给出算法的基本设计思想。\n（2）根据设计思想，采用 C、C++或 Java 语言描述算法，关键之处给出注释。\n（3）说明你所设计算法的时间复杂度和空间复杂度。\n\n\n\n\n暴力解\n\n优化解"
+    },
+    {
+     "t": "p",
+     "page": 26,
+     "text": "【解法1】暴力解：快速排序\n\n（1）对数组快速排序，然后输出 A[k-1]。\n（2）伪代码如下："
+    },
+    {
+     "t": "code",
+     "page": 26,
+     "text": "// 快速排序\nvoid Qsort(int A[], int L, int R)\n{\n    if (L >= R) return;                         // 区间内元素个数为 0 或 1，自然有序，递归"
+    },
+    {
+     "t": "p",
+     "page": 26,
+     "text": "终止"
+    },
+    {
+     "t": "code",
+     "page": 26,
+     "text": "    int i = L, j = R;\n    int pivot = A[L];                           // 选取区间第一个元素作为基准\n    // 不断交换左边比 pivot 大的数和右边比 pivot 小的数\n    while (i < j)\n    {\n        while (i < j && A[j] >= pivot) j--;     // 从右向左找第一个小于 pivot 的数\n        while (i < j && A[i] <= pivot) i++;     // 从左向右找第一个大于 pivot 的数\n        if (i < j) swap(A[i], A[j]);\n    }\n    // 将基准值 A[L] 与 A[i] 交换\n    swap(A[L], A[i]);\n    // 递归处理左右两个子区间\n    Qsort(A, L, i - 1);\n    Qsort(A, i + 1, R);\n}\nint ans(int A[], int n, int k)\n{\n    Qsort(A, 0, n-1);\n    return A[k-1];\n}"
+    },
+    {
+     "t": "p",
+     "page": 26,
+     "text": "（3）快排选择枢值时会加上优化不会退化成最坏情况，代码中省略优化部分。\n时间复杂度：O(nlogn)\n                   空间复杂度：O(logn)"
+    },
+    {
+     "t": "p",
+     "page": 26,
+     "text": "【解法2】暴力解：散列表\n\n（1）用 count 数组保存每个元素出现的次数，count[i] 表示 i 出现的次数。统计完后再从 0 开始扫描一遍 count 数组，k \n减去 count[i]，如果 k<=0 了则输出 i。\n（2）伪代码如下："
+    },
+    {
+     "t": "code",
+     "page": 26,
+     "text": "int ans(int A[], int n, int k)\n{\n    int count[2*n];\n    for (int i = 0; i < 2*n; i++) count[i]=0;           // 初始化count数组\n    for (int i = 0; i < n; i++) count[A[i]]++;\n    for (int i = 0; i < 2*n; i++)\n    {\n        k = k - count[i];\n        if (k <= 0) return i;\n    }\n}"
+    },
+    {
+     "t": "p",
+     "page": 26,
+     "text": "（3）时间复杂度：O(n)\n                   空间复杂度：O(n)"
+    },
+    {
+     "t": "p",
+     "page": 26,
+     "text": "【要点】A[i]<2n 值域受限，散列 count 扫描累加找第 k 小，O(n)/O(n)；快排 O(nlogn) 是暴力。易错：count 下标要偏移 n 以容纳负数。"
+    },
+    {
+     "t": "h",
+     "lvl": 4,
+     "page": 26,
+     "text": "习题 2-14"
+    },
+    {
+     "t": "p",
+     "page": 26,
+     "text": "（13 分）已知数组 A 中有 n 个元素（可能重复），每个元素 2n ≤ A[i] < 3n。请设计一个尽可能高效的算法，从小到大输\n出 A 数组中的元素（重复元素只输出一次）。\n例：A = {13, 17, 16, 14, 13, 13}，n = 6，出现的元素是 13、17、16、14，所以从小到大依次输出：13、14、16、17。\n（1）给出算法的基本设计思想。\n（2）根据设计思想，采用 C、C++或 Java 语言描述算法，关键之处给出注释。\n（3）说明你所设计算法的时间复杂度和空间复杂度。\n\n\n\n\n暴力解\n\n优化解"
+    },
+    {
+     "t": "p",
+     "page": 26,
+     "text": "【解法1】暴力解：快速排序\n\n（1）对数组快速排序，然后从前往后遍历，只输出和前一个元素不一样的元素，这样就能够保证每个元素只输出一次。\n（2）伪代码如下："
+    },
+    {
+     "t": "code",
+     "page": 26,
+     "text": "// 快速排序\nvoid Qsort(int A[], int L, int R)\n{\n    if (L >= R) return;                         // 区间内元素个数为 0 或 1，自然有序，递归"
+    },
+    {
+     "t": "p",
+     "page": 26,
+     "text": "终止"
+    },
+    {
+     "t": "code",
+     "page": 26,
+     "text": "    int i = L, j = R;\n    int pivot = A[L];                           // 选取区间第一个元素作为基准\n    // 不断交换左边比 pivot 大的数和右边比 pivot 小的数\n    while (i < j)\n    {\n        while (i < j && A[j] >= pivot) j--;     // 从右向左找第一个小于 pivot 的数\n        while (i < j && A[i] <= pivot) i++;     // 从左向右找第一个大于 pivot 的数\n        if (i < j) swap(A[i], A[j]);\n    }\n    // 将基准值 A[L] 与 A[i] 交换\n    swap(A[L], A[i]);\n    // 递归处理左右两个子区间\n    Qsort(A, L, i - 1);\n    Qsort(A, i + 1, R);\n}\nvoid ans(int A[], int n)\n{\n    Qsort(A, 0, n-1);\n    for (int i = 0; i < n; i++)\n        if (i == 0 || A[i] != A[i-1])           // A[i]这个元素第一次出现则输出\n            printf(\"%d \", A[i]);\n}"
+    },
+    {
+     "t": "p",
+     "page": 26,
+     "text": "（3）时间复杂度：O(nlogn)\n               空间复杂度：O(logn)"
+    },
+    {
+     "t": "p",
+     "page": 26,
+     "text": "【解法2】优化解：散列表\n\n（1）count数组表示某个元素是否出现，count[x]表示x+2n出现的次数（0≤x<2n），遍历A数组统计每个元素出现的次\n数，即count[A[i]+2n]++。遍历完后依次扫描count数组判断有哪些元素出现过，从小到大输出这些元素。\n（2）伪代码如下："
+    },
+    {
+     "t": "code",
+     "page": 26,
+     "text": "void ans(int A[], int n)\n{\n    int count[n] = {0};\n    for (int i = 0; i < n; i++)\n        count[A[i]-2*n]++;                      // 统计 A 中每个元素出现次数\n    for (int i = 0; i < n; i++)\n        if (count[i] > 0)\n    printf(\"%d\", i+2*n);                        // 若 count[i]>0 说明 i+2n 出现过\n}"
+    },
+    {
+     "t": "p",
+     "page": 26,
+     "text": "（3）时间复杂度：O(n)\n                   空间复杂度：O(n)"
+    },
+    {
+     "t": "p",
+     "page": 26,
+     "text": "【要点】2n≤A[i]<3n 值域恰为 n 个连续整数，散列 count[A[i]−2n] 去重后升序输出，O(n)/O(n)；快排 O(nlogn) 亦可。"
+    },
+    {
+     "t": "h",
+     "lvl": 4,
+     "page": 26,
+     "text": "习题 2-15"
+    },
+    {
+     "t": "p",
+     "page": 26,
+     "text": "（15 分）已知一个整数序列 A = (a0, a1,…, an-1)，其中 0 ≤ ai < n（0 ≤ i < n）。从数组中选择一些数，要求选择的数中\n任意两数差的绝对值 <= k。设计一个在时间上尽可能高效的算法输出最多可能选择的元素个数。要求：\n（1）给出算法的基本设计思想。\n（2）根据设计思想，采用 C、C++或 Java 语言描述算法，关键之处给出注释。\n（3）说明你所设计算法的时间复杂度和空间复杂度。\n\n\n\n\n暴力解\n\n优化解\n\n优化解"
+    },
+    {
+     "t": "p",
+     "page": 26,
+     "text": "【解法1】暴力解：枚举，枚举最小元素\n\n（1）假设我们选择的数中最小的那个为A[i]，那么我们可以选择的数范围就是A[i]~ A[i]+k，只要确定了A[i]再访问一遍数\n组就能够算出有多少个可选元素m，所以使用两层循环，外层i遍历数组，内层j再遍历一次整个数组判断可选元素个数，选\n择最多可能的可选元素，输出m。\n（2）伪代码如下："
+    },
+    {
+     "t": "code",
+     "page": 26,
+     "text": "int ans(int A[], int n, int k)\n{\n    int m;                                      // m是本次遍历选择元素数\n    int m_max = 0;                              // m_max初值为0\n    for (int i = 0; i < n; i++){                // A[i]为本次枚举最小元素\n        m=0;                                    // 每次枚举时都需要清空m\n        for (int j = 0; j < n; j++)\n            if (A[j]>=A[i] && A[j]<=A[i]+k)\n                m++;                            // A[j]处于选择范围则m++\n        m_max = max(m_max, m);                  // 如果m大则更新m_max\n    }\n    return m_max;                               // 输出最大m值\n}   "
+    },
+    {
+     "t": "p",
+     "page": 26,
+     "text": "（3）时间复杂度：O(n²)\n                  空间复杂度：O(1)"
+    },
+    {
+     "t": "p",
+     "page": 26,
+     "text": "【解法2】优化解：快速排序，然后数组指针后移\n\n（1）先快速排序将A数组变成升序，设置数组指针i和j（初始为0），枚举i从0…n-1，j从上一轮i的j开始往后移动，如果\nA[j+1]<=A[i]+k说明A[j+1]仍然处于A[i]…A[i]+k这个范围，此时j后移，直到j移动到最后一个元素说明已经不会有更大的\nm=j-i+1。\n（2）伪代码如下："
+    },
+    {
+     "t": "code",
+     "page": 26,
+     "text": "// 快速排序\nvoid Qsort(int A[], int L, int R)\n{\n    if (L >= R) return;                         // 区间内元素个数为 0 或 1，自然有序，递归"
+    },
+    {
+     "t": "p",
+     "page": 26,
+     "text": "终止"
+    },
+    {
+     "t": "code",
+     "page": 26,
+     "text": "    int i = L, j = R;\n    int pivot = A[L];                           // 选取区间第一个元素作为基准\n    // 不断交换左边比 pivot 大的数和右边比 pivot 小的数\n    while (i < j)\n    {\n        while (i < j && A[j] >= pivot) j--;     // 从右向左找第一个小于 pivot 的数\n        while (i < j && A[i] <= pivot) i++;     // 从左向右找第一个大于 pivot 的数\n        if (i < j) swap(A[i], A[j]);\n    }\n    // 将基准值 A[L] 与 A[i] 交换\n    swap(A[L], A[i]);\n    // 递归处理左右两个子区间\n    Qsort(A, L, i - 1);\n    Qsort(A, i + 1, R);\n}\nint ans(int A[], int n, int k)\n{\n    int m;                                      // m是本次遍历选择元素数\n    int m_max = 0;                              // m_max初值为0\n    int i = 0, j = 0;                           // A[i~j]是选择的元素\n    Qsort(A, 0, n-1);                           // 快速排序\n    for (i = 0; i < n; i++){\n        while (j+1<n && A[j+1]<=A[i]+k)\n            j++;                                // j+1也在范围内，j后移\n        m = j-i+1;                              // 求出m\n        m_max = max(m_max, m);                  // 如果m大则更新m_max\n        if (j == n-1) break;                    // j指到最后一个元素，不会有更大的m\n    }\n    return m_max;                               // 输出最大m值\n}"
+    },
+    {
+     "t": "p",
+     "page": 26,
+     "text": "（3）时间复杂度：O(nlogn)\n               空间复杂度：O(logn)\n（快排的时间复杂度为\n，指针后移的时间复杂度为\n，所以总时间复杂度是\n。）"
+    },
+    {
+     "t": "p",
+     "page": 26,
+     "text": "【解法3】优化解：散列表\n\n（1）数组中每个元素大小都在 0…n-1，可以使用数组 B[n] 表示每个值出现的次数，扫描一次整个数组统计每个数出现\n的次数，然后 R 从 0 扫描到 n-1，维持一个队列，队头 L，队尾 R，保证这个队列长度不超过 k，m 表示队列中元素出现\n次数的总和，此时可取数的范围就是 [L…R]，一个新元素 R 入队后（m += B[R]），如果队列长度超过 k 了则将 L 出队\n（m -= B[L]），统计最大的 m 即最大队列中元素出现的次数和。\n（2）伪代码如下："
+    },
+    {
+     "t": "code",
+     "page": 26,
+     "text": "int ans(int A[], int n, int k)\n{\n    int m = 0;                                  // m 是本次取值范围为 L~R 选择元素数\n    int m_max = 0;                              // m_max 初值为 0\n    int B[maxn];\n    memset(B, 0, sizeof(B));\n    for (int i = 0; i < n; i++) B[A[i]]++;      // A[i]出现次数+1\n    int L = 0, R = 0;\n    for (R = 0; R < n; R++)\n    {\n        m += B[R];                              // m 加上 B[R]\n        if (R-L > k)\n        {                                       // 如果范围差大于 k 则 L 右移\n            m -= B[L];                          // 此时范围是[L+1,R]，m 减去 B[L]\n            L++;\n        }\n        m_max = max(m_max, m);                  // 如果 m 大则更新 m_max\n    }\n    return m_max;                               // 输出最大m值\n}"
+    },
+    {
+     "t": "p",
+     "page": 26,
+     "text": "（3）时间复杂度：O(n)\n                   空间复杂度：O(n)"
+    },
+    {
+     "t": "p",
+     "page": 26,
+     "text": "【要点】\"任选若干数两两差≤k，求最多个数\"＝在值域上找长度 k 的窗口，使落入窗口的元素最多。散列 + 滑动窗口 O(n)/O(n)。暴力枚举最小元素 O(n²)。"
+    },
+    {
+     "t": "h",
+     "lvl": 4,
+     "page": 26,
+     "text": "习题 2-16"
+    },
+    {
+     "t": "p",
+     "page": 26,
+     "text": "（15 分）在数组中，某个数字减去它右边的数字得到一个数对之差。求所有数对之差的最大值。例如，在数组 {2, 4, 1, \n16, 7, 5, 11, 9} 中，数对之差的最大值是 11，是 16 减去 5 的结果。设计一个在时间上尽可能高效的算法输出所有数对之\n差的最大值。\n（1）给出算法的基本设计思想。\n（2）根据设计思想，采用 C 或 C++语言描述算法，关键之处给出注释。\n（3）说明你所设计算法的时间和空间复杂度。\n\n\n\n\n暴力解\n\n优化解"
+    },
+    {
+     "t": "p",
+     "page": 26,
+     "text": "【解法1】暴力解：枚举，枚举数对中的两个元素\n\n（1）使用两层循环，外层i遍历数组，内层j再从i+1开始遍历一次整个数组（默认i<j），A[i]是数对中的前一个元素，A[j]\n即是数对中的后一个元素，求出m=A[i]和A[j]之差的绝对值，输出最大的m。\n（2）伪代码如下："
+    },
+    {
+     "t": "code",
+     "page": 26,
+     "text": "int ans(int A[], int n)\n{\n    int m;                                      // m 是数对之差的绝对值\n    int m_max = INT_MIN;                        // m_max 初值为最小 int\n    for (int i = 0; i < n-1; i++)               // 枚举前一个元素\n        for (int j = i+1; j < n; j++)           // 枚举后一个元素\n        {\n            m = A[i] - A[j];                    // A[i] 和 A[j] 之差\n            m_max = max(m_max, m);              // 如果 m 大则更新 m_max\n        }\n    return m_max;                               // 输出最大 m 值\n}"
+    },
+    {
+     "t": "p",
+     "page": 26,
+     "text": "（3）时间复杂度：O(n²)\n                  空间复杂度：O(1)"
+    },
+    {
+     "t": "p",
+     "page": 26,
+     "text": "【解法2】优化解：预处理，保存 i 之前的最大元素\n\n（1）j 遍历一遍数组，t 保存 A[0~j-1] 的最大元素，相当于枚举 j 作为数对后一个元素，而 t 作为数对第一个元素，数对\n差为 m = t-A[j]，保存最大数对差 m_max。\n（2）伪代码如下："
+    },
+    {
+     "t": "code",
+     "page": 26,
+     "text": "int ans(int A[], int n)\n{\n    int m_max = INT_MIN;                        // m_max初值为最小int\n    int m;\n    // 预处理,数组B保存最大值\n    int B[n];\n    B[0] = A[0];\n    for (int i = 1; i < n; i++)                 // 预处理\n        B[i] = max(A[i], B[i-1]);\n    for (int i = 1; i<n; i++)\n        m_max = max(m_max, B[i-1]-A[i]);        // 如果B[i]-A[i]更大则更新m_max\n    return m_max;                               // 输出最大m值\n}"
+    },
+    {
+     "t": "p",
+     "page": 26,
+     "text": "进一步优化可以发现只需要维护一个最大值变量，无需额外数组，空间复杂度可以降到 \n："
+    },
+    {
+     "t": "code",
+     "page": 26,
+     "text": "int ans(int A[], int n)\n{\n    int m_max = INT_MIN;                        // m_max 初值为最小 int\n    int m;\n    int t = A[0];                               // t 来保存 A[i] 之前的最大值，初值为 \nA[0]\n    for (int j = 1; j < n; j++)                 // 后一个元素下标从 1 开始\n    {\n        m = t - A[j];\n        m_max = max(m_max, m);                  // 如果 m 大则更新 m_max\n        t=max(t, A[j]);                         // 如果 A[j] 大则更新 t\n    }\n    return m_max;                               // 输出最大 m 值\n}"
+    },
+    {
+     "t": "p",
+     "page": 26,
+     "text": "（3）时间复杂度：O(n)\n                   空间复杂度：O(1)\n（这里保存状态只用了一个变量，所以空间复杂度仍然是O(1)。）"
+    },
+    {
+     "t": "p",
+     "page": 26,
+     "text": "【要点】\"i<j 时 A[i]−A[j] 最大\"→ 边扫边维护前缀最大值 t，一趟 O(n)/O(1)；预处理 max 数组亦 O(n) 但空间 O(n)。暴力枚举数对 O(n²)。"
+    },
+    {
+     "t": "h",
+     "lvl": 4,
+     "page": 26,
+     "text": "习题 2-17"
+    },
+    {
+     "t": "p",
+     "page": 26,
+     "text": "（15 分）已知一个整数升序序列 A = (a0, a1,…, an-1)。设计一个尽可能高效的算法返回整数 x 出现的次数。函数原型\n为：int countOccurrences(int A[], int n, int x)。\n（1）给出算法的基本设计思想。\n（2）根据设计思想，采用 C 语言描述算法，关键之处给出注释。\n（3）说明你所设计算法的时间复杂度和空间复杂度。\n\n\n\n\n暴力解\n\n优化解"
+    },
+    {
+     "t": "p",
+     "page": 26,
+     "text": "【解法1】暴力解：枚举，枚举所有元素，判断是否等于 x\n\n（1）从头到尾完整地遍历一次数组 A。在遍历的过程中，设置一个计数器，每当遇到一个值等于目标整数 x 的元素时，\n就将计数器加一。遍历结束后，计数器的值就是 x 在数组中出现的总次数。\n（2）C语言算法描述"
+    },
+    {
+     "t": "code",
+     "page": 26,
+     "text": "int countOccurrences(int A[], int n, int x) \n{\n    int count = 0;                          // 初始化计数器\n    // 枚举，遍历整个数组 A\n    for (int i = 0; i < n; i++)\n    {\n        // 如果当前元素等于 x，计数器加一\n        if (A[i] == x) count++;\n    }\n    return count; // 返回最终计数值\n}"
+    },
+    {
+     "t": "p",
+     "page": 26,
+     "text": "（3）时间复杂度：O(n)\n空间复杂度：O(1)"
+    },
+    {
+     "t": "p",
+     "page": 26,
+     "text": "【解法2】优化解：折半查找，\n\n（1）如果数组 A 是有序的，我们可以利用二分查找来快速定位元素。这个方法的思想是：\n1. 定位左边界：首先，折半查找第一个大于或等于 x 的元素下标，记为 left。这确定了 x 首次出现的位置。\n2. 有效性判断：检查 A[left] 是否等于 x。如果不等，说明数组中根本不存在 x，直接返回 0。\n3. 定位右边界：接着，再次折半查找第一个大于或等于 x+1 的元素下标，记为 right。这个下标需要进行一次调整来精\n确定位最后一个 x 的位置：\n如果 A[right] 的值大于 x（即查找成功），那么最后一个 x 实际在 right 的前一个位置，因此我们将 right 减\n一。\n如果 A[right] 的值等于 x（即你查找失败，这只在 x 是数组末尾元素时发生），那么 right 本身就已经是最后一\n个 x 的位置，无需变动。\n4. 计算次数：此时，left 和 right 已分别指向第一个和最后一个 x 的下标。因此，x 出现的总次数就是 right - left + 1。\n（2）"
+    },
+    {
+     "t": "code",
+     "page": 26,
+     "text": "// 折半查找模板二：查找第一个大于或等于 x 的元素的下标\nint B_Search(int A[], int L, int R, int x)\n{\n    int mid;\n    while (L < R)\n    {\n        mid = (L + R) / 2;\n        if (A[mid] >= x) R = mid;\n        else L = mid + 1; \n    }\n    return L;\n}\nint countOccurrences(int A[], int n, int x) {\n    // 1.查找最左侧的 x 下标\n    int left = B_Search(A, 0, n-1, x);"
+    },
+    {
+     "t": "p",
+     "page": 26,
+     "text": "【要点】升序数组统计 x 次数，两次折半分别定位左边界（第一个≥x）和右边界（第一个>x 或末位），O(logn)/O(1)。暴力顺序扫描 O(n)。易错：右边界查找失败时的下标调整。"
     }
    ]
   },
@@ -961,6 +1949,287 @@
      "t": "code",
      "text": "// 逆置操作\nListNode* Head_Insert(ListNode* L, ListNode* p)\n{\n    ListNode* temp = p->next;\n    p->next = L->next;\n    L->next = p;\n    return temp;                                // 返回原来p的下一个元素\n}\nvoid Reverse(ListNode* L)                       // 主代码段\n{\n    ListNode* p = L->next;\n    L->next = NULL;\n    while (p != NULL)\n        p = Head_Insert(L, p);                      // 更新p，指向下一个待处理结点\n}",
      "page": 82
+    },
+    {
+     "t": "h",
+     "lvl": 3,
+     "page": 86,
+     "text": "3.8 章节习题 · 解析与答案"
+    },
+    {
+     "t": "h",
+     "lvl": 4,
+     "page": 86,
+     "text": "习题 3-1"
+    },
+    {
+     "t": "p",
+     "page": 86,
+     "text": "（13分）已知两个长度分别为m和n带头结点的升序链表L1和L2，若将它们合并为一个长度为m + n的升序链表。请设计\n一个时间和空间上尽可能高效的算法，返回合并后的带头结点的升序序链表，其头结点为 L3。\n结点的结构定义如下：\n要求：\n（1）给出算法的基本设计思想。\n（2）根据设计思想，采用C或C++语言描述算法，关键之处给出注释。\n（3）说明你所设计算法的时间复杂度和空间复杂度。\n\n\n\n\n暴力解\n\n优化解"
+    },
+    {
+     "t": "code",
+     "page": 86,
+     "text": "typedef struct ListNode {\n    int val;\n    struct ListNode* next;\n} ListNode;"
+    },
+    {
+     "t": "p",
+     "page": 86,
+     "text": "【解法1】枚举法\n\n（1）枚举L2中的每个结点，将其插入到L1中正确的位置，始终保持L1的升序特性。每次插入时从L1头部开始线性查找插\n入位置。\n（2）代码如下："
+    },
+    {
+     "t": "code",
+     "page": 86,
+     "text": "// 查找并插入p\nvoid Find_Insert(ListNode *pre, ListNode *p)\n{\n    while (pre->next!=NULL && pre->next->val<p->val)    // 查找插入位置\n        pre=pre->next;\n    p->next=pre->next;\n    pre->next=p;                                        // 将p插入到pre之后\n}\nListNode* ans(ListNode *L1, ListNode *L2){\n    ListNode* p=L2->next;                               // L2跳过头结点\n    while (p!=NULL){\n        ListNode* temp=p->next;                         // temp暂存下一个结点\n        Find_Insert(L1, p);\n        p=temp;\n    }\n    return L1;\n}"
+    },
+    {
+     "t": "p",
+     "page": 86,
+     "text": "（3）时间复杂度：O(mn)\n空间复杂度：O(1)"
+    },
+    {
+     "t": "p",
+     "page": 86,
+     "text": "【解法2】使用多指针法，利用链表的升序特性合并。\n\n（1）同时遍历两个链表，逐个比较结点的值，将较小的结点尾插法插入到新链表L3中，直到其中一个链表遍历完为止。\n然后将未遍历完的链表的剩余部分直接连接到新链表L3的尾部，返回L3就可以得到合并后的升序序列。\n（2）代码如下："
+    },
+    {
+     "t": "code",
+     "page": 86,
+     "text": "ListNode* ans(ListNode *L1, ListNode *L2){\n    ListNode* L3=(ListNode*)malloc(sizeof(ListNode));           // L3作为新链表的起点\n    L3->next=NULL;\n    L1=L1->next;                                // L1跳过头结点\n    L2=L2->next;                                // L2跳过头结点\n    ListNode* p=L3;\n    while (L1!=NULL && L2!=NULL){\n        if (L1->val<=L2->val){\n            p->next=L1;\n            L1=L1->next;\n        }\n        else{\n            p->next=L2;\n            L2=L2->next;\n        }\n        p=p->next;\n    }\n    /* 将链表剩余部分直接链接到新链表L3的尾部 */\n    if (L1!=NULL)\n        p->next=L1;\n    else\n        p->next=L2;\n    return L3;\n}"
+    },
+    {
+     "t": "p",
+     "page": 86,
+     "text": "（3）时间复杂度：O(m+n)\n空间复杂度：O(1)"
+    },
+    {
+     "t": "p",
+     "page": 86,
+     "text": "【要点】两升序链表合并，双指针尾插一次扫描 O(m+n)/O(1)；把 L2 逐结点插入 L1 的有序位 O(mn)。易错：尾插后要把剩余链表整段接到 L3 尾部，并给 L3 建头结点。"
+    },
+    {
+     "t": "h",
+     "lvl": 4,
+     "page": 86,
+     "text": "习题 3-2"
+    },
+    {
+     "t": "p",
+     "page": 86,
+     "text": "（13分）已知两个长度分别为m和n带头结点的升序链表L1和L2，若将它们合并为一个长度为m + n的降序链表，头结点\n为L3。请设计一个时间和空间上尽可能高效的算法，返回合并后的带头结点的降序链表，其头结点为 L3。\n结点的结构定义如下：\n要求：\n（1）给出算法的基本设计思想。\n（2）根据设计思想，采用C或C++语言描述算法，关键之处给出注释。\n（3）说明你所设计算法的时间复杂度和空间复杂度。\n\n\n\n\n暴力解\n枚举法+转数组\n\n优化解\n多指针法+头插法\n\n本题的枚举法暴力解和上一题类似，不再给出"
+    },
+    {
+     "t": "code",
+     "page": 86,
+     "text": "typedef struct ListNode {\n    int val;\n    struct ListNode* next;\n} ListNode;"
+    },
+    {
+     "t": "p",
+     "page": 86,
+     "text": "【解法1】枚举法+转数组\n\n（1）首先将链表L2的结点依次取下来，按照升序查找并插入到链表L1中得到升序链表。然后将升序链表L1转入数组中，\n再将数组逆置，然后存回链表中。\n（2）代码如下："
+    },
+    {
+     "t": "code",
+     "page": 86,
+     "text": "// 查找并插入p\nvoid Find_Insert(ListNode *pre, ListNode *p)\n{\n    while (pre->next!=NULL && pre->next->val<p->val)    // 查找插入位置\n        pre=pre->next;\n    p->next=pre->next;\n    pre->next=p;                                        // 将p插入到pre之后\n}\nListNode* ans(ListNode *L1, ListNode *L2)\n{\n    ListNode* p=L2->next;                               // L2跳过头结点\n    while (p!=NULL)\n    {\n        ListNode* temp=p->next;                         // temp暂存下一个结点\n        Find_Insert(L1, p);\n        p=temp;\n    }\n    p=L1->next;\n    int len=0;\n    int a[max_nm];                                      // max_nm是m+n之和的最大值\n    while (p!=NULL)\n    {\n        a[len]=p->val;\n        len++;\n        p=p->next;\n    }\n    p=L1->next;\n    for (int i=len-1;i>=0;i--)                          // 逆序写回链表\n    {\n        p->val=a[i];\n        p=p->next;\n    }\n    return L1;\n}"
+    },
+    {
+     "t": "p",
+     "page": 86,
+     "text": "（3）时间复杂度：O(mn)\n空间复杂度：O(1)"
+    },
+    {
+     "t": "p",
+     "page": 86,
+     "text": "【解法2】多指针法+头插法：利用链表的升序特性合并，插入时使用头插法得到降序序列。\n\n（1）采用归并思想，每次比较L1与L2当前元素值，将较小的结点直接头插到新链表L3中。头插法本身天然实现了逆序，\n无需额外逆置操作，最后即可得到降序链表。\n（2）代码如下："
+    },
+    {
+     "t": "code",
+     "page": 86,
+     "text": "ListNode* Head_Insert(ListNode* L, ListNode* p)\n{\n    ListNode* temp=p->next;\n    p->next=L->next;\n    L->next=p;\n    return temp;\n}\nListNode* Merge(ListNode *L1, ListNode *L2)\n{\n    ListNode* L3=(ListNode*)malloc(sizeof(ListNode));       // L3作为新链表的起点\n    L3->next=NULL;\n    L1=L1->next;                                            // L1跳过头结点\n    L2=L2->next;                                            // L2跳过头结点\n    while (L1!=NULL && L2!=NULL)\n        if (L1->val<=L2->val)\n            L1=Head_Insert(L3, L1);\n        else\n            L2=Head_Insert(L3, L2);\n    // 将链表剩余结点依次头插法插入新链表L3中\n    while (L1!=NULL)\n        L1=Head_Insert(L3, L1);\n    while (L2!=NULL)\n        L2=Head_Insert(L3, L2);\n    return L3;\n}"
+    },
+    {
+     "t": "p",
+     "page": 86,
+     "text": "（3）时间复杂度：O(m+n)\n空间复杂度：O(1)"
+    },
+    {
+     "t": "p",
+     "page": 86,
+     "text": "【要点】要得到降序，双指针归并时改用头插法——头插天然逆序，免去做完再逆置，O(m+n)/O(1)。暴力\"先并后转数组逆置\"空间和常数都更大。"
+    },
+    {
+     "t": "h",
+     "lvl": 4,
+     "page": 86,
+     "text": "习题 3-3"
+    },
+    {
+     "t": "p",
+     "page": 86,
+     "text": "（13分）设计一个空间复杂度为O(1)且时间上尽可能高效的算法int IsPalindrome(linklist L)，判断一个带头结点的单链表\n（表头指针为L，链表长度为n） 除头结点外是否对称，若对称，则返回1，否则返回0。例如，表(25, 34, 34, 25)和表(25, \n3, 25)都是对称的，表(25, 3, 30)不是对称的。数据类型定义如下：\n（1）给出算法的基本设计思想。\n（2）根据设计思想，采用C或C++语言描述算法，关键之处给出注释。\n（3）说明所设计算法的时间复杂度。\n\n\n\n\n暴力解\n\n优化解\n多指针法+逆置\n\n本题要求空间复杂度为O(1)，所以不能使用转数组的方法。"
+    },
+    {
+     "t": "code",
+     "page": 86,
+     "text": "typedef struct node{\n    int data;\n    struct node *next;\n}node, *linklist;"
+    },
+    {
+     "t": "p",
+     "page": 86,
+     "text": "【解法1】枚举法\n\n（1）先遍历链表统计总共有多少个元素，然后两层循环依次枚举前后每一对元素比较。\n（2）代码如下："
+    },
+    {
+     "t": "code",
+     "page": 86,
+     "text": "int IsPalindrome(linklist L)\n{\n    if (L==NULL || L->next==NULL)               // 链表为空或一个结点时\n        return 1;\n    linklist p=L->next;\n    int len=0;\n    while (p!=NULL)\n    {\n        len++;\n        p=p->next;\n    }\n    linklist left=L, right;\n    for (int i=1;i<=len/2;i++)\n    {\n        left=left->next;\n        right=L;\n        for (int j=1;j<=len-i;j++)\n            right=right->next;\n        if (left->data!=right->data)\n            return 0;\n    }\n    return 1;\n}"
+    },
+    {
+     "t": "p",
+     "page": 86,
+     "text": "（3）时间复杂度：O(n²)"
+    },
+    {
+     "t": "p",
+     "page": 86,
+     "text": "【解法2】多指针法+逆置\n\n（1）①使用快慢指针找到链表的中点（slow指向后半段的前一个位置）。②翻转链表的后半段。③同时遍历前半段和翻\n转后的后半段，逐个比较结点的值。④如果所有结点的值都相等，则链表是对称的，返回1；否则，链表不是对称的，返\n回0。\n（2）代码如下："
+    },
+    {
+     "t": "code",
+     "page": 86,
+     "text": "// 头插法：将 p 插入到以 L 为头结点的链表开头\nlinklist Head_Insert(linklist L, linklist p)\n{\n    ListNode* temp=p->next;\n    p->next=L->next;\n    L->next=p;\n    return temp;\n}\nint IsPalindrome(linklist L)\n{\n    if (L==NULL || L->next==NULL)               // 链表为空或一个结点时\n        return 1;\n    linklist fast=L->next, slow=L->next;        // pre_slow用于切断前后部分\n    linklist pre_slow=L;\n    // 使用快慢指针找到中点 slow，使得 slow->next 是后半段起点\n    while (fast->next!=NULL && fast->next->next!=NULL)\n    {\n        fast=fast->next->next;\n        slow=slow->next;\n    }\n    linklist p2=slow->next;                     // 后半段从slow->next开始\n    linklist p1=L->next;                        // 前半段从开始，到slow结束\n    slow->next=NULL;\n    // 翻转链表的后半段\n    linklist L2=(linklist)malloc(sizeof(node)); // 后半段链表头\n    L2->next=NULL;\n    while (p2!=NULL)\n        p2=Head_Insert(L2,p2);\n    p2=L2->next;                                // p2指向L2的第一个元素\n    // 比较前半段和翻转后的后半段的结点值\n    while (p1!=NULL && p2!=NULL)\n    {\n        if (p1->data!=p2->data)\n            return 0;\n        p1=p1->next;\n        p2=p2->next;\n    }\n    return 1;\n}"
+    },
+    {
+     "t": "p",
+     "page": 86,
+     "text": "（3）时间复杂度：O(n)"
+    },
+    {
+     "t": "p",
+     "page": 86,
+     "text": "【要点】链表判回文：快慢指针找中点 + 逆置后半段 + 两段比较，O(n)/O(1)。暴力的两两枚举 O(n²)。易错：逆置后注意奇偶长度的分界与还原。"
+    },
+    {
+     "t": "h",
+     "lvl": 4,
+     "page": 86,
+     "text": "习题 3-4"
+    },
+    {
+     "t": "p",
+     "page": 86,
+     "text": "（13分）一元稀疏多项式用带头结点的单链表L1、L2按指数降序排列（其中L1的最高次项系数>=L2的最高次项指数），\n请设计一个时间上尽可能高效的算法，将这两个多项式相加，结果仍按降序保存在链表中（多项式为0的时候只有头结\n点），返回头指针L1。结点结构（data表示系数，exp表示指数，next指向下一个结点）：\nexp\ndata\nnext\n例：多项式\n，\n，结果\n，链表结构如下：\n（1）写出链表结点的数据类型定义\n（2）采用C或C++语言描述算法，关键之处给出注释。\n（3）说明所设计算法的时间复杂度。\n\n\n\n\n暴力解\n\n优化解"
+    },
+    {
+     "t": "p",
+     "page": 86,
+     "text": "【解法1】枚举法\n\n对 L2 的每一项从头遍历，尝试将其插入到 L1 中合适的位置；\n（1）定义："
+    },
+    {
+     "t": "code",
+     "page": 86,
+     "text": "typedef struct Node{\n    int data;\n    int exp;\n    struct Node *next;\n}Node, *LinkList;"
+    },
+    {
+     "t": "p",
+     "page": 86,
+     "text": "（2）代码如下："
+    },
+    {
+     "t": "code",
+     "page": 86,
+     "text": "void Find_Insert(LinkList pre, LinkList p)              // 查找并插入p\n{\n    while (pre->next!=NULL && pre->next->exp>p->exp)    // 查找插入位置\n        pre=pre->next;\n    Linklist temp=pre->next;                            // temp是pre后一个位置\n    // 将p插入到pre后面\n    if (temp==NULL || temp->exp<p->exp)\n    {\n        p->next=temp;\n        pre->next=p;\n        return;\n    }\n    // 次数相等，合并同类型\n    temp->data+=p->data;\n    if (temp->data==0)                                  // 如果相加后系数=0则删除temp结点\n        pre->next=temp->next;\n}\nLinkList ans(LinkList L1, LinkList L2)\n{\n    LinkList p=L2->next;                                // p2遍历链表L2\n    while (p!=NULL)\n    {\n        LinkList temp=p->next;\n        Find_Insert(L1, p);\n        p=temp;\n    }\n    return L1;\n}"
+    },
+    {
+     "t": "p",
+     "page": 86,
+     "text": "（3）时间复杂度：O(mn)"
+    },
+    {
+     "t": "p",
+     "page": 86,
+     "text": "【解法2】多指针法\n\n设两个指针 p1 和 p2 分别遍历两个链表 L1 和 L2 ，另设一个 pre1 作为 p1 的前驱指针，通过同时比较两\n边结点的指数大小来进行归并操作，具体策略如下：\n若 p1->exp > p2->exp ，说明 L1 当前项指数更高，p1 向后推进；\n若 p1->exp < p2->exp ，说明 L2 当前项指数更高，将 p2 插入到 pre1 与 p1 之间；\n若指数相等，直接合并系数，若合并后系数为 0，删除该项。\n剩余的 L2 结点（未合并完）可直接接到 L1 尾部。\n（1）定义："
+    },
+    {
+     "t": "code",
+     "page": 86,
+     "text": "typedef struct Node{\n    int data;\n    int exp;\n    struct Node *next;\n}Node, *LinkList;"
+    },
+    {
+     "t": "p",
+     "page": 86,
+     "text": "（2）代码如下："
+    },
+    {
+     "t": "code",
+     "page": 86,
+     "text": "void Insert(Linklist pre, LinkList p)\n{\n    p->next=pre->next;\n    pre->next=p;\n}\nLinkList ans(LinkList L1, LinkList L2)\n{\n    LinkList p1=L1->next;                       // p1遍历L1表\n    LinkList p2=L2->next;                       // p2遍历L2表\n    LinkList pre1=L1;                           // pre1是p1前一个结点\n    while (p1!=NULL && p2!=NULL)\n    {\n        if (p1->exp>p2->exp)                    // p1的指数更高则继续遍历L1\n        {\n            pre1=p1;\n            p1=p1->next;\n        }\n        else if (p1->exp<p2->exp)               // p1的指数更低则将p2插入pre1后\n        {\n            Linklist temp=p2->next;\n            Insert(pre1,p2);\n            pre1=p2;\n            p2=temp;\n        }\n        else                                    // p1、p2指数相同则相加并判断是否删除\n        {\n            p1->data+=p2->data;\n            if (p1->data==0)                    // 若为0则删除p1结点\n                pre1->next=p1->next;\n            else\n                pre1=p1;                        // 若不为0则更新pre1\n            p1 = p1->next;\n            p2 = p2->next;\n        }\n    }\n    if (p2!=NULL)\n        pre1->next=p2;                          // 如果链表L2还未访问完则接到pre1后面\n    return L1;\n}"
+    },
+    {
+     "t": "p",
+     "page": 86,
+     "text": "（3）时间复杂度：O(m+n)"
+    },
+    {
+     "t": "p",
+     "page": 86,
+     "text": "【要点】两升序多项式相加＝双指针按指数归并：指数大者先输出，相等则合并系数（为 0 则删项），O(m+n)/O(1)。暴力逐项插入 O(mn)。"
+    },
+    {
+     "t": "h",
+     "lvl": 4,
+     "page": 86,
+     "text": "习题 3-5"
+    },
+    {
+     "t": "p",
+     "page": 86,
+     "text": "（13分）设有两个从小到大排序（无重复元素）的带头结点的有序链表L1和L2。设计一个空间复杂度为O(1)且时间上尽\n可能高效的算法，求这两个链表交运算的算法(即L1∩L2)。要求结果链表仍是从小到大排序，但无重复元素。\n（1）给出算法的基本设计思想。\n（2）根据设计思想，采用C或C++语言描述算法，关键之处给出注释。\n（3）说明所设计算法的时间复杂度。\n\n\n\n\n暴力解\n\n优化解\n\n本题要求空间复杂度为O(1)，所以不能使用转数组的方法。"
+    },
+    {
+     "t": "code",
+     "page": 86,
+     "text": "typedef struct node{\n    int data;\n    struct node *next;\n}node, *LinkList;"
+    },
+    {
+     "t": "p",
+     "page": 86,
+     "text": "【解法1】枚举法\n\n（1）两层循环，外层循环遍历链表L1每一个结点，内层枚举链表L2来判断L1中的每个结点是否出现过，如果L1中的某个\n结点未出现过则删除。\n（2）代码如下："
+    },
+    {
+     "t": "code",
+     "page": 86,
+     "text": "LinkList ans(LinkList L1, LinkList L2)\n{\n    LinkList p1=L1->next;                       // p1遍历L1表\n    LinkList pre1=L1;                           // pre1是p1前一个结点\n    while (p1!=NULL)\n    {\n        LinkList p2=L2->next;                   // p2遍历L2表\n        while (p2!=NULL)\n        {\n            if (p1->data==p2->data) break;\n            p2=p2->next;\n        }\n        if (p2==NULL)\n            pre1->next=p1->next;                // 没出现过则删除结点p1，pre不需要更新\n        else\n            pre1=pre1->next;                    // 出现过则不删除结点p1，pre更新为下一个结"
+    },
+    {
+     "t": "p",
+     "page": 86,
+     "text": "点"
+    },
+    {
+     "t": "code",
+     "page": 86,
+     "text": "        p1=p1->next;\n    }\n    return L1;\n}"
+    },
+    {
+     "t": "p",
+     "page": 86,
+     "text": "（3）时间复杂度：O(mn)"
+    },
+    {
+     "t": "p",
+     "page": 86,
+     "text": "【解法2】多指针法\n\n（1）指针p1、p2分别遍历链表L1和L2，pre保存p1前一个结点，每次比较p1和p2：①如果p1->data == p2->data，说\n明找到了相同的结点，保留p1结点，然后p1、p2同时后移；②如果p1->data > p2->data，说明p2->data在p1中不会出\n现，并将p2后移；③如果p1->data < p2->data，说明p1->data在p2中不会出现，删除p1结点，并将p1后移。继续按照\n上述步骤遍历，直到遍历完一个链表。如果链表L1还未遍历完，则剩下的元素也不需要，删除p1及之后的元素，最后返回\nL1。\n（2）代码如下："
+    },
+    {
+     "t": "code",
+     "page": 86,
+     "text": "LinkList ans(LinkList L1, LinkList L2)\n{\n    LinkList p1=L1->next;                       // p1遍历L1表"
+    },
+    {
+     "t": "p",
+     "page": 86,
+     "text": "【要点】删去 L1 中也在 L2 出现的结点：两链表都升序，双指针同步比较 O(m+n)/O(1)。暴力对每个 L1 结点扫一遍 L2 为 O(mn)。易错：p1>p2 时 p2 后移，p1<p2 时删 p1（前驱不后移）。"
     }
    ]
   },
@@ -1316,6 +2585,289 @@
      "t": "code",
      "text": "int father[MAXN];                               // father[i] 表示i所在集合的代表元（根）\n// 并查集查找（带路径压缩）\nint find(int x)\n{\n    if (father[x] != x)\n        father[x] = find(father[x]);\n    return father[x];\n}\n// 并查集合并\nvoid union(int x, int y)\n{\n    int fx = find(x);\n    int fy = find(y);\n    if (fx != fy)\n        father[fy] = fx;\n}",
      "page": 118
+    },
+    {
+     "t": "h",
+     "lvl": 3,
+     "page": 123,
+     "text": "4.7 章节习题 · 解析与答案"
+    },
+    {
+     "t": "h",
+     "lvl": 4,
+     "page": 123,
+     "text": "习题 4-1"
+    },
+    {
+     "t": "p",
+     "page": 123,
+     "text": "有 n 个结点的完全二叉树的权值存放在一维数组 A[n] 中（从 A[0] 开始存放），试设计一个算法，将该完全二叉树用二叉\n链表表示，算法返回指向根结点的指针。二叉树结点数据类型定义如下：\n（1）给出算法的基本设计思想。\n（2）根据设计思想，采用 C 或 C++ 语言描述算法，关键之处给出注释。\n（3）说明所设计算法的时间复杂度。"
+    },
+    {
+     "t": "code",
+     "page": 123,
+     "text": "typedef struct node{\n    int data;\n    struct node *lchild, *rchild;\n}BTNode;"
+    },
+    {
+     "t": "p",
+     "page": 123,
+     "text": "【解析】对这棵树采用先中后序皆可，下面采用先序遍历，注意是结点从 A[0] 还是 A[1] 开始存放。"
+    },
+    {
+     "t": "p",
+     "page": 123,
+     "text": "【答案】（1）对完全二叉树从根结点开始先序遍历构建树，下标为i的结点左子树下标为 i×2+1，他的右子树下标为\n\ni×2+2，当访问的结点下标 i 超过 n-1 时说明该结点为空。\n（2）代码如下："
+    },
+    {
+     "t": "code",
+     "page": 123,
+     "text": "BTNode* PreOrder(int A[], int i, int n)         // i是当前访问下标\n{\n    if (i>=n || i<0)\n        return NULL;                            // 该结点不存在\n    BTNode* p=(BTNode*)malloc(sizeof(BTNode));\n    p->data=A[i];                               // 访问当前结点visit(p)\n    p->lchild=PreOrder(A, i*2+1, n);\n    p->rchild=PreOrder(A, i*2+2, n);\n    return p;\n}"
+    },
+    {
+     "t": "p",
+     "page": 123,
+     "text": "（3）时间复杂度：O(n)"
+    },
+    {
+     "t": "p",
+     "page": 123,
+     "text": "【要点】完全二叉树按层序存数组，下标 i 的左/右孩子为 2i+1/2i+2（从 0 存），递归先序建树 O(n)/O(h)。易错：题目\"从 A[0] 存\"还是\"A[1] 存\"决定下标公式，务必看清。"
+    },
+    {
+     "t": "h",
+     "lvl": 4,
+     "page": 123,
+     "text": "习题 4-2"
+    },
+    {
+     "t": "p",
+     "page": 123,
+     "text": "设计一个算法，将一棵以二叉链表存储的二叉树T按顺序方式存储到一维数组 B[] 中（根结点下标为 1，结点的权值 >=0，\n数组值等于 -1 表示该结点不存在）。二叉树结点的数据类型定义如下：\n（1）给出算法的基本设计思想。\n（2）根据设计思想，采用 C 或 C++ 语言描述算法，关键之处给出注释。\n（3）说明所设计算法的时间复杂度。"
+    },
+    {
+     "t": "code",
+     "page": 123,
+     "text": "typedef struct node{\n    int data;\n    struct node *lchild, *rchild;\n}BTNode;"
+    },
+    {
+     "t": "p",
+     "page": 123,
+     "text": "【解析】本题先、中、后序皆可，下面采用后序遍历。"
+    },
+    {
+     "t": "p",
+     "page": 123,
+     "text": "【答案】（1）初始时对数组全部元素赋值为 -1，对二叉树进行后序遍历，根结点下标为 1，i号结点左孩子下标为 2×i，\n\n右孩子下标为 2×i+1，将对应结点的权值存入数组中。\n（2）代码如下："
+    },
+    {
+     "t": "code",
+     "page": 123,
+     "text": "void PostOrder(BTNode* p, int B[], int i)       // i是当前访问下标\n{\n    if (p==NULL)\n    {\n        B[i]=-1;\n        return;                                 // 该结点不存在\n    }\n    PostOrder(p->lchild, B, i*2);\n    PostOrder(p->rchild, B, i*2+1);\n    B[i]=p->data;                               // 访问当前结点visit(p)\n    return;\n}\nvoid ans(BTNode* T, int B[])\n{\n    PostOrder(T, B, 1);\n}"
+    },
+    {
+     "t": "p",
+     "page": 123,
+     "text": "（3）时间复杂度：O(n)\n请大家思考，如果根结点下标为 0 应该怎么写？\n这种情况下，根结点下标为 0，i 号结点左孩子下标为 2×i+1，右孩子下标为 2×i+2"
+    },
+    {
+     "t": "p",
+     "page": 123,
+     "text": "【要点】二叉链表转顺序存储，递归（后序即可）按 i 的左/右孩子 2i/2i+1（根下标 1）写入 B[]，空结点写 −1，O(n)/O(h)。易错：若根改为下标 0，则孩子是 2i+1/2i+2。"
+    },
+    {
+     "t": "h",
+     "lvl": 4,
+     "page": 123,
+     "text": "习题 4-3"
+    },
+    {
+     "t": "p",
+     "page": 123,
+     "text": "已知由一棵二叉链表表示的二叉树，设计算法，输出二叉树的高度（只有根结点的二叉树高度为 1）。二叉树结点数据类\n型定义如下：\n（1）给出算法的基本设计思想，关键之处给出注释。\n（2）根据设计思想，采用 C 或 C++ 语言描述算法。\n（3）说明所设计算法的时间复杂度。"
+    },
+    {
+     "t": "code",
+     "page": 123,
+     "text": "typedef struct node{\n    int data;\n    struct node *lchild, *rchild;\n}BTNode;"
+    },
+    {
+     "t": "p",
+     "page": 123,
+     "text": "【答案】（1）对二叉树进行先序/中序/后序遍历，遍历时设置变量 depth 保存当前子树的高度 = max(左子树高度, 右子\n\n树高度)+1，最后输出整棵树的高度即可。\n（2）代码如下："
+    },
+    {
+     "t": "code",
+     "page": 123,
+     "text": "int PostOrder(BTNode* p)                        // 后序遍历\n{\n    if (p==NULL)\n        return 0;                               // 该结点不存在\n    int L=PostOrder(p->lchild);\n    int R=PostOrder(p->rchild);\n    int depth=max(L, R)+1;                      // 访问当前结点visit(p)\n    return depth;\n}"
+    },
+    {
+     "t": "p",
+     "page": 123,
+     "text": "（3）时间复杂度：O(n)"
+    },
+    {
+     "t": "p",
+     "page": 123,
+     "text": "【要点】求树高用后序递归：depth=max(左高, 右高)+1，空结点返回 0，O(n)/O(h)。易错：只有根的树高为 1，故空结点必须返回 0 而非 1。"
+    },
+    {
+     "t": "h",
+     "lvl": 4,
+     "page": 123,
+     "text": "习题 4-4"
+    },
+    {
+     "t": "p",
+     "page": 123,
+     "text": "设树 T 采用孩子兄弟链表表示（数据域、孩子域、兄弟域），设计算法计算树 T 的度。\n（1）写出树结点的数据结构定义。\n（2）给出算法的基本设计思想。\n（3）根据设计思想，采用 C 或 C++ 语言描述算法，关键之处给出注释\n（4）说明所设计算法的时间复杂度。"
+    },
+    {
+     "t": "p",
+     "page": 123,
+     "text": "【答案】（1）定义如下："
+    },
+    {
+     "t": "code",
+     "page": 123,
+     "text": "typedef struct node{\n    int data;\n    struct node *firstchild, *nextbro;\n}TNode;"
+    },
+    {
+     "t": "p",
+     "page": 123,
+     "text": "（2）核心思想：一个父结点的度，等于其第一个孩子结点的兄弟链表的长度。\n算法通过一个后根序的递归函数 Post(p) 遍历树，该函数的主要功能是计算并返回以结点 p 开头的兄弟链表的长\n度。同时，用一个全局变量 degree 记录在整个计算过程中遇到的最长的兄弟链长度。\n（3）代码如下："
+    },
+    {
+     "t": "code",
+     "page": 123,
+     "text": "int degree=0;                                   // 全局变量，最终输出degree\nint Post(TNode* p)\n{                                               // 后序遍历\n    if (p==NULL)\n        return 0;                               // 该结点不存在\n    Post(p->firstchild);\n    int d=1+Post(p->nextbro);\n    degree=max(degree, d);\n    return d;\n}"
+    },
+    {
+     "t": "p",
+     "page": 123,
+     "text": "（4）时间复杂度：O(n)"
+    },
+    {
+     "t": "p",
+     "page": 123,
+     "text": "【要点】孩子兄弟表示下，某结点的度＝其第一个孩子沿 nextbro 的兄弟链长度。后根递归 Post(p) 返回该链长度，全局变量记录最大值，O(n)/O(h)。"
+    },
+    {
+     "t": "h",
+     "lvl": 4,
+     "page": 123,
+     "text": "习题 4-5"
+    },
+    {
+     "t": "p",
+     "page": 123,
+     "text": "设二叉树以二叉链表形式存放，根结点的深度为 1，一棵二叉树的繁茂程度定义为各层结点数与该层深度的乘积之和。试\n设计算法，求二叉树的繁茂程度。数据类型定义如下：\n（1）给出算法的基本设计思想。\n（2）根据设计思想，采用 C 或 C++ 语言描述算法，关键之处给出注释。\n（3）说明所设计算法的时间复杂度和空间复杂度。"
+    },
+    {
+     "t": "code",
+     "page": 123,
+     "text": "typedef struct node{\n    int data;\n    struct node *lchild, *rchild;\n}BTNode;"
+    },
+    {
+     "t": "p",
+     "page": 123,
+     "text": "【答案】（1）按照二叉树的层次遍历 BFS，front 保存队头元素后一个位置下标，rear 保存队尾元素下标，last 保存上一\n\n层的最后一个元素下标，当本层访问完的时候，本层元素个数为 rear-last，依次算出每一层的繁茂程度，并求出最大值。\n（2）代码如下："
+    },
+    {
+     "t": "code",
+     "page": 123,
+     "text": "int ans(BTNode *T)\n{\n    BTNode* q[MAX_SIZE];\n    int front=0, rear=0, depth=1;\n    int last=0;                                 // 本层的最后一个结点下标\n    if (T!=NULL) q[rear++]=T;\n    BTNode *p;                                  // 当前访问的结点p\n    int sum=1*1;                                // 第一层的繁茂程度\n    while(front<rear)\n    {\n        p=q[front++];\n        if (p->lchild!=NULL)\n            q[rear++]=p->lchild;\n        if (p->rchild!=NULL)\n            q[rear++]=p->rchild;\n        if (front>last)                         // 该层已访问完\n        {\n            depth++;\n            printf(\"%d %d %d\\n\", front, rear, depth);\n            sum+=(rear-front)*depth;\n            last=rear-1;\n        }\n    }\n    return sum;\n}"
+    },
+    {
+     "t": "p",
+     "page": 123,
+     "text": "（3）时间复杂度：O(n)\n                       空间复杂度：O(n)"
+    },
+    {
+     "t": "p",
+     "page": 123,
+     "text": "【要点】繁茂程度＝各层结点数×层深度之和，用层序遍历（BFS），用 last 记录上一层末位置，每换层累加 (rear−last)×depth，O(n)/O(n)。易错：队空判断与换层时机。"
+    },
+    {
+     "t": "h",
+     "lvl": 4,
+     "page": 123,
+     "text": "习题 4-6"
+    },
+    {
+     "t": "p",
+     "page": 123,
+     "text": "给定一棵二叉树，设计算法检查它是否是镜像对称的，如果是镜像对称则返回 1，否则返回 0。例如下图所示就是镜像对\n称的。\n（1）给出算法的基本设计思想。\n（2）根据设计思想，采用 C 或 C++ 语言描述算法，关键之处给出注释。\n（3）说明所设计算法的时间复杂度。"
+    },
+    {
+     "t": "p",
+     "page": 123,
+     "text": "【解析】本题采用先序/中序/后序遍历都可以，设置两个指针 p、q 访问即可。"
+    },
+    {
+     "t": "p",
+     "page": 123,
+     "text": "【答案】（1）按照先序遍历，在遍历的时候设置两个指针 p、q，分别指向当前访问结点和它对称的位置，每次比较 p 和\n\nq 的值是否相同。当 p 递归左（右）孩子的时候，q 递归右（左）孩子，这样可以保证 p 和 q 一直是对称位置，如果发现 \np 和 q 的值不一样则返回0。\n（2）代码如下："
+    },
+    {
+     "t": "code",
+     "page": 123,
+     "text": "int PreOrder(BTNode *p,BTNode *q)\n{\n    if (p==NULL && q==NULL)\n        return 1;\n    if (p==NULL || q==NULL)\n        return 0;\n    if (p->data!=q->data)\n        return 0;\n    if (PreOrder(p->lchild, q->rchild)==0)\n        return 0;\n    if (PreOrder(p->rchild, q->lchild)==0)\n        return 0;\n    return 1;\n}"
+    },
+    {
+     "t": "p",
+     "page": 123,
+     "text": "（3）时间复杂度：O(n)"
+    },
+    {
+     "t": "p",
+     "page": 123,
+     "text": "【要点】判断镜像对称：双指针 p、q 指向对称位置，p 递归左时 q 递归右，逐对比较值，O(n)/O(h)。易错：p、q 同为 NULL 返回 1，仅一个为 NULL 返回 0。"
+    },
+    {
+     "t": "h",
+     "lvl": 4,
+     "page": 123,
+     "text": "习题 4-7"
+    },
+    {
+     "t": "p",
+     "page": 123,
+     "text": "（13 分）二叉树中两个结点 p 和 q 的最低公共祖先是二叉树中离根结点尽可能远且同时是 p 和 q 祖先的结点，结点的祖\n先可以是自己。给定一棵非空二叉树 T，采用二叉链表存储。例如，对于下图所示的非空二叉树 T，结点 3 和结点 4 的最\n低公共祖先是结点 3，结点 2 和结点 4 的最低公共祖先是结点 1。\n二叉树结点定义如下：\nroot 为指向 T 的根结点的指针，请设计算法求出 p 和 q 的最低公共祖先的地址，要求：\n1）给出算法的基本设计思想。\n2）根据设计思想，采用 C 或 C++语言描述算法，关键之处给出注释。"
+    },
+    {
+     "t": "code",
+     "page": 123,
+     "text": "typedef struct node\n{\n    int data;\n    struct node *left, *right;\n}BTree;"
+    },
+    {
+     "t": "p",
+     "page": 123,
+     "text": "【答案】\n\n（1）算法设计思想：\n使用递归后序遍历二叉树，对于当前访问的结点 root ：\n若 root == p 或 root == q ，直接返回 root ；\n递归分别在左子树、右子树查找 p 和 q ；\n若左右子树递归结果均不为 NULL ，说明 p 和 q 分别在左右子树中，root 即为最近公共祖先；\n若其中一个子树递归结果为 NULL ，则返回另一侧的结果（说明两结点均在某一子树中）。\n（2）算法代码："
+    },
+    {
+     "t": "code",
+     "page": 123,
+     "text": "BTree* PostOrder(BTree* root, BTree* p, BTree* q) {\n    if (root == NULL)\n        return NULL;\n    if (root == p || root == q)\n        return root;                                // 若当前结点等于p或q，直接返回\n    BTree* left = PostOrder(root->left, p, q);      // 在左子树查找\n    BTree* right = PostOrder(root->right, p, q);    // 在右子树查找\n    if (left != NULL && right != NULL)\n        return root;                                // 左右子树都找到，当前root即为最近公"
+    },
+    {
+     "t": "p",
+     "page": 123,
+     "text": "共祖先"
+    },
+    {
+     "t": "code",
+     "page": 123,
+     "text": "    // 如果只在一个子树找到则返回该子树\n    if (left == NULL) return right;\n    else return left;\n}"
+    },
+    {
+     "t": "p",
+     "page": 123,
+     "text": "（3）时间复杂度：O(n)\n空间复杂度：O(logn)"
+    },
+    {
+     "t": "p",
+     "page": 123,
+     "text": "【要点】最近公共祖先用后序递归：root 等于 p 或 q 直接返回；左右子树都找到则 root 即 LCA；只一侧找到则返回该侧结果，O(n)/O(h)。易错：祖先可以是结点自身。"
     }
    ]
   },
@@ -1717,6 +3269,340 @@
      "t": "p",
      "text": "时间复杂度：O(n+e)",
      "page": 157
+    },
+    {
+     "t": "h",
+     "lvl": 3,
+     "page": 163,
+     "text": "5.6 章节习题 · 解析与答案"
+    },
+    {
+     "t": "h",
+     "lvl": 4,
+     "page": 163,
+     "text": "习题 5-1"
+    },
+    {
+     "t": "p",
+     "page": 163,
+     "text": "给定一个用邻接表保存的有向图 G，设计算法 int OddInDegree(ALGraph G)，返回出度为奇数的顶点个数。邻接表定义\n如下：\n（1）给出算法的基本设计思想。\n（2）采用 C 或 C++ 语言描述算法，关键之处给出注释。\n（3）说明所设计算法的时间复杂度。"
+    },
+    {
+     "t": "code",
+     "page": 163,
+     "text": "typedef struct ArcNode\n{\n    int adjvex;                                 // 该弧所指向的顶点\n    struct ArcNode *nextarc;                    // 指向下一条弧的指针\n}ArcNode;                                       // 边结点\ntypedef struct\n{\n    int data;                                   // 顶点信息\n    ArcNode *firstarc;                          // 指向第一条依附该顶点的弧的指针\n}VNode;                                         // 顶点结点\ntypedef struct\n{\n    VNode AdjList[MAXV];                        // 顶点数组\n    int numVertices, arcnum;                    // 图的当前顶点数和弧数\n}ALGraph;"
+    },
+    {
+     "t": "p",
+     "page": 163,
+     "text": "【答案】\n\n（1）\n1. 设置出度数组 outdegree，初始为 0。\n2. 遍历所有顶点和边，统计每个顶点的出度。\n3. 扫描每个顶点，统计出度为奇数的顶点数\n（2）"
+    },
+    {
+     "t": "code",
+     "page": 163,
+     "text": "int OddInDegree(ALGraph G)\n{\n    // 1.设置出度数组\n    int outdegree[MAXV] = {0};\n    // 2.遍历所有顶点和边，统计每个顶点的入度和出度\n    for (int i = 0; i < G.numVertices; i++)\n    {\n        // 遍历当前顶点i发出的所有边\n        ArcNode *p = G.AdjList[i].firstarc;\n        while (p != NULL)\n        {\n            outdegree[i]++;\n            p = p->nextarc;                     // 处理下一条边\n        }\n    }\n    // 3.扫描每个顶点，统计出度的顶点数\n    int count = 0;\n    for (int i = 0; i < G.numVertices; i++)\n        if (outdegree[i] % 2 = 1) count++;\n    return count;\n}"
+    },
+    {
+     "t": "p",
+     "page": 163,
+     "text": "（3）O(n+e)"
+    },
+    {
+     "t": "p",
+     "page": 163,
+     "text": "【要点】有向图各顶点出度之和＝边数 e；遍历边表统计 outdegree，再数奇数出度的顶点，O(n+e)/O(n)。"
+    },
+    {
+     "t": "h",
+     "lvl": 4,
+     "page": 163,
+     "text": "习题 5-2"
+    },
+    {
+     "t": "p",
+     "page": 163,
+     "text": "给定一个用邻接表保存的无向图 G，设计算法 int IsConnected(ALGraph G) 判断该图是否连通，若连通则返回 1，否则\n返回 0。邻接表定义如下：\n（1）给出算法的基本设计思想。\n（2）采用 C 或 C++ 语言描述算法，关键之处给出注释。\n（3）说明所设计算法的时间复杂度。"
+    },
+    {
+     "t": "code",
+     "page": 163,
+     "text": "typedef struct ArcNode\n{\n    int adjvex;                                 // 该弧所指向的顶点\n    struct ArcNode *nextarc;                    // 指向下一条弧的指针\n}ArcNode;                                       // 边结点\ntypedef struct\n{\n    int data;                                   // 顶点信息\n    ArcNode *firstarc;                          // 指向第一条依附该顶点的弧的指针\n}VNode;                                         // 顶点结点\ntypedef struct\n{\n    VNode AdjList[MAXV];                        // 顶点数组\n    int numVertices, arcnum;                    // 图的当前顶点数和弧数\n}ALGraph;"
+    },
+    {
+     "t": "p",
+     "page": 163,
+     "text": "【解析】判断图是否连通只需要从任意结点出发遍历即可，遍历完成后如果存在结点未访问则说明该图不连通，否则该图\n\n连通。遍历可以选择广度优先遍历 BFS 或深度优先遍历 DFS 中的一种，本方法用 BFS 完成。\n（1）\n1. 队列 q 保存待访问结点，将 0 号元素入队。\n2. 如果队中还有元素则循环：选择队头元素 u 出队访问并记录，然后将 u 相邻的未入队过的顶点依次入队，循环执行直\n到队列访问完，BFS 完成。\n3. 扫描每个顶点是否都已被访问，如果存在顶点未被访问，则说明不连通，返回 0；否则连通，返回 1。\n（2）代码如下："
+    },
+    {
+     "t": "code",
+     "page": 163,
+     "text": "int isConnected(ALGraph G)\n{\n    bool visited[MAXV] = {false};               // 记录顶点是否被访问过\n    // 1.队列 q 保存待访问结点，将 0 号元素入队。\n    int q[MAXV];                                // 队列q存储待访问顶点\n    int front = 0, rear = 0;                    // 队头front和队尾rear\n    int u = 0;                                  // 选择0号顶点作为起始顶点\n    visited[u] = true;\n    q[rear++] = 0;\n    // 2.如果队中还有元素则循环处理\n    while (front < rear)\n    {\n        u = q[front++];\n        ArcNode* p = G.AdjList[u].firstarc;\n        while (p != NULL)\n        {\n            int v = p->adjvex;                  // v是u的相邻顶点\n            if (visited[v] != true)             // 如果v未被访问则入队\n            {\n                visited[v] = true;\n                q[rear++] = v;\n            }\n            p = p->nextarc;\n        }\n    }\n    // 3.扫描每个顶点是否都已被访问\n    for (int i = 0; i < G.numVertices; i++)     // 检查所有顶点是否访问过\n        if (visited[i] != true)\n            return 0;                           // 图不连通\n    return 1;                                   // 图连通\n}"
+    },
+    {
+     "t": "p",
+     "page": 163,
+     "text": "（3）时间复杂度：O(n+e)\n本题 DFS 和 BFS 都可以"
+    },
+    {
+     "t": "p",
+     "page": 163,
+     "text": "【要点】判断无向图连通：从 0 号顶点 BFS/DFS，遍历结束后扫描是否有未访问顶点——有则不连通，O(n+e)/O(n)。易错：不能只看一次遍历是否走完。"
+    },
+    {
+     "t": "h",
+     "lvl": 4,
+     "page": 163,
+     "text": "习题 5-3"
+    },
+    {
+     "t": "p",
+     "page": 163,
+     "text": "给定一个用邻接表保存的无向图 G，设计算法 int HasCycle(ALGraph *G) 判断该图是否含有环，若含有环则返回 1，否则\n返回 0。邻接表定义如下：\n（1）给出算法的基本设计思想。\n（2）采用 C 或 C++ 语言描述算法，关键之处给出注释。\n（3）说明所设计算法的时间复杂度。"
+    },
+    {
+     "t": "code",
+     "page": 163,
+     "text": "typedef struct ArcNode\n{\n    int adjvex;                                 // 该弧所指向的顶点\n    struct ArcNode *nextarc;                    // 指向下一条弧的指针\n}ArcNode;                                       // 边结点\ntypedef struct\n{\n    ArcNode *AdjList[MAXV];                     // 顶点数组\n    int numVertices, arcnum;                    // 图的当前顶点数和弧数\n}ALGraph;"
+    },
+    {
+     "t": "p",
+     "page": 163,
+     "text": "【解析】判断图是否有环可以用 DFS 遍历，遍历完成后如果存在下一个要访问的结点已被访问过则说明存在环，否则不存\n\n在环。"
+    },
+    {
+     "t": "p",
+     "page": 163,
+     "text": "【答案】\n\n（1）使用深度优先遍历 DFS 算法：从 0 号顶点开始，遍历其所有相邻顶点。如果访问过程中遇到已经访问过的顶点（且\n不是他的父结点），则说明存在环。一轮 DFS 完成，继续判断是否还有顶点未访问，下一轮 DFS 从未访问的顶点开始。\n而如果访问完所有结点都未发现有环，则说明不存在环。\n（2）代码如下："
+    },
+    {
+     "t": "code",
+     "page": 163,
+     "text": "bool visited[MAXV] = {false};                   // 记录顶点是否被访问过\nbool DFS(ALGraph *G, int v, int parent)\n{\n    visited[v] = true;\n    ArcNode *p = G->AdjList[v];\n    while (p != NULL)\n    {\n        int u = p->adjvex;\n        if (visited[u] != true)\n            if (DFS(G, u, v) == true) return true;\n            else;\n        else\n            if (u != parent) return true;\n        p = p->nextarc;\n    }\n    return false;\n}\nint HasCycle(ALGraph *G)\n{\n    for (int i = 0; i < G->numVertices; i++)\n        visited[i] = false;\n    for (int v = 0; v < G->numVertices; v++)\n        if (visited[v] != true)\n            if (DFS(G, v, -1) == true) return 1;\n    return 0;\n}"
+    },
+    {
+     "t": "p",
+     "page": 163,
+     "text": "（3）时间复杂度：O(n+e)\n题目中给的是 ALGraph *G，DFS 中也是 ALGraph *G，所以 G 后面应该写 \"->\" 而不是 \".\"，请思考这样写有何好\n处。"
+    },
+    {
+     "t": "p",
+     "page": 163,
+     "text": "【要点】无向图判环：DFS 中若遇到\"已访问且不是父结点\"的邻接点则有环；一轮结束再从任一未访问顶点继续 DFS，O(n+e)/O(n)。易错：必须排除父结点，否则父子边被误判成环。"
+    },
+    {
+     "t": "h",
+     "lvl": 4,
+     "page": 163,
+     "text": "习题 5-4"
+    },
+    {
+     "t": "p",
+     "page": 163,
+     "text": "给定一个用邻接表保存的带权无向图 G，你可以直接调用该函数 ArcNode* FindEdge() 得到一个指针，指向当前未处理\n过的边中权值最小的那条边（内部实现细节不需要考虑）。设计算法 int MSTWeight(ALGraph G) 判断返回最小生成树的\n权值之和。邻接表定义如下：\n（1）FindEdge() 函数每次会从某个数据结构中取出最小边，应该使用什么数据结构？为什么？\n（2）给出算法的基本设计思想。\n（3）采用 C 或 C++ 语言描述算法，关键之处给出注释。"
+    },
+    {
+     "t": "code",
+     "page": 163,
+     "text": "typedef struct ArcNode\n{\n    int ivex;                                   // 该弧起始的顶点\n    int jvex;                                   // 该弧所指向的顶点\n    struct ArcNode *nextarc;                    // 指向下一条弧的指针\n    int weight;                                 // 边权值\n}ArcNode;                                       // 边结点\ntypedef struct\n{\n    int data;                                   // 顶点信息\n    ArcNode *firstarc;                          // 指向第一条依附该顶点的弧的指针\n}VNode;                                         // 顶点结点\ntypedef struct\n{\n    VNode AdjList[MAXV];                        // 顶点数组\n    int numVertices, arcnum;                    // 图的当前顶点数和弧数\n}ALGraph;"
+    },
+    {
+     "t": "p",
+     "page": 163,
+     "text": "【答案】\n\n（1）FindEdge() 的内部数据结构\n为了每次都能快速找到权值最小的边，最适合的数据结构是最小堆（Min-Heap），也叫优先队列。\n原因：把所有边放进最小堆里，堆顶永远是当前权值最小的边。每次获取最小边的操作（出队）时间复杂度是 O(log e)，\n这比每次都遍历所有边来找最小值的 O(e) 要快得多。\n（2）\n1. 准备一个并查集，一开始每个顶点都是一个单独的集合。\n2. 循环，直到已经选中 n-1 条不成环的边：\na. 每次通过 FindEdge() 得到一条边 <u, v>。\nb. 用并查集检查 u 和 v 是不是已经在同一个集合里了。如果在，说明加上这条边会形成环，就跳过边 <u, v>。\nc. 如果不在，选择该边、合并这两个集合，把边的权重加到总和里）。\n3. 重复这个过程，直到选出了 n-1 条边，最小生成树就找到了。\n（3）"
+    },
+    {
+     "t": "code",
+     "page": 163,
+     "text": "int parent[MAXV];\n// 边结构体定义\ntypedef struct {\n    int u, v;                                   // 边的两个顶点\n    int weight;                                 // 边的权值\n} Edge;\n// 查找根结点\nint Find(int x)\n{\n    if (parent[x] != x)\n        parent[x] = Find(parent[x]);            // 路径压缩\n    return parent[x];\n}\n// 并查集：合并集合\nvoid Union(int x, int y)\n{\n    parent[Find(y)] = Find(x);\n}\nint MSTWeight(ALGraph G)\n{\n    Edge edges[MAXE];                           // 边集数组\n    int count = 0;                              // 统计已纳入生成树中的边数\n    int totalWeight = 0;\n    // 1.初始化并查集，初始时所有顶点属于不同集合。\n    for (int i = 0; i < G.numVertices; i++)\n        parent[i] = i;\n    // 2.循环，直到选出 n-1 条不成环的边\n    while (count < G.numVertices-1)\n    {\n        // 3-a.通过 FindEdge() 得到最小的边\n        ArcNode *p = FindEdge();      \n        // 3-b. 对于还未处理的最小边，使用并查集判断该边的两个端点分别属于哪个集合\n        int rootU = Find(p->ivex);\n        int rootV = Find(p->jvex);\n        // 3-c. 如果不属于同一个集合则选择该边、合并这两个集合\n        if (rootU != rootV)\n        {\n            Union(rootU, rootV);\n            totalWeight += p->weight;\n            count++;\n        }\n    }\n    return totalWeight;\n}"
+    },
+    {
+     "t": "p",
+     "page": 163,
+     "text": "时间复杂度：O(e·log e + n·α(n))，其中 e 为边数；每选一条边入堆出堆 O(log e)，并查集操作近似 O(1)。空间复杂度：O(n+e)。"
+    },
+    {
+     "t": "p",
+     "page": 163,
+     "text": "【要点】Kruskal 求 MST 权值：最小堆提供当前最小边（出堆 O(log e)），并查集判回路，选满 n−1 条停止，O(e·log e)/O(n+e)。易错：成环的边要跳过而不是报错。"
+    },
+    {
+     "t": "h",
+     "lvl": 4,
+     "page": 163,
+     "text": "习题 5-5"
+    },
+    {
+     "t": "p",
+     "page": 163,
+     "text": "设无向图 G=(V, E)，如果顶点可被分割为两个互不相交的子集，并且图中每条边的两个顶点 i 和 j 分别属于这两个不同的\n顶点集，则称图 G 为一个二分图。无向图 G 为二分图的充要条件是：G 中至少包含两个顶点且 G 中任意一个简单回路所\n包含的边数为偶数。\n图 G 采用邻接矩阵存储，类型定义如下：\n请设计算法 int IsBipartite (MGraph G)，判断无向图 G 是否为二分图，是则返回 1，否则返回 0。\n（1）给出算法的基本设计思想。\n（2）根据设计思想，采用 C 或 C++ 语言描述算法，关键之处给出注释。"
+    },
+    {
+     "t": "code",
+     "page": 163,
+     "text": "typedef struct {\n    int numV, numE;                             // 顶点数和边数\n    char VerticesList[MAXV];                    // 顶点信息\n    int Edge[MAXV][MAXV];                       // 权值矩阵\n}MGraph;"
+    },
+    {
+     "t": "p",
+     "page": 163,
+     "text": "【解析】\n\n本题是要判断是否存在含有偶数个元素的环，此处可以用 DFS 也可以用 BFS。"
+    },
+    {
+     "t": "p",
+     "page": 163,
+     "text": "【答案】\n\n（1）使用广度优先遍历 BFS 算法：从任意未染色的顶点开始，先将起始 0 号顶点染色为 1，并将其入队。依次处理队列\n中的顶点，出队一个顶点 v，遍历其所有相邻顶点 u。若 u 未被染色，则将其染色为与 v 不同的颜色（1 或 2），并将其\n入队。若 u 已被染色且颜色与 v 相同，则说明图 G 不是二分图，返回 0。重复上述步骤，直到队列为空。若所有顶点都被\n染色且没有相邻顶点颜色相同的情况，则说明图 G 是二分图，返回 1。\n（2）代码如下："
+    },
+    {
+     "t": "code",
+     "page": 163,
+     "text": "int IsBipartite(MGraph G)\n{\n    int color[MAXV] = {0};                      // 记录顶点的颜色，0表示未染色\n    int q[MAXV];\n    int front = 0, rear = 0;\n    for (int v = 0; v < G.numV; v++)\n    {\n        if (color[v] != 0)\n            continue;\n        color[v] = 1;\n        q[rear++] = v;\n        while (front < rear)\n        {\n            int u = q[front++];\n            for (int w = 0; w < G.numV; w++)\n            {\n                if (G.Edge[u][w] != 1)\n                    continue;\n                if (color[w] == color[u])\n                    return 0;                   // 发现边两端顶点颜色相同\n                if (color[w] == 0)\n                {\n                    if (color[u] == 1)\n                        color[w] = 2;\n                    else color[w] = 1;\n                    q[rear++] = w;\n                }\n            }\n        }\n    }\n    return 1;\n}"
+    },
+    {
+     "t": "p",
+     "page": 163,
+     "text": "时间复杂度：O(n²)（邻接矩阵，BFS 扫描矩阵每一行）；空间复杂度：O(n)（队列与 color 数组）。"
+    },
+    {
+     "t": "p",
+     "page": 163,
+     "text": "【要点】二分图判定＝BFS 染色：相邻顶点染异色，若遇相邻同色则非二分，O(n²)（邻接矩阵）/O(n)。易错：必须对每个连通分量都启动一次 BFS，不能只从 0 号。"
+    },
+    {
+     "t": "h",
+     "lvl": 4,
+     "page": 163,
+     "text": "习题 5-6"
+    },
+    {
+     "t": "p",
+     "page": 163,
+     "text": "请设计算法：int components(ALGraph G)，对给定的无向图 G，返回其中连通分量的个数。邻接表定义如下：\n（1）给出算法的基本设计思想。\n（2）采用 C 或 C++ 语言描述算法，关键之处给出注释。\n（3）说明所设计算法的时间复杂度。"
+    },
+    {
+     "t": "code",
+     "page": 163,
+     "text": "typedef struct ArcNode\n{\n    int adjvex;                                 // 该弧所指向的顶点\n    struct ArcNode *nextarc;                    // 指向下一条弧的指针\n}ArcNode;                                       // 边结点\ntypedef struct\n{\n    int data;                                   // 顶点信息\n    ArcNode *firstarc;                          // 指向第一条依附该顶点的弧的指针\n}VNode;                                         // 顶点结点\ntypedef struct\n{\n    VNode AdjList[MAXV];                        // 顶点数组\n    int numVertices, arcnum;                    // 图的当前顶点数和弧数\n}ALGraph;"
+    },
+    {
+     "t": "p",
+     "page": 163,
+     "text": "【答案1】DFS\n\n（1）\n1. 设置计数器 count，初始为 0。准备一个 visited 数组，记录哪些点走过了，初始都为 false。\n2. 循环检查每个顶点：如果该顶点还未访问过，说明找到了一个新的连通分量的起点，就把 count 加1，递归调用深度\n优先遍历 DFS。\n（2）代码如下："
+    },
+    {
+     "t": "code",
+     "page": 163,
+     "text": "bool visited[MAXV] = {false};\n// DFS函数，用于遍历一个连通分量\nvoid DFS(ALGraph G, int v)\n{\n    visited[v] = true;\n    ArcNode *p = G.AdjList[v].firstarc;\n    while (p != NULL) \n    {\n        if (visited[p->adjvex] != true)\n            DFS(G, p->adjvex);\n        p = p->nextarc;\n    }\n}\nint components(ALGraph G)\n{\n    int count = 0;\n    for (int i = 0; i < G.numVertices; i++)\n        if (visited[i] != true)\n        {\n            count++;\n            DFS(G, i);\n        }\n    return count;\n}"
+    },
+    {
+     "t": "p",
+     "page": 163,
+     "text": "（3）O(n+e)。"
+    },
+    {
+     "t": "p",
+     "page": 163,
+     "text": "【答案2】并查集\n\n（1）\n1. 设置并查集 father，初始时每个结点的 father[i] = i 自身。\n2. 遍历所有边 <u, v>，合并 u 和 v 所在的并查集。\n3. 统计这些顶点属于几个集合。"
+    },
+    {
+     "t": "code",
+     "page": 163,
+     "text": "int father[MAXV];                               // 并查集数组\n// 并查集查找（带路径压缩）\nint find(int x)\n{\n    if (father[x] != x)\n        father[x] = find(father[x]);\n    return father[x];\n}\n// 并查集合并\nvoid union(int x, int y)\n{\n    int fx = find(x);\n    int fy = find(y);\n    if (fx != fy)\n        father[fy] = fx;\n}\n// 主函数：统计连通分量个数\nint components(AMLGraph G)\n{\n    // 1.初始化并查集\n    for (int i = 0; i < G.numVertices; i++)\n        father[i] = i;\n    // 2.遍历所有顶点\n    for (int i = 0; i < G.numVertices; i++)\n    {\n        ArcNode *p = G.AdjList[i].firstarc;\n        // 遍历当前顶点的所有边\n        while (p != NULL)\n        {\n            // 合并两个顶点所在集合\n            union(p->ivex, p->jvex);\n            // 处理下一条边\n            p = p->nextarc;\n        }\n    }\n    // 3.统计不同集合个数\n    int count = 0;\n    for (int i = 0; i < G.numVertices; i++)\n        if (find(i) == i) count++;\n    return count;                               // 输出连通分量个数\n}"
+    },
+    {
+     "t": "p",
+     "page": 163,
+     "text": "【要点】连通分量数：法一 DFS，每遇未访问顶点计数+1 并 DFS 标记整片，O(n+e)/O(n)；法二并查集，合并所有边后数集合个数，O((n+e)α(n))/O(n)。"
+    },
+    {
+     "t": "h",
+     "lvl": 4,
+     "page": 163,
+     "text": "习题 5-7"
+    },
+    {
+     "t": "p",
+     "page": 163,
+     "text": "已知无向图 G 类型定义如下：\n请设计算法：int KDegree(AMLGraph G, int k)，对给定的无向图 G，返回图 G 中顶点下标为 k 的顶点的度。例如图 G2 \n，k=1 时，对应顶点 V2，度为 3，返回 3。要求：\n（1）请问图的这种存储结构叫什么？\n（2）给出算法的基本设计思想。\n（3）根据设计思想，采用 C 或 C++ 语言描述算法，关键之处给出注释。"
+    },
+    {
+     "t": "code",
+     "page": 163,
+     "text": "typedef struct EBox\n{\n    int mark;                                   // 用于遍历标记\n    int ivex, jvex;                             // 边依附的两个顶点位置\n    struct EBox *ilink, *jlink;                 // 分别指向依附于ivex、jvex的下一条边\n} EBox;\ntypedef struct VexBox\n{\n    char data;                                  // 顶点信息\n    EBox *firstEdge;                            // 指向第一条依附该顶点的边\n} VexBox;\ntypedef struct\n{\n    VexBox adjMulList[MAXV];                    // 顶点表\n    int numVertices, numEdges;                  // 顶点数和边数\n} AMLGraph;"
+    },
+    {
+     "t": "p",
+     "page": 163,
+     "text": "【解析】\n\n（1）邻接多重表\n（2）\n1. 从 G.adjMulList[k].firstEdge 开始，拿到第一条边。\n2. 循环执行，直到查找完链表（NULL）：\na. 计数器加一。\nb. 根据当前顶点是ivex还是jvex，选择正确的下一条边指针。\n（3）"
+    },
+    {
+     "t": "code",
+     "page": 163,
+     "text": "int KDegree(AMLGraph G, int k)\n{\n    int degree = 0;\n    // 1.从第一条边开始\n    EBox *p = G.adjMulList[k].firstEdge;\n    // 2.循环执行，直到查找完链表\n    while (p != NULL)\n    {\n        // 2-a.计数器加一\n        degree++;\n        // 2-b.根据当前顶点是ivex还是jvex，选择正确的下一条边指针\n        if (p->ivex == k)\n            p = p->ilink;\n        else\n            p = p->jlink;\n    }\n    return degree;\n}"
+    },
+    {
+     "t": "p",
+     "page": 163,
+     "text": "时间复杂度：O(e)，沿顶点 k 的边链表走一遍（最多 e 条边）；空间复杂度：O(1)，仅用一个计数变量。"
+    },
+    {
+     "t": "p",
+     "page": 163,
+     "text": "【要点】邻接多重表中每条边只存一个结点，顶点 k 的度＝沿其 firstEdge 走一遍，按当前顶点是 ivex 还是 jvex 选 ilink/jlink，O(e)/O(1)。易错：走错链会漏掉挂在另一端上的边。"
+    },
+    {
+     "t": "h",
+     "lvl": 4,
+     "page": 163,
+     "text": "习题 5-8"
+    },
+    {
+     "t": "p",
+     "page": 163,
+     "text": "有向完全图的定义是：在有向图中，任意两个顶点 u 和 v 之间，必须同时存在 u->v 和 v->u 两条弧。对于有向图 G，请\n设计算法：int IsComplete(OLGraph G) 判断它是不是有向完全图，如果是则返回 1，否则返回 0。请回答：\n（1）应该采用以下哪种数据结构保存：邻接多重表还是十字链表？\n（2）写出该数据结构定义。\n（3）采用 C 或 C++ 语言描述算法，关键之处给出注释。"
+    },
+    {
+     "t": "p",
+     "page": 163,
+     "text": "【解析】\n\n对于简单图来说，有向图是有向完全图等价于：e = n×(n-1)。或者可以遍历统计所有顶点，看每个顶点是否都可以到达其\n他顶点。"
+    },
+    {
+     "t": "p",
+     "page": 163,
+     "text": "【答案】\n\n（1）十字链表\n（2）定义："
+    },
+    {
+     "t": "code",
+     "page": 163,
+     "text": "#define MAXV 100\n// 边结点\ntypedef struct ArcBox\n{\n    int tailvex, headvex;                       // 弧尾和弧头在顶点表中的下标\n    struct ArcBox *hlink;                       // 指向同终点的下一条边（入边链）\n    struct ArcBox *tlink;                       // 指向同起点的下一条边（出边链）\n    int weight;                                 // 可选：边权值\n} ArcBox;\n// 顶点结点\ntypedef struct VexNode\n{\n    char data;                                  // 顶点信息\n    ArcBox *firstin, *firstout;                 // 入边表、出边表指针\n} VexNode;\n// 十字链表图定义\ntypedef struct\n{\n    VexNode VerticesList[MAXV];                 // 顶点表\n    int numVertices, numEdges;                  // 顶点数、边数\n} OLGraph;"
+    },
+    {
+     "t": "p",
+     "page": 163,
+     "text": "（3）代码如下："
+    },
+    {
+     "t": "code",
+     "page": 163,
+     "text": "int IsComplete(OLGraph G)\n{\n    if (G.numEdges == G.numVertices*(G.numVertices-1))\n        return 1;                               // e = n×(n-1)\n    else 0;\n}"
+    },
+    {
+     "t": "p",
+     "page": 163,
+     "text": "或者"
+    },
+    {
+     "t": "code",
+     "page": 163,
+     "text": "int IsComplete(OLGraph G)\n{\n    // 遍历所有顶点"
+    },
+    {
+     "t": "p",
+     "page": 163,
+     "text": "时间复杂度：O(n+e)（遍历各顶点的出边表统计弧数）；空间复杂度：O(1)，只用一个计数变量。"
+    },
+    {
+     "t": "p",
+     "page": 163,
+     "text": "【要点】有向图选十字链表（便于访问出边/入边）；有向完全图等价于弧数 e=n(n−1)，遍历各顶点出边表计数即可，O(n+e)/O(1)。易错：是完全图判据不是强连通判据。"
     }
    ]
   },
