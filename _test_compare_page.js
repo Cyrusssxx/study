@@ -19,13 +19,13 @@ const html = read('pwa/compare.html');
 const js = read('pwa/js/compare.js');
 
 console.log('--- 一、专题表数据 ---');
-check('专题表 107 张', extra.tables.length, 107);
+check('专题表 108 张', extra.tables.length, 108);
 check('四科都有专题或表格卡', ['os', 'co', 'ds', 'cn'].every(s =>
   extra.tables.some(t => t.subject === s) || (cards.cards[s] || []).some(c => c.tables && c.tables.length)), true);
 const ids = extra.tables.map(t => t.id);
 check('表 id 唯一', new Set(ids).size, ids.length);
-check('四科专题表数 CO29/OS28/DS20/CN30',
-  ['co', 'os', 'ds', 'cn'].map(s => extra.tables.filter(t => t.subject === s).length), [29, 28, 20, 30]);
+check('四科专题表数 CO30/OS28/DS20/CN30',
+  ['co', 'os', 'ds', 'cn'].map(s => extra.tables.filter(t => t.subject === s).length), [30, 28, 20, 30]);
 check('ISA 界面表存在', ids.includes('co_isa_boundary'), true);
 check('虚拟存储分工表存在', ids.includes('os_vmem_responsibility'), true);
 check('微程序四问表存在', ids.includes('co_microprogram_4q'), true);
@@ -215,7 +215,7 @@ console.log('--- 四、jsdom 渲染 ---');
   const d = w.document;
   check('页签 4 个', d.querySelectorAll('#cmpTabs button').length, 4);
   check('默认按 URL 打开 CO', d.getElementById('cmpTitle').textContent, '计算机组成原理 · 知识对比表');
-  check('专题表 29 张（CO）', d.querySelectorAll('.cmp-featured').length, 29);
+  check('专题表 30 张（CO）', d.querySelectorAll('.cmp-featured').length, 30);
   check('四问表已渲染并默认展开', d.querySelector('.cmp-featured details, .cmp-featured')?.open, true);
   check('四问表 4 行', d.querySelector('[data-cmp-id="co_microprogram_4q"] tbody').children.length, 4);
   check('表格卡组已渲染', d.querySelectorAll('.cmp-item').length > 20, true);

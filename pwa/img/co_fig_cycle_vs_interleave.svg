@@ -1,0 +1,59 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 436" width="800" height="436" font-family="'Segoe UI','Microsoft YaHei',sans-serif">
+  <rect width="800" height="436" fill="#fbfcfe"/>
+
+  <text x="24" y="28" font-size="14.5" font-weight="700" fill="#2c4a6b">周期挪用 vs 交替访存：一个「抢」，一个「分」</text>
+  <text x="24" y="47" font-size="10.5" fill="#6b7a8d">两者都是<tspan font-weight="700" fill="#2c4a6b">单字传送</tspan> · 区别在总线怎么交给 DMA</text>
+
+  <!-- 左：周期挪用 -->
+  <rect x="24" y="66" width="364" height="280" rx="10" fill="#eef4fb" stroke="#a9c3e0"/>
+  <text x="40" y="92" font-size="12.5" font-weight="700" fill="#2c4a6b">周期挪用（周期窃取）</text>
+  <text x="40" y="110" font-size="10" fill="#5a6b7d">DMA 抢一个存储周期，传送完一个字立刻还总线</text>
+  <text x="40" y="136" font-size="10" font-weight="700" fill="#2f6b52">CPU 时间轴</text>
+  <rect x="130" y="124" width="52" height="22" rx="3" fill="#dce8f5" stroke="#a9c3e0"/>
+  <text x="156" y="139" text-anchor="middle" font-size="9.5" fill="#2c4a6b">CPU</text>
+  <rect x="186" y="124" width="52" height="22" rx="3" fill="#dce8f5" stroke="#a9c3e0"/>
+  <text x="212" y="139" text-anchor="middle" font-size="9.5" fill="#2c4a6b">CPU</text>
+  <rect x="242" y="124" width="52" height="22" rx="3" fill="#dce8f5" stroke="#a9c3e0"/>
+  <text x="268" y="139" text-anchor="middle" font-size="9.5" fill="#2c4a6b">CPU</text>
+  <rect x="298" y="124" width="52" height="22" rx="3" fill="#dce8f5" stroke="#a9c3e0"/>
+  <text x="324" y="139" text-anchor="middle" font-size="9.5" fill="#2c4a6b">CPU</text>
+  <rect x="186" y="150" width="52" height="22" rx="3" fill="#f6dcae" stroke="#d9ad5c"/>
+  <text x="212" y="165" text-anchor="middle" font-size="10" font-weight="700" fill="#8a5a12">偷 1 字</text>
+  <rect x="298" y="150" width="52" height="22" rx="3" fill="#f6dcae" stroke="#d9ad5c"/>
+  <text x="324" y="165" text-anchor="middle" font-size="10" font-weight="700" fill="#8a5a12">偷 1 字</text>
+  <text x="40" y="192" font-size="10" fill="#2c3e50">① CPU 不在访存 → 无冲突，直接用总线</text>
+  <text x="40" y="212" font-size="10" fill="#2c3e50">② CPU 正在访存 → 等当前存储周期结束</text>
+  <text x="40" y="232" font-size="10" fill="#2c3e50">③ 同时请求 → I/O 优先，CPU 暂让总线</text>
+  <line x1="40" y1="246" x2="372" y2="246" stroke="#b8c4d2" stroke-width="1"/>
+  <text x="40" y="266" font-size="10" fill="#2c3e50">每传一个字都要<tspan font-weight="700" fill="#a55a12">申请 + 释放总线</tspan>，有开销</text>
+  <text x="40" y="288" font-size="10" font-weight="700" fill="#2c4a6b">408 最常考：单字传送，传完即还</text>
+  <text x="40" y="322" font-size="10" fill="#6b7a8d">适用：磁盘等高速设备，CPU 与设备并行</text>
+
+  <!-- 右：交替访存 -->
+  <rect x="412" y="66" width="364" height="280" rx="10" fill="#eef8f5" stroke="#9ecfc0"/>
+  <text x="428" y="92" font-size="12.5" font-weight="700" fill="#2f6b52">DMA 与 CPU 交替访存（时间切片）</text>
+  <text x="428" y="110" font-size="10" fill="#5a6b7d">CPU 工作周期切成两个子周期，一个给 CPU、一个给 DMA</text>
+  <text x="428" y="136" font-size="10" font-weight="700" fill="#2f6b52">CPU 周期 1.2μs（固定两等分）</text>
+  <rect x="560" y="124" width="100" height="26" rx="4" fill="#dce8f5" stroke="#a9c3e0"/>
+  <text x="610" y="141" text-anchor="middle" font-size="9.5" fill="#2c4a6b">CPU 子周期</text>
+  <rect x="664" y="124" width="100" height="26" rx="4" fill="#cfe9de" stroke="#9ecfc0"/>
+  <text x="714" y="141" text-anchor="middle" font-size="9.5" font-weight="700" fill="#2f6b52">DMA 子周期</text>
+  <rect x="560" y="154" width="100" height="26" rx="4" fill="#dce8f5" stroke="#a9c3e0"/>
+  <text x="610" y="171" text-anchor="middle" font-size="9.5" fill="#2c4a6b">CPU 子周期</text>
+  <rect x="664" y="154" width="100" height="26" rx="4" fill="#cfe9de" stroke="#9ecfc0"/>
+  <text x="714" y="171" text-anchor="middle" font-size="9.5" font-weight="700" fill="#2f6b52">DMA 子周期</text>
+  <text x="428" y="204" font-size="10" fill="#2c3e50">不需申请 / 释放总线，<tspan font-weight="700" fill="#2f6b52">无冲突</tspan></text>
+  <text x="428" y="224" font-size="10" fill="#2c3e50">前提：CPU 周期 &gt; 主存存储周期</text>
+  <text x="428" y="244" font-size="10" fill="#2c3e50">例：CPU 1.2μs，主存 &lt; 0.6μs</text>
+  <line x1="428" y1="258" x2="760" y2="258" stroke="#b8c4d2" stroke-width="1"/>
+  <text x="428" y="278" font-size="10" fill="#2c3e50">缺点：硬件控制逻辑较复杂</text>
+  <text x="428" y="300" font-size="10" font-weight="700" fill="#2f6b52">固定轮流，不靠优先级抢</text>
+  <text x="428" y="322" font-size="10" fill="#6b7a8d">传送速率高，但要求两段周期严格匹配</text>
+
+  <!-- 底部易错 -->
+  <rect x="24" y="356" width="752" height="68" rx="8" fill="#fff5e6" stroke="#d9ad5c"/>
+  <text x="40" y="379" font-size="10.5" font-weight="700" fill="#a55a12">易错 1</text>
+  <text x="92" y="379" font-size="10.5" fill="#6b4a12">周期挪用只让出「一个」存储周期，传完即还；整块霸占是停止 CPU 访存法</text>
+  <text x="40" y="405" font-size="10.5" font-weight="700" fill="#a55a12">易错 2</text>
+  <text x="92" y="405" font-size="10.5" fill="#6b4a12">交替访存靠「固定子周期轮流」，不靠优先级抢；两者都不是整块传送</text>
+</svg>
