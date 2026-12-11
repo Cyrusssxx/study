@@ -16,8 +16,8 @@ const allItems = flow.groups.flatMap(g => g.items);
 
 check('cn_flow 标题', flow.title, '计算机网络 · 流程图速查');
 check('置顶组是握手/挥手/DNS/DHCP/ARP/路由协议', /^0 · 必考流程置顶/.test(flow.groups[0].name), true);
-check('置顶组 10 项', flow.groups[0].items.length, 10);
-check('总项数 66（53 图 + 13 内联讲义图）', allItems.length, 66);
+check('置顶组 11 项', flow.groups[0].items.length, 11);
+check('总项数 67（54 图 + 13 内联讲义图）', allItems.length, 67);
 check('副标题张数一致', flow.subtitle.includes(`共 ${allItems.length} 张`), true);
 const inlineItems = allItems.filter(i => i.inline);
 check('13 张讲义内联图全收录', inlineItems.length, 13);
@@ -30,7 +30,7 @@ check('讲义 13 个内联标题全在 flow',
 
 const srcs = allItems.filter(i => i.src).map(i => i.src);
 const allImg = fs.readdirSync(path.join(ROOT, 'pwa/img')).filter(f => f.startsWith('cn_fig_'));
-check('53 张 cn_fig 全收录', srcs.length, 53);
+check('54 张 cn_fig 全收录', srcs.length, 54);
 check('无遗漏 cn_fig', allImg.filter(f => !srcs.includes('img/' + f)), []);
 check('无重复引用', srcs.length - new Set(srcs).size, 0);
 check('所有 src 文件存在', srcs.every(s => fs.existsSync(path.join(ROOT, 'pwa', s))), true);

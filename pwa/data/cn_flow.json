@@ -1,6 +1,6 @@
 {
  "title": "计算机网络 · 流程图速查",
- "subtitle": "从讲义图解精选，按五层体系归类 · 共 66 张 · 三次握手/四次挥手/DNS/DHCP/ARP/RTS-CTS/RIP/OSPF/BGP 置顶 · 点图放大 / 点节号跳回讲义",
+ "subtitle": "从讲义图解精选，按五层体系归类 · 共 67 张 · 三次握手/四次挥手/DNS/DHCP/ARP/RTS-CTS/RIP/OSPF/BGP 置顶 · 点图放大 / 点节号跳回讲义",
  "groups": [
   {
    "name": "0 · 必考流程置顶：握手 / 挥手 / DNS / DHCP / ARP / 路由协议",
@@ -64,6 +64,12 @@
      "order": "TCP 179 建连 → OPEN 建会话（对方回 KEEPALIVE 才完成）→ UPDATE 增量传路由（[[w:唯一带路由信息，含 AS-PATH/NEXT-HOP]]）→ 周期 KEEPALIVE 保活 → 出错 NOTIFICATION 立即断连并撤销路由。选路：收前缀+路径 → 查 AS-PATH 含自身则丢弃 → 按策略（客户>对等>提供商）→ 写路由表。只求可达无环，不求全局最优。",
      "sec": "4.4.5",
      "src": "img/cn_fig_bgp_packet.svg"
+    },
+    {
+     "n": "RTS/CTS 四步握手 · 左右生命线（对照 TCP 读）",
+     "order": "[[k:第一步等 DIFS 竞争，后三步隔 SIFS 优先]] · ③DATA 长帧时不冲突 · [[w:C 听 CTS 设 NAV 静默到 ACK（Q220）]]",
+     "sec": "3.6.3",
+     "src": "img/cn_fig_rts_cts_handshake.svg"
     }
    ]
   },
