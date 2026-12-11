@@ -1,104 +1,52 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 690" width="800" height="690" font-family="'Segoe UI','Microsoft YaHei',sans-serif">
-  <rect width="800" height="690" fill="#fbfcfe"/>
-  <text x="24" y="28" font-size="14.5" font-weight="700" fill="#2c4a6b">操作系统结构：先分两条轴 —— <tspan font-weight="700" fill="#a55a12">「怎么组织」</tspan> 与 <tspan font-weight="700" fill="#2f6b48">「内核做多少」</tspan></text>
-  <text x="24" y="47" font-size="10.5" fill="#6b7a8d">分层法／模块化回答「内部怎么组织」；宏内核／微内核／外核回答「内核做多少」——两条独立的轴，别混为一谈</text>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 520" width="800" height="520" font-family="'Segoe UI','Microsoft YaHei',sans-serif">
+  <rect width="800" height="520" fill="#ffffff"/>
+  <text x="20" y="28" font-size="16" font-weight="700" fill="#1e3a8a">操作系统结构：两条轴，别串台</text>
+  <text x="20" y="48" font-size="11" fill="#64748b">「怎么组织」看分层 / 模块化；「内核做多少」看宏内核 / 微内核 / 外核</text>
 
-  <!-- ① 组织方式：分层法 vs 模块化（优缺点补全） -->
-  <text x="24" y="70" font-size="11.5" font-weight="700" fill="#2c4a6b">① 组织方式：分层法（单向依赖） / 模块化（按功能划模块）——优缺点逐条对照</text>
+  <text x="20" y="76" font-size="12" font-weight="700" fill="#334155">① 组织方式：内部怎么组织</text>
 
-  <rect x="20" y="82" width="376" height="248" rx="4" fill="#ffffff" stroke="#4a7ab8"/>
-  <text x="32" y="102" font-size="11.5" font-weight="700" fill="#2c4a6b">分层法 · 单向依赖（层 0 硬件 → 层 N 用户接口）</text>
-  <rect x="32" y="112" width="112" height="20" rx="3" fill="#eef4fb" stroke="#4a7ab8"/>
-  <text x="88" y="126" text-anchor="middle" font-size="10" fill="#2c4a6b">层 N　用户接口</text>
-  <text x="88" y="148" text-anchor="middle" font-size="11" fill="#4a7ab8">↓</text>
-  <rect x="32" y="152" width="112" height="20" rx="3" fill="#eef4fb" stroke="#4a7ab8"/>
-  <text x="88" y="166" text-anchor="middle" font-size="10" fill="#2c4a6b">层 2　进程管理</text>
-  <text x="88" y="188" text-anchor="middle" font-size="11" fill="#4a7ab8">↓</text>
-  <rect x="32" y="192" width="112" height="20" rx="3" fill="#eef4fb" stroke="#4a7ab8"/>
-  <text x="88" y="206" text-anchor="middle" font-size="10" fill="#2c4a6b">层 1　内存管理</text>
-  <text x="88" y="228" text-anchor="middle" font-size="11" fill="#4a7ab8">↓</text>
-  <rect x="32" y="232" width="112" height="20" rx="3" fill="#dce9f8" stroke="#4a7ab8" stroke-width="1.4"/>
-  <text x="88" y="246" text-anchor="middle" font-size="10" font-weight="700" fill="#2c4a6b">层 0　硬件</text>
-  <text x="152" y="126" font-size="10.5" fill="#6b7a8d">各层仅调<tspan font-weight="700" fill="#2c4a6b">紧邻下层</tspan>，跨层调用不允许</text>
-  <text x="152" y="146" font-size="10.5" fill="#6b7a8d">单向依赖 ⇒ 可自底向上逐层验证</text>
-  <text x="152" y="170" font-size="10.5" font-weight="700" fill="#2f6b48">✓ 优点</text>
-  <text x="152" y="188" font-size="10" fill="#2f6b48">自底向上逐层开发测试、错误定位到层</text>
-  <text x="152" y="206" font-size="10" fill="#2f6b48">接口不变即可独立修改／替换／新增某层</text>
-  <text x="152" y="224" font-size="10" fill="#2f6b48">⇒ 便于调试验证、易于扩充与维护</text>
-  <text x="152" y="250" font-size="10.5" font-weight="700" fill="#b45c5c">✕ 缺点</text>
-  <text x="152" y="268" font-size="10" fill="#b45c5c">层次划分困难：功能边界难界定、依赖固化欠灵活</text>
-  <text x="152" y="286" font-size="10" fill="#b45c5c">运行效率低：穿越多层，参数／控制转移有开销</text>
-  <text x="152" y="310" font-size="10" fill="#a55a12">判据：有层次顺序、只认紧邻下层</text>
+  <rect x="20" y="88" width="370" height="146" rx="7" fill="#eff6ff" stroke="#93c5fd"/>
+  <rect x="20" y="88" width="370" height="30" rx="7" fill="#dbeafe"/>
+  <text x="205" y="108" text-anchor="middle" font-size="12" font-weight="700" fill="#1e3a8a">分层法 · 单向依赖</text>
+  <text x="36" y="140" font-size="11" font-weight="700" fill="#1e40af">层N → 层1 → 层0（硬件）</text>
+  <text x="36" y="162" font-size="10.5" fill="#334155">只调紧邻下层，不能跨层</text>
+  <text x="36" y="187" font-size="10.5" font-weight="700" fill="#166534">✓ 自底向上易验证、易替换</text>
+  <text x="36" y="209" font-size="10.5" font-weight="700" fill="#b91c1c">✕ 层次难划分、穿层效率↓</text>
+  <text x="230" y="140" font-size="10.5" font-weight="700" fill="#b45309">判据：有层次顺序</text>
 
-  <rect x="404" y="82" width="376" height="248" rx="4" fill="#ffffff" stroke="#d9822b"/>
-  <text x="416" y="102" font-size="11.5" font-weight="700" fill="#a55a12">模块化 · 模块-接口法（按功能划模块）</text>
-  <rect x="416" y="112" width="112" height="22" rx="3" fill="#fdeacf" stroke="#d9822b"/>
-  <text x="472" y="127" text-anchor="middle" font-size="10" fill="#a55a12">进程管理模块</text>
-  <rect x="544" y="112" width="112" height="22" rx="3" fill="#fdeacf" stroke="#d9822b"/>
-  <text x="600" y="127" text-anchor="middle" font-size="10" fill="#a55a12">存储器管理模块</text>
-  <rect x="672" y="112" width="96" height="22" rx="3" fill="#fdeacf" stroke="#d9822b"/>
-  <text x="720" y="127" text-anchor="middle" font-size="10" fill="#a55a12">文件管理模块</text>
-  <rect x="416" y="146" width="112" height="20" rx="3" fill="#fff6ea" stroke="#e7c49a"/>
-  <text x="472" y="160" text-anchor="middle" font-size="9.5" fill="#a55a12">进程控制／调度</text>
-  <rect x="544" y="146" width="112" height="20" rx="3" fill="#fff6ea" stroke="#e7c49a"/>
-  <text x="600" y="160" text-anchor="middle" font-size="9.5" fill="#a55a12">内存分配／保护</text>
-  <rect x="672" y="146" width="96" height="20" rx="3" fill="#fff6ea" stroke="#e7c49a"/>
-  <text x="720" y="160" text-anchor="middle" font-size="9.5" fill="#a55a12">可再细分子模块</text>
-  <text x="416" y="184" font-size="10.5" fill="#6b7a8d">定义接口、通过接口通信；内聚性 ↑ / 耦合度 ↓ ⇒ 模块独立性 ↑</text>
-  <text x="416" y="208" font-size="10.5" font-weight="700" fill="#2f6b48">✓ 优点</text>
-  <text x="416" y="226" font-size="10" fill="#2f6b48">提高设计的正确性、可理解性与可维护性</text>
-  <text x="416" y="244" font-size="10" fill="#2f6b48">增强可适应性、便于功能扩展；支持并行开发加速研制</text>
-  <text x="416" y="270" font-size="10.5" font-weight="700" fill="#b45c5c">✕ 缺点</text>
-  <text x="416" y="288" font-size="10" fill="#b45c5c">接口规定很难满足对接口的实际需求</text>
-  <text x="416" y="306" font-size="10" fill="#b45c5c">无可靠决定顺序（齐头并进、难验证）；粒度需权衡</text>
-  <text x="416" y="324" font-size="10" fill="#a55a12">判据：无层次顺序、靠接口相互调用</text>
+  <rect x="410" y="88" width="370" height="146" rx="7" fill="#fffbeb" stroke="#fcd34d"/>
+  <rect x="410" y="88" width="370" height="30" rx="7" fill="#fef3c7"/>
+  <text x="595" y="108" text-anchor="middle" font-size="12" font-weight="700" fill="#92400e">模块化 · 模块-接口法</text>
+  <text x="426" y="140" font-size="11" font-weight="700" fill="#92400e">模块 ⇄ 模块（接口通信）</text>
+  <text x="426" y="162" font-size="10.5" fill="#334155">内聚性↑、耦合度↓</text>
+  <text x="426" y="187" font-size="10.5" font-weight="700" fill="#166534">✓ 易扩展、支持并行开发</text>
+  <text x="426" y="209" font-size="10.5" font-weight="700" fill="#b91c1c">✕ 接口难定、无可靠验证顺序</text>
+  <text x="620" y="140" font-size="10.5" font-weight="700" fill="#b45309">判据：靠接口互调</text>
 
-  <!-- ② 内核架构 -->
-  <text x="24" y="352" font-size="11.5" font-weight="700" fill="#2c4a6b">② 内核架构：用户态 / 内核态的分界线决定「内核做多少」</text>
+  <text x="20" y="264" font-size="12" font-weight="700" fill="#334155">② 内核架构：内核做多少</text>
 
-  <rect x="20" y="364" width="370" height="196" rx="4" fill="#ffffff" stroke="#4a7ab8"/>
-  <text x="32" y="384" font-size="11.5" font-weight="700" fill="#2c4a6b">宏内核（单内核 / 大内核）</text>
-  <rect x="32" y="394" width="346" height="34" rx="3" fill="#f3f7fc" stroke="#c9d9ec"/>
-  <text x="42" y="416" font-size="10.5" fill="#6b7a8d">用户态：应用程序</text>
-  <line x1="32" y1="438" x2="378" y2="438" stroke="#d9822b" stroke-width="1.6" stroke-dasharray="5 3"/>
-  <text x="205" y="453" text-anchor="middle" font-size="9.5" fill="#a55a12">态边界（直接函数调用，不经切换）</text>
-  <rect x="32" y="460" width="346" height="78" rx="3" fill="#eef4fb" stroke="#4a7ab8"/>
-  <text x="42" y="477" font-size="10.5" font-weight="700" fill="#2c4a6b">内核态：所有服务共享同一地址空间</text>
-  <rect x="42" y="484" width="76" height="20" rx="2" fill="#dce9f8" stroke="#4a7ab8"/>
-  <text x="80" y="498" text-anchor="middle" font-size="9.5" fill="#2c4a6b">文件系统</text>
-  <rect x="124" y="484" width="76" height="20" rx="2" fill="#dce9f8" stroke="#4a7ab8"/>
-  <text x="162" y="498" text-anchor="middle" font-size="9.5" fill="#2c4a6b">设备驱动</text>
-  <rect x="206" y="484" width="76" height="20" rx="2" fill="#dce9f8" stroke="#4a7ab8"/>
-  <text x="244" y="498" text-anchor="middle" font-size="9.5" fill="#2c4a6b">进程管理</text>
-  <rect x="288" y="484" width="78" height="20" rx="2" fill="#dce9f8" stroke="#4a7ab8"/>
-  <text x="327" y="498" text-anchor="middle" font-size="9.5" fill="#2c4a6b">内存管理</text>
-  <text x="42" y="523" font-size="10" fill="#b45c5c">任一模块崩溃 ⇒ 整个系统崩溃（可靠性低）</text>
-  <text x="42" y="535" font-size="10" fill="#2f6b48">优点：模块直接调用，性能高、切换不慢</text>
+  <rect x="20" y="276" width="240" height="150" rx="7" fill="#eff6ff" stroke="#93c5fd"/>
+  <text x="140" y="302" text-anchor="middle" font-size="12" font-weight="700" fill="#1e3a8a">宏内核</text>
+  <text x="36" y="329" font-size="10.5" font-weight="700" fill="#1e40af">主要功能都在内核态</text>
+  <text x="36" y="352" font-size="10.5" fill="#334155">模块直接函数调用</text>
+  <text x="36" y="375" font-size="10.5" font-weight="700" fill="#166534">优点：快，无频繁切换</text>
+  <text x="36" y="399" font-size="10.5" font-weight="700" fill="#b91c1c">缺点：一模块崩，全系统崩</text>
 
-  <rect x="410" y="364" width="370" height="196" rx="4" fill="#ffffff" stroke="#2f8f5b"/>
-  <text x="422" y="384" font-size="11.5" font-weight="700" fill="#2f6b48">微内核（机制与策略分离）</text>
-  <rect x="422" y="394" width="346" height="94" rx="3" fill="#eaf6ee" stroke="#2f8f5b"/>
-  <text x="432" y="411" font-size="10.5" font-weight="700" fill="#2f6b48">用户态：应用程序 + 一组服务器（进程）</text>
-  <rect x="432" y="418" width="100" height="22" rx="2" fill="#d7eede" stroke="#2f8f5b"/>
-  <text x="482" y="433" text-anchor="middle" font-size="9.5" fill="#2f6b48">文件服务器</text>
-  <rect x="538" y="418" width="104" height="22" rx="2" fill="#d7eede" stroke="#2f8f5b"/>
-  <text x="590" y="433" text-anchor="middle" font-size="9.5" fill="#2f6b48">设备驱动服务器</text>
-  <rect x="648" y="418" width="108" height="22" rx="2" fill="#d7eede" stroke="#2f8f5b"/>
-  <text x="702" y="433" text-anchor="middle" font-size="9.5" fill="#2f6b48">虚存服务器</text>
-  <rect x="432" y="446" width="324" height="32" rx="2" fill="#ffffff" stroke="#c8e2d1"/>
-  <text x="442" y="466" font-size="10" fill="#6b7a8d">客户进程 ⇄ 服务器、服务器 ⇄ 服务器：一律靠<tspan font-weight="700" fill="#2f6b48">消息传递</tspan></text>
-  <line x1="422" y1="492" x2="768" y2="492" stroke="#d9822b" stroke-width="1.6" stroke-dasharray="5 3"/>
-  <text x="595" y="506" text-anchor="middle" font-size="9.5" fill="#a55a12">每次服务请求都要穿越态边界（微内核唯一主要缺点＝性能）</text>
-  <rect x="422" y="512" width="346" height="26" rx="3" fill="#fdeacf" stroke="#d9822b"/>
-  <text x="432" y="529" font-size="10.5" font-weight="700" fill="#a55a12">内核态：极小 —— 与硬件紧密相关 / 进程调度 / 通信支持</text>
-  <text x="422" y="554" font-size="10" fill="#2f6b48">服务器崩溃只挂自己，可重启恢复 ⇒ 可靠、可扩展、易移植</text>
+  <rect x="280" y="276" width="240" height="150" rx="7" fill="#ecfdf5" stroke="#86efac"/>
+  <text x="400" y="302" text-anchor="middle" font-size="12" font-weight="700" fill="#166534">微内核</text>
+  <text x="296" y="329" font-size="10.5" font-weight="700" fill="#166534">服务移到用户态</text>
+  <text x="296" y="352" font-size="10.5" fill="#334155">客户 ⇄ 服务器靠消息传递</text>
+  <text x="296" y="375" font-size="10.5" font-weight="700" fill="#166534">优点：可靠、可扩展、易移植</text>
+  <text x="296" y="399" font-size="10.5" font-weight="700" fill="#b91c1c">缺点：切换多，性能低</text>
 
-  <rect x="20" y="570" width="760" height="44" rx="4" fill="#f3f7fc" stroke="#c9d9ec"/>
-  <text x="32" y="588" font-size="10.5" fill="#2c4a6b"><tspan font-weight="700">外核</tspan>：把物理资源<tspan font-weight="700">直接暴露</tspan>给用户级系统，内核只负责安全分配与隔离 —— 抽象层最少，但用户级系统负担重。</text>
-  <text x="32" y="606" font-size="10.5" fill="#a55a12"><tspan font-weight="700">一句话判据</tspan>：模块出错会不会拖垮整个内核？会＝宏内核；不会（只重启该服务）＝微内核。别把「可靠性高」安到模块化头上。</text>
+  <rect x="540" y="276" width="240" height="150" rx="7" fill="#f5f3ff" stroke="#c4b5fd"/>
+  <text x="660" y="302" text-anchor="middle" font-size="12" font-weight="700" fill="#5b21b6">外核</text>
+  <text x="556" y="329" font-size="10.5" font-weight="700" fill="#6d28d9">只负责分配 + 隔离</text>
+  <text x="556" y="352" font-size="10.5" fill="#334155">物理资源直接给用户级系统</text>
+  <text x="556" y="375" font-size="10.5" fill="#334155">抽象最少，开销低</text>
+  <text x="556" y="399" font-size="10.5" font-weight="700" fill="#b45309">代价：用户级系统负担重</text>
 
-  <rect x="20" y="624" width="760" height="50" rx="4" fill="#fff6ea" stroke="#e7c49a"/>
-  <text x="32" y="642" font-size="10.5" font-weight="700" fill="#a55a12">易错辨析（组织方式 vs 内核架构，别串台）</text>
-  <text x="32" y="659" font-size="10" fill="#a55a12">① 模块化的各模块都在内核内、相互调用相互依赖，效率高 ≠ 可靠性高；「模块出错只挂自己、可靠性高」是<tspan font-weight="700">微内核</tspan>的优点。</text>
-  <text x="32" y="672" font-size="10" fill="#a55a12">② 模块化支持动态加载新模块、适应性强，也不等于可靠性高；分层法的「单向依赖」与宏／微内核的「态边界」是两回事。</text>
+  <rect x="20" y="444" width="760" height="60" rx="7" fill="#fff7ed" stroke="#fdba74"/>
+  <text x="36" y="465" font-size="11" font-weight="700" fill="#9a3412">一句话判据</text>
+  <text x="36" y="487" font-size="10.5" fill="#7c2d12">单向依赖 = 分层；接口互调 = 模块化；可靠但慢 = 微内核；快但一崩全崩 = 宏内核</text>
 </svg>

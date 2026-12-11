@@ -1,76 +1,52 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 820" width="800" height="820" font-family="'Segoe UI','Microsoft YaHei',sans-serif">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 470" width="800" height="470" font-family="'Segoe UI','Microsoft YaHei',sans-serif">
   <defs>
-    <marker id="arUp" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto">
-      <path d="M0 0 L9 5 L0 10 Z" fill="#2f6b52"/>
-    </marker>
-    <marker id="arDn" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto">
-      <path d="M0 0 L9 5 L0 10 Z" fill="#2c4a6b"/>
-    </marker>
+    <marker id="arUp" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0 0 L9 5 L0 10 Z" fill="#2f6b52"/></marker>
+    <marker id="arDn" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0 0 L9 5 L0 10 Z" fill="#1e3a8a"/></marker>
   </defs>
-  <rect width="800" height="820" fill="#fbfcfe"/>
+  <rect width="800" height="470" fill="#ffffff"/>
+  <text x="20" y="28" font-size="16" font-weight="700" fill="#1e3a8a">变量 / 代码 / PCB 存在哪：只看虚拟地址空间</text>
+  <text x="20" y="48" font-size="11" fill="#64748b">栈向下长、堆向上长；PCB 由内核维护，不在用户虚拟地址空间</text>
 
-  <text x="24" y="28" font-size="14.5" font-weight="700" fill="#2c4a6b">进程虚拟地址空间：变量 / 代码 / PCB 存哪一段</text>
-  <text x="24" y="47" font-size="10.5" fill="#6b7a8d">2025-46 真题逐项落位 · 2023 Q28 / 2025 Q30 辨析并入底部</text>
+  <rect x="20" y="64" width="180" height="38" rx="6" fill="#eef4fb" stroke="#a9c3e0"/>
+  <text x="34" y="88" font-size="11.5" font-weight="700" fill="#1e3a8a">内核区（高地址）</text>
+  <rect x="210" y="64" width="550" height="38" rx="6" fill="#f8fbff" stroke="#a9c3e0"/>
+  <text x="224" y="88" font-size="11" fill="#334155">内核代码 / 数据结构；<tspan font-weight="700" fill="#1e3a8a">PCB 在这里</tspan>，用户不可见</text>
 
-  <rect x="24" y="58" width="240" height="34" rx="6" fill="#eef4fb" stroke="#a9c3e0"/>
-  <text x="36" y="80" font-size="11.5" font-weight="700" fill="#2c4a6b">操作系统内核区（高地址）</text>
-  <rect x="280" y="58" width="496" height="34" rx="6" fill="#fff" stroke="#a9c3e0"/>
-  <text x="292" y="80" font-size="10.5" fill="#6b7a8d">内核代码 / 数据结构；<tspan font-weight="700" fill="#2c4a6b">PCB 在这里</tspan>（用户不可见）</text>
+  <rect x="20" y="110" width="180" height="38" rx="6" fill="#ecfdf5" stroke="#86efac"/>
+  <text x="34" y="134" font-size="11.5" font-weight="700" fill="#166534">用户栈</text>
+  <rect x="210" y="110" width="550" height="38" rx="6" fill="#f0fdf4" stroke="#86efac"/>
+  <text x="224" y="134" font-size="11" fill="#334155">局部变量、形参、返回地址；<tspan font-weight="700" fill="#166534">length</tspan>（未分配寄存器时）</text>
 
-  <rect x="24" y="102" width="240" height="34" rx="6" fill="#e8f5ec" stroke="#7dbb97"/>
-  <text x="36" y="124" font-size="11.5" font-weight="700" fill="#2f6b52">用户栈</text>
-  <rect x="280" y="102" width="496" height="34" rx="6" fill="#fff" stroke="#7dbb97"/>
-  <text x="292" y="116" font-size="10.5" fill="#6b7a8d">局部变量、形参、返回地址、现场</text>
-  <text x="292" y="130" font-size="10.5" font-weight="700" fill="#2f6b52">length（main 内定义，未分配寄存器时）</text>
+  <rect x="20" y="156" width="180" height="34" rx="6" fill="#f4f6f9" stroke="#c7d2df"/>
+  <text x="34" y="178" font-size="11.5" font-weight="700" fill="#475569">共享库映射区</text>
+  <rect x="210" y="156" width="550" height="34" rx="6" fill="#f8fafc" stroke="#c7d2df"/>
+  <text x="224" y="178" font-size="11" fill="#334155">printf / scanf 等共享库代码，多进程共享一份</text>
 
-  <rect x="24" y="142" width="752" height="34" rx="6" fill="#f4f6f9" stroke="#c7d2df"/>
-  <text x="36" y="164" font-size="11" fill="#6b7a8d">共享库的存储映射区：printf / scanf 等共享库代码，多进程共享同一份</text>
+  <rect x="20" y="198" width="180" height="38" rx="6" fill="#ecfdf5" stroke="#86efac"/>
+  <text x="34" y="222" font-size="11.5" font-weight="700" fill="#166534">堆</text>
+  <rect x="210" y="198" width="550" height="38" rx="6" fill="#f0fdf4" stroke="#86efac"/>
+  <text x="224" y="222" font-size="11" fill="#334155">malloc / free 动态分配，向上增长；<tspan font-weight="700" fill="#166534">ptr 指向的字符串</tspan></text>
 
-  <rect x="24" y="182" width="752" height="34" rx="6" fill="#eaf6ee" stroke="#7dbb97"/>
-  <text x="40" y="204" font-size="11.5" font-weight="700" fill="#2f6b52">堆（动态生成的堆）</text>
-  <text x="300" y="204" font-size="10.5" fill="#6b7a8d">malloc / free 管理，运行时向上增长</text>
-  <text x="540" y="204" font-size="10.5" font-weight="700" fill="#2f6b52">ptr 指向的字符串</text>
+  <rect x="20" y="244" width="180" height="38" rx="6" fill="#fffbeb" stroke="#fcd34d"/>
+  <text x="34" y="268" font-size="11.5" font-weight="700" fill="#92400e">读 / 写数据段</text>
+  <rect x="210" y="244" width="550" height="38" rx="6" fill="#fffdf5" stroke="#fcd34d"/>
+  <text x="224" y="268" font-size="11" fill="#334155">.data（已初始化）+ .bss（未初始化）；<tspan font-weight="700" fill="#92400e">ptr 本身</tspan></text>
 
-  <rect x="24" y="222" width="240" height="34" rx="6" fill="#fdf3dd" stroke="#d9ad5c"/>
-  <text x="36" y="244" font-size="11.5" font-weight="700" fill="#7a5310">读/写数据段</text>
-  <rect x="280" y="222" width="496" height="34" rx="6" fill="#fff" stroke="#d9ad5c"/>
-  <text x="292" y="236" font-size="10.5" fill="#6b7a8d">.data（已初始化全局/静态）+ .bss（未初始化）</text>
-  <text x="292" y="250" font-size="10.5" font-weight="700" fill="#7a5310">ptr 本身（全局指针变量）</text>
+  <rect x="20" y="290" width="180" height="38" rx="6" fill="#fffbeb" stroke="#fcd34d"/>
+  <text x="34" y="314" font-size="11.5" font-weight="700" fill="#92400e">只读代码段</text>
+  <rect x="210" y="290" width="550" height="38" rx="6" fill="#fffdf5" stroke="#fcd34d"/>
+  <text x="224" y="314" font-size="11" fill="#334155">.text（指令）+ .rodata（常量）；<tspan font-weight="700" fill="#92400e">main() 的代码</tspan></text>
 
-  <rect x="24" y="262" width="240" height="34" rx="6" fill="#fdf3dd" stroke="#d9ad5c"/>
-  <text x="36" y="284" font-size="11.5" font-weight="700" fill="#7a5310">只读代码段</text>
-  <rect x="280" y="262" width="496" height="34" rx="6" fill="#fff" stroke="#d9ad5c"/>
-  <text x="292" y="276" font-size="10.5" fill="#6b7a8d">.text（指令）+ .rodata（字符串常量、格式串）</text>
-  <text x="292" y="290" font-size="10.5" font-weight="700" fill="#7a5310">main() 的代码</text>
+  <rect x="20" y="336" width="740" height="28" rx="6" fill="#f4f6f9" stroke="#c7d2df"/>
+  <text x="34" y="355" font-size="11" fill="#64748b">未使用区（低地址端保留）</text>
 
-  <rect x="24" y="302" width="752" height="30" rx="6" fill="#f4f6f9" stroke="#c7d2df"/>
-  <text x="36" y="322" font-size="11" fill="#6b7a8d">未使用区（低地址端保留）</text>
+  <line x1="780" y1="106" x2="780" y2="146" stroke="#1e3a8a" stroke-width="1.6" marker-end="url(#arDn)"/>
+  <text x="660" y="134" font-size="10" font-weight="700" fill="#1e3a8a">栈 ↓</text>
+  <line x1="780" y1="288" x2="780" y2="240" stroke="#2f6b52" stroke-width="1.6" marker-end="url(#arUp)"/>
+  <text x="660" y="268" font-size="10" font-weight="700" fill="#2f6b52">堆 ↑</text>
 
-  <line x1="792" y1="92" x2="792" y2="114" stroke="#2c4a6b" stroke-width="1.6" marker-end="url(#arDn)"/>
-  <text x="700" y="108" font-size="10" font-weight="700" fill="#2c4a6b">栈 ↓ 向低地址</text>
-  <line x1="792" y1="262" x2="792" y2="216" stroke="#2f6b52" stroke-width="1.6" marker-end="url(#arUp)"/>
-  <text x="690" y="242" font-size="10" font-weight="700" fill="#2f6b52">堆 ↑ 向高地址</text>
-
-  <rect x="24" y="346" width="752" height="150" rx="8" fill="#eef4fb" stroke="#a9c3e0"/>
-  <text x="40" y="368" font-size="12" font-weight="700" fill="#2c4a6b">2025-46 逐项答案</text>
-  <text x="40" y="390" font-size="10.5" fill="#2c4a6b">(1) PCB → 内核区；scanf 等键盘 I/O → 进程阻塞态</text>
-  <text x="40" y="410" font-size="10.5" fill="#2c4a6b">(2) main 代码 → 只读代码段；scanf / printf 经驱动 → 共享库映射区</text>
-  <text x="40" y="430" font-size="10.5" fill="#2c4a6b">(3) ptr → 读写数据段；length → 用户栈（在寄存器则不在内存）；malloc 字符串 → 堆</text>
-  <text x="40" y="454" font-size="10.5" font-weight="700" fill="#7a5310">易错：ptr 是「指针变量本身」，不是它指向的字符串——两者在不同段。</text>
-  <text x="40" y="474" font-size="10.5" font-weight="700" fill="#7a5310">易错：PCB 不属于进程虚拟地址空间，它由内核维护，用户进程不可见。</text>
-
-  <rect x="24" y="508" width="752" height="292" rx="8" fill="#f4f6f9" stroke="#c7d2df"/>
-  <text x="40" y="530" font-size="12" font-weight="700" fill="#2c4a6b">2023-28 / 2025-30 内存辨析</text>
-  <text x="40" y="554" font-size="10.5" fill="#2c4a6b">malloc 返回虚拟地址：分配出的空间只在虚拟地址上连续，物理页可分散 → B 正确</text>
-  <text x="40" y="576" font-size="10.5" fill="#2c4a6b">虚拟地址空间大小由地址位数 / OS 决定，不由主存+硬盘容量决定 → 2023-28 选 D（错误项）</text>
-  <text x="40" y="598" font-size="10.5" fill="#2c4a6b">各段权限不同：代码段可读可执行不可写；数据段可读写不可执行</text>
-  <line x1="40" y1="612" x2="760" y2="612" stroke="#c7d2df" stroke-width="0.7"/>
-  <text x="40" y="634" font-size="11.5" font-weight="700" fill="#2f6b52">内存映射文件 mmap</text>
-  <text x="40" y="656" font-size="10.5" fill="#2c4a6b">把磁盘文件映射到「进程虚拟地址空间」，不是系统物理地址空间 → 2025-30 IV 错</text>
-  <text x="40" y="678" font-size="10.5" fill="#2c4a6b">映射时不调入；首次访问页面才按需调页 → 语义是「文件 → 虚拟页」，不是「页面 → 磁盘块」</text>
-  <text x="40" y="700" font-size="10.5" fill="#2c4a6b">实际按需调页时才建立 虚拟页 ↔ 磁盘块 映射 → 2025-30 II 出题人判错（有争议）</text>
-  <text x="40" y="722" font-size="10.5" fill="#2c4a6b">多个进程映射同一文件：各自虚拟页 → 相同物理页 → 天然共享内存 IPC → I 正确</text>
-  <line x1="40" y1="736" x2="760" y2="736" stroke="#c7d2df" stroke-width="0.7"/>
-  <text x="40" y="758" font-size="10.5" font-weight="700" fill="#7a5310">易错：mmap 只建映射、不分配物理页；读写直接访存、不走 read/write 系统调用。</text>
-  <text x="40" y="780" font-size="10.5" font-weight="700" fill="#7a5310">易错：共享映射下写页面由 OS 延迟写回磁盘；私有映射写时复制，不回写文件。</text>
+  <rect x="20" y="380" width="740" height="74" rx="7" fill="#fff7ed" stroke="#fdba74"/>
+  <text x="34" y="400" font-size="11" font-weight="700" fill="#9a3412">五个必判对象</text>
+  <text x="34" y="420" font-size="10.5" fill="#7c2d12">ptr 本身 → 读写数据段　｜　ptr 指向的 malloc 字符串 → 堆　｜　length → 栈 / 寄存器</text>
+  <text x="34" y="440" font-size="10.5" font-weight="700" fill="#9a3412">main() → 只读代码段　｜　PCB → 内核区　 别把「指针变量」和「它指向的内容」放同一段</text>
 </svg>

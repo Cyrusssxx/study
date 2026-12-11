@@ -59,8 +59,8 @@
      "src": "img/os_fig_int_type.svg"
     },
     {
-     "n": "系统调用四步",
-     "order": "传参 → Trap 陷入 → [[k:查表执行]] → IRET 返回",
+     "n": "用户态→内核态的三类触发",
+     "order": "系统调用（主动/同步）｜外中断（被动/异步）｜异常（被动/同步）",
      "sec": "1.3.4",
      "src": "img/os_fig_syscall.svg"
     },

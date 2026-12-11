@@ -1,93 +1,46 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 680 612" width="680" height="612" font-family="-apple-system,BlinkMacSystemFont,'Segoe UI','Microsoft YaHei',sans-serif">
-  <rect x="0" y="0" width="680" height="612" fill="#ffffff"/>
-  <text x="20" y="26" font-size="16" font-weight="700" fill="#312e81">系统调用四步：传参 → Trap 陷入 → 查表执行 → IRET 返回</text>
-  <text x="20" y="46" font-size="10.5" fill="#64748b">Trap 指令在用户态执行；保存 PC/PSW、置模式位由硬件做，保存通用寄存器、执行服务例程由 OS 做。</text>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 680 420" width="680" height="420" font-family="'Segoe UI','Microsoft YaHei',sans-serif">
+  <rect width="680" height="420" fill="#ffffff"/>
+  <text x="20" y="28" font-size="16" font-weight="700" fill="#1e3a8a">用户态 → 内核态：三类触发，两个判据</text>
+  <text x="20" y="48" font-size="11" fill="#64748b">主动还是被动？同步还是异步？别把「进内核的途径」和「系统调用」画等号</text>
 
-  <rect x="40" y="88" width="140" height="108" rx="5" fill="#fffdf5" stroke="#fcd34d" stroke-width="1"/>
-  <rect x="48" y="94" width="124" height="16" rx="8" fill="#fef3c7"/>
-  <text x="110" y="105" font-size="8.4" font-weight="700" fill="#92400e" text-anchor="middle">用户态</text>
-  <text x="110" y="132" font-size="10.5" font-weight="700" fill="#92400e" text-anchor="middle">① 传参</text>
-  <text x="110" y="151" font-size="9" fill="#78350f" text-anchor="middle">系统调用号 + 参数</text>
-  <text x="110" y="167" font-size="9" fill="#78350f" text-anchor="middle">放寄存器或压栈</text>
-  <text x="110" y="184" font-size="8.6" fill="#a16207" text-anchor="middle">服务程序按约定取</text>
+  <rect x="20" y="68" width="202" height="206" rx="7" fill="#eff6ff" stroke="#93c5fd" stroke-width="1.2"/>
+  <rect x="20" y="68" width="202" height="32" rx="7" fill="#dbeafe"/>
+  <text x="121" y="89" text-anchor="middle" font-size="12" font-weight="700" fill="#1e3a8a">系统调用 · 主动 / 同步</text>
+  <text x="34" y="122" font-size="11" font-weight="700" fill="#1e40af">访管 / trap 指令</text>
+  <text x="34" y="145" font-size="10.5" fill="#334155">read / fork / open …</text>
+  <text x="34" y="166" font-size="10.5" fill="#334155">用户主动请求内核服务</text>
+  <text x="34" y="192" font-size="10.5" font-weight="700" fill="#1e40af">同步：trap 那一刻进入</text>
+  <text x="34" y="214" font-size="10.5" fill="#334155">trap 在用户态执行</text>
+  <text x="34" y="236" font-size="10.5" fill="#334155">返回后继续下一条指令</text>
+  <text x="34" y="260" font-size="10" font-weight="700" fill="#b45309">它是非特权指令</text>
 
-  <rect x="200" y="88" width="140" height="108" rx="5" fill="#fffbeb" stroke="#fcd34d" stroke-width="1"/>
-  <rect x="208" y="94" width="124" height="16" rx="8" fill="#fcd34d"/>
-  <text x="270" y="105" font-size="8.4" font-weight="700" fill="#78350f" text-anchor="middle">用户态 → 内核态</text>
-  <text x="270" y="132" font-size="10.5" font-weight="700" fill="#92400e" text-anchor="middle">② Trap 访管</text>
-  <text x="270" y="151" font-size="9" fill="#78350f" text-anchor="middle">陷入指令在用户态执行</text>
-  <text x="270" y="167" font-size="9" fill="#78350f" text-anchor="middle">它是非特权指令</text>
-  <text x="270" y="184" font-size="8.6" fill="#a16207" text-anchor="middle">执行完已在内核态</text>
+  <rect x="239" y="68" width="202" height="206" rx="7" fill="#ecfdf5" stroke="#86efac" stroke-width="1.2"/>
+  <rect x="239" y="68" width="202" height="32" rx="7" fill="#d1fae5"/>
+  <text x="340" y="89" text-anchor="middle" font-size="12" font-weight="700" fill="#166534">外中断 · 被动 / 异步</text>
+  <text x="253" y="122" font-size="11" font-weight="700" fill="#166534">CPU 外部事件</text>
+  <text x="253" y="145" font-size="10.5" fill="#334155">I/O 完成 / 时钟 / 键盘</text>
+  <text x="253" y="166" font-size="10.5" fill="#334155">硬件发出中断请求</text>
+  <text x="253" y="192" font-size="10.5" font-weight="700" fill="#166534">异步：与当前指令无关</text>
+  <text x="253" y="214" font-size="10.5" fill="#334155">在指令执行间隙响应</text>
+  <text x="253" y="236" font-size="10.5" fill="#334155">回到被中断点的下一条</text>
+  <text x="253" y="260" font-size="10" font-weight="700" fill="#b45309">不是用户主动发起</text>
 
-  <rect x="360" y="88" width="140" height="108" rx="5" fill="#f8fbff" stroke="#93c5fd" stroke-width="1"/>
-  <rect x="368" y="94" width="124" height="16" rx="8" fill="#dbeafe"/>
-  <text x="430" y="105" font-size="8.4" font-weight="700" fill="#1e3a8a" text-anchor="middle">内核态</text>
-  <text x="430" y="132" font-size="10.5" font-weight="700" fill="#1e3a8a" text-anchor="middle">③ 查表 + 执行</text>
-  <text x="430" y="151" font-size="9" fill="#1e40af" text-anchor="middle">按调用号查系统调用表</text>
-  <text x="430" y="167" font-size="9" fill="#1e40af" text-anchor="middle">执行对应服务例程</text>
-  <text x="430" y="184" font-size="8.6" fill="#3b82f6" text-anchor="middle">可能按调度换进程</text>
+  <rect x="458" y="68" width="202" height="206" rx="7" fill="#fffbeb" stroke="#fcd34d" stroke-width="1.2"/>
+  <rect x="458" y="68" width="202" height="32" rx="7" fill="#fef3c7"/>
+  <text x="559" y="89" text-anchor="middle" font-size="12" font-weight="700" fill="#92400e">异常 · 被动 / 同步</text>
+  <text x="472" y="122" font-size="11" font-weight="700" fill="#92400e">当前指令引起</text>
+  <text x="472" y="145" font-size="10.5" fill="#334155">除零 / 缺页 / 越界</text>
+  <text x="472" y="166" font-size="10.5" fill="#334155">非法操作码 / 特权指令越权</text>
+  <text x="472" y="192" font-size="10.5" font-weight="700" fill="#92400e">同步：由当前指令触发</text>
+  <text x="472" y="214" font-size="10.5" fill="#334155">处理后重执行或终止进程</text>
+  <text x="472" y="236" font-size="10.5" fill="#334155">缺页处理完恢复原指令</text>
+  <text x="472" y="260" font-size="10" font-weight="700" fill="#b45309">越权进内核 ≠ 系统调用</text>
 
-  <rect x="520" y="88" width="140" height="108" rx="5" fill="#f8fbff" stroke="#93c5fd" stroke-width="1"/>
-  <rect x="528" y="94" width="124" height="16" rx="8" fill="#bfdbfe"/>
-  <text x="590" y="105" font-size="8.4" font-weight="700" fill="#1e3a8a" text-anchor="middle">内核态 → 用户态</text>
-  <text x="590" y="132" font-size="10.5" font-weight="700" fill="#1e3a8a" text-anchor="middle">④ IRET 返回</text>
-  <text x="590" y="151" font-size="9" fill="#1e40af" text-anchor="middle">恢复被中断的现场</text>
-  <text x="590" y="167" font-size="9" fill="#1e40af" text-anchor="middle">模式位置 1</text>
-  <text x="590" y="184" font-size="8.6" fill="#3b82f6" text-anchor="middle">回到断点的下一条</text>
+  <rect x="20" y="292" width="640" height="54" rx="7" fill="#f8fafc" stroke="#cbd5e1" stroke-width="1"/>
+  <text x="34" y="312" font-size="11" font-weight="700" fill="#334155">系统调用顺序：① 传参 → ② Trap → ③ 查表执行 → ④ IRET 返回</text>
+  <text x="34" y="333" font-size="10.5" fill="#475569">硬件（中断隐指令）：保存 PC / PSW、置模式位、查向量入口　｜　OS（内核软件）：保存通用寄存器</text>
 
-  <line x1="180" y1="145" x2="198" y2="145" stroke="#94a3b8" stroke-width="1.4"/>
-  <polygon points="200,145 191,140 191,150" fill="#94a3b8"/>
-  <line x1="340" y1="145" x2="358" y2="145" stroke="#94a3b8" stroke-width="1.4"/>
-  <polygon points="360,145 351,140 351,150" fill="#94a3b8"/>
-  <line x1="500" y1="145" x2="518" y2="145" stroke="#94a3b8" stroke-width="1.4"/>
-  <polygon points="520,145 511,140 511,150" fill="#94a3b8"/>
-
-  <line x1="270" y1="196" x2="270" y2="214" stroke="#fca5a5" stroke-width="1.2" stroke-dasharray="3 2"/>
-  <line x1="430" y1="196" x2="430" y2="214" stroke="#93c5fd" stroke-width="1.2" stroke-dasharray="3 2"/>
-  <rect x="200" y="214" width="140" height="72" rx="5" fill="#fee2e2" stroke="#fca5a5" stroke-width="1"/>
-  <text x="210" y="232" font-size="9" font-weight="700" fill="#991b1b">硬件（中断隐指令）</text>
-  <text x="210" y="250" font-size="8.6" fill="#7f1d1d">保存断点 PC 与 PSW</text>
-  <text x="210" y="264" font-size="8.6" fill="#7f1d1d">把模式位置 0</text>
-  <text x="210" y="278" font-size="8.6" fill="#7f1d1d">查向量表得入口地址</text>
-  <rect x="360" y="214" width="140" height="72" rx="5" fill="#dbeafe" stroke="#93c5fd" stroke-width="1"/>
-  <text x="370" y="232" font-size="9" font-weight="700" fill="#1e3a8a">OS（内核软件）</text>
-  <text x="370" y="250" font-size="8.6" fill="#1e40af">保存通用寄存器与屏蔽字</text>
-  <text x="370" y="264" font-size="8.6" fill="#1e40af">按调用号查系统调用表</text>
-  <text x="370" y="278" font-size="8.6" fill="#1e40af">执行例程、恢复现场</text>
-
-  <rect x="40" y="298" width="620" height="72" rx="6" fill="#f8fafc" stroke="#cbd5e1" stroke-width="1"/>
-  <text x="52" y="318" font-size="9.5" font-weight="700" fill="#334155">系统调用按功能分五类</text>
-  <text x="52" y="336" font-size="9" fill="#475569">设备管理（请求/释放/启动）｜文件管理（读/写/创建/删除）｜进程控制（创建/撤销/阻塞/唤醒）</text>
-  <text x="52" y="352" font-size="9" fill="#475569">进程通信（消息传递/信号）｜内存管理（分配与回收、取得作业内存区大小和起始地址）</text>
-
-  <!-- 用户态 → 内核态的四种触发情形 -->
-  <rect x="40" y="382" width="620" height="214" rx="6" fill="#ffffff" stroke="#cbd5e1" stroke-width="1"/>
-  <text x="52" y="402" font-size="10.5" font-weight="700" fill="#1e40af">用户态 → 内核态的四种触发情形（唯一入口都是「陷入 / trap」）</text>
-
-  <rect x="52" y="412" width="292" height="80" rx="5" fill="#eff6ff" stroke="#93c5fd"/>
-  <text x="64" y="430" font-size="10" font-weight="700" fill="#1e40af">主动 · 自愿</text>
-  <text x="64" y="448" font-size="9.5" font-weight="700" fill="#1e3a8a">系统调用（访管 / trap 指令）</text>
-  <text x="64" y="464" font-size="9" fill="#475569">read / fork / open … 用户主动请求内核服务</text>
-  <text x="64" y="480" font-size="9" fill="#475569">同步：执行 trap 那刻进入，返回后继续下一条</text>
-
-  <rect x="352" y="412" width="296" height="80" rx="5" fill="#f0fdf4" stroke="#86efac"/>
-  <text x="364" y="430" font-size="10" font-weight="700" fill="#166534">被动 · 被迫</text>
-  <text x="364" y="448" font-size="9.5" font-weight="700" fill="#14532d">① 外中断（异步，CPU 外部）</text>
-  <text x="364" y="464" font-size="9" fill="#475569">I/O 完成、时钟中断、键盘鼠标</text>
-  <text x="364" y="480" font-size="9" fill="#475569">与当前指令无关，随时可能插入</text>
-
-  <rect x="352" y="498" width="296" height="34" rx="5" fill="#f0fdf4" stroke="#86efac"/>
-  <text x="364" y="513" font-size="9.5" font-weight="700" fill="#14532d">② 异常（同步，当前指令引起）</text>
-  <text x="364" y="527" font-size="9" fill="#475569">除零、缺页、越界、非法操作码</text>
-
-  <rect x="352" y="538" width="296" height="34" rx="5" fill="#f0fdf4" stroke="#86efac"/>
-  <text x="364" y="553" font-size="9.5" font-weight="700" fill="#14532d">③ 执行特权指令 → 触发异常</text>
-  <text x="364" y="567" font-size="9" fill="#475569">用户态越权被硬件拦截，不是主动进内核</text>
-
-  <rect x="52" y="498" width="292" height="74" rx="5" fill="#fffbeb" stroke="#fcd34d"/>
-  <text x="64" y="515" font-size="9.5" font-weight="700" fill="#92400e">易错三点</text>
-  <text x="64" y="531" font-size="8.6" fill="#78350f">① 陷入指令是非特权指令，在用户态执行；返回靠 IRET</text>
-  <text x="64" y="545" font-size="8.6" fill="#78350f">② 中断异步 vs 异常同步——判据是「是否与当前指令有关」</text>
-  <text x="64" y="559" font-size="8.6" fill="#78350f">③ 缺页属异常、执行特权指令被拦截，都不是系统调用</text>
-  <text x="64" y="573" font-size="8.6" fill="#78350f">　 时钟中断/KLT 切换进内核，但不是用户主动发起</text>
+  <rect x="20" y="360" width="640" height="46" rx="7" fill="#fff7ed" stroke="#fdba74" stroke-width="1"/>
+  <text x="34" y="380" font-size="10.5" font-weight="700" fill="#9a3412">判据：主动请求 = 系统调用；与当前指令有关 = 异常；无关 = 外中断；特权指令越权 = 异常</text>
+  <text x="34" y="398" font-size="10.5" fill="#7c2d12">系统调用五类：设备管理 / 文件管理 / 进程控制 / 进程通信 / 内存管理</text>
 </svg>
