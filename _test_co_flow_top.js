@@ -31,9 +31,9 @@ check('ISA 说明覆盖作用 / 边界 / 六类约定 / 完整执行流程',
 const figs = all.filter(i => i.src || i.inline);
 const imgs = figs.filter(i => i.src);
 const inline = figs.filter(i => i.inline);
-check('收录全部 63 张独立配图', imgs.length, 63);
+check('收录全部 64 张独立配图', imgs.length, 64);
 check('收录 2 张讲义内联 figure', inline.length, 2);
-check('图解总数 65', figs.length, 65);
+check('图解总数 66', figs.length, 66);
 check('副标题张数与实际图解数一致', flow.subtitle.includes(`全部 ${figs.length} 张讲义图解`), true);
 check('所有独立图文件存在', imgs.every(i => fs.existsSync(path.join(ROOT, 'pwa', i.src))), true);
 check('内联图都是 struct-fig', inline.every(i => /<figure class="struct-fig/.test(i.inline)), true);
