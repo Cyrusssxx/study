@@ -74,7 +74,7 @@ check('全计组黄框 >= 4 个（后续批次只增不减）',
 check('加粗总量提升（>=800）', (notesRaw.match(/<b>/g) || []).length >= 800, true);
 
 check('对比表存在且为 4 列', h733.includes('<table class="mc-table">'), true);
-check('对比表 20 行（三种 I/O 8 行 + 周期挪用/交替访存 8 行 + 并行度表）', (h733.match(/<tr>/g) || []).length, 20);
+check('对比表 23 行（三种 I/O 11 行 + 周期挪用/交替访存 8 行 + 并行度表）', (h733.match(/<tr>/g) || []).length, 23);
 check('对比表覆盖三个方式',
   ['程序查询', '程序中断', 'DMA'].every(k => h733.slice(h733.indexOf('<table')).includes(k)), true);
 
