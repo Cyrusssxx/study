@@ -593,45 +593,58 @@
                 </div>
 
                 <div class="cg-block">
-                    <h3>② 各层速查表 <small>（PDU / 地址 / 设备 / 协议 / 核心考点 一张表记全）</small></h3>
+                    <h3>② 各层速查表 <small>（OSI 七层 PDU 全覆盖 · 承载层辨析 · 一张表记全）</small></h3>
                     <div class="cg-tw">
                         <table class="cg-tb">
                             <thead>
-                                <tr><th>层</th><th>PDU 名称</th><th>寻址</th><th>典型设备</th><th>核心协议</th><th>本质职责</th></tr>
+                                <tr><th>层（OSI 七层 / 教学五层）</th><th>PDU 名称（OSI 术语）</th><th>寻址</th><th>典型设备</th><th>核心协议（承载标注）</th><th>本质职责</th></tr>
                             </thead>
                             <tbody>
                                 <tr>
-                                    <td><b>应用层 ⑤</b></td><td>报文 message</td><td>域名 / URL</td><td>网关、服务器</td>
-                                    <td>HTTP · FTP · SMTP · POP3 · IMAP · DNS · DHCP · SNMP · Telnet</td>
+                                    <td><b>应用层 ⑤</b><br>OSI 第7层</td><td>APDU · 报文 message</td><td>域名 / URL</td><td>网关、服务器</td>
+                                    <td>HTTP · FTP · SMTP · POP3 · IMAP · DNS · DHCP · SNMP · Telnet；<b>RIP（UDP 520）、BGP（TCP 179）承载在应用层</b></td>
                                     <td>直接为用户应用进程提供服务</td>
                                 </tr>
                                 <tr>
-                                    <td><b>传输层 ④</b></td><td>报文段 segment（TCP）<br>用户数据报（UDP）</td><td>端口号 port</td><td>网关</td>
+                                    <td>表示层<br>OSI 第6层（教学并入应用层）</td><td>PPDU（格式 / 加密 / 压缩）</td><td>—</td><td>—</td>
+                                    <td>ASCII · JPEG · MPEG · SSL/TLS</td>
+                                    <td>统一数据表示格式</td>
+                                </tr>
+                                <tr>
+                                    <td>会话层<br>OSI 第5层（教学并入应用层）</td><td>SPDU（会话建立 / 同步 / 恢复）</td><td>—</td><td>—</td>
+                                    <td>RPC · NetBIOS</td>
+                                    <td>建立并维持通信会话</td>
+                                </tr>
+                                <tr>
+                                    <td><b>传输层 ④</b><br>OSI 第4层</td><td>TPDU · 报文段 segment（TCP）<br>用户数据报（UDP）</td><td>端口号 port</td><td>网关</td>
                                     <td>TCP · UDP</td>
                                     <td>进程到进程（端到端）的复用分用与可靠传输</td>
                                 </tr>
                                 <tr>
-                                    <td><b>网络层 ③</b></td><td>分组 / 数据报 packet</td><td>IP 地址</td><td>路由器、三层交换机</td>
-                                    <td>IP · ICMP · RIP · OSPF · BGP · (ARP)</td>
+                                    <td><b>网络层 ③</b><br>OSI 第3层</td><td>NPDU · 分组 / 数据报 packet</td><td>IP 地址</td><td>路由器、三层交换机</td>
+                                    <td>IP · ICMP · IGMP · <b>OSPF（直接封装 IP，协议号 89）</b>；RIP / BGP 功能属此层，但承载在应用层（见上）</td>
                                     <td>主机到主机的选路与转发</td>
                                 </tr>
                                 <tr>
-                                    <td><b>数据链路层 ②</b></td><td>帧 frame</td><td>MAC 地址</td><td>交换机、网桥、网卡</td>
+                                    <td><b>数据链路层 ②</b><br>OSI 第2层</td><td>LPDU · 帧 frame</td><td>MAC 地址</td><td>交换机、网桥、网卡</td>
                                     <td>以太网 · PPP · HDLC</td>
                                     <td>相邻结点间的成帧、差错控制、介质访问</td>
                                 </tr>
                                 <tr>
-                                    <td><b>物理层 ①</b></td><td>比特 bit</td><td>无（不寻址）</td><td>中继器、集线器</td>
+                                    <td><b>物理层 ①</b><br>OSI 第1层</td><td>比特 bit（无标准 PDU 封装）</td><td>无（不寻址）</td><td>中继器、集线器</td>
                                     <td>—（RS-232、RJ-45 等接口标准）</td>
                                     <td>在传输介质上透明传输比特流</td>
                                 </tr>
                             </tbody>
                         </table>
                     </div>
+                    <div class="cg-tip"><b>承载层 ≠ 功能层：</b>RIP / BGP 的功能是<b>网络层路由</b>（生成路由表），但它们是<b>应用层进程</b>——RIP 用 UDP 520、BGP 用 TCP 179 承载；OSPF 则<b>直接封装进 IP</b>（协议号 89），不经过传输层。同类：DNS→UDP/TCP 53、DHCP→UDP 67/68、SNMP→UDP 161/162，虽用传输层端口，仍属应用层协议。</div>
                     <ul class="cg-pts">
                         <li><span class="cg-key">必考</span><b>数据链路层的三件事</b>：成帧（封装成帧）、差错控制、<em>介质访问控制</em>——只有链路层才有「介质访问控制」这个子层。</li>
                         <li><span class="cg-key">易混</span><b>ARP 属于哪一层？</b>教材口径：ARP 工作在<b>网络层与链路层之间</b>，考研通常归入网络层（也有书归链路层），考试按题目上下文判断，别死记。</li>
                         <li><span class="cg-key">规律</span>每一层都<b>只跟对端同层对话</b>（对等通信），下层向上层提供服务；<b>下层看不到上层的语义</b>——这是分层思想的核心。</li>
+                        <li><span class="cg-key">必考</span><b>OSI 七层 PDU 全记</b>：应用 APDU（报文）/ 表示 PPDU / 会话 SPDU / 传输 TPDU（报文段）/ 网络 NPDU（分组）/ 链路 LPDU（帧）/ 物理 比特。公式 <code>n 层 PDU = n 层 PCI（首部）+ n+1 层 PDU</code>；表示层 / 会话层只考「并入应用层」，不考细节。</li>
+                        <li><span class="cg-key">必考</span><b>路由协议三兄弟承载</b>：RIP→UDP 520（应用层）｜OSPF→直接 IP 89（网络层）｜BGP→TCP 179（应用层）。详见 ⑥ 路由协议表。</li>
                     </ul>
                 </div>
 
@@ -1147,7 +1160,7 @@
                                 <tr><td>算法</td><td>距离向量（Bellman-Ford）</td><td>链路状态（Dijkstra）</td><td>路径向量</td></tr>
                                 <tr><td>度量</td><td><b>跳数</b>（最大 15，16 = 不可达）</td><td>带宽 / 费用 / 时延 / 负载</td><td>AS 路径 + 策略（不追求最优）</td></tr>
                                 <tr><td>交换方式</td><td>仅与<b>相邻</b>路由器交换全部路由表</td><td><b>洪泛</b>链路状态给全网</td><td>AS 边界路由器之间</td></tr>
-                                <tr><td>承载</td><td>UDP <code>520</code> · 30s 广播</td><td>直接用 IP（协议号 <code>89</code>）</td><td>TCP <code>179</code></td></tr>
+                                <tr><td>承载（≠功能层）</td><td>UDP <code>520</code> · 30s 广播（<b>应用层进程</b>）</td><td>直接用 IP（协议号 <code>89</code>，网络层）</td><td>TCP <code>179</code>（<b>应用层进程</b>）</td></tr>
                                 <tr><td>特点</td><td>简单、收敛慢、<b>坏消息传得慢</b></td><td>收敛快、支持区域划分、负载均衡</td><td>策略优先、规模大</td></tr>
                             </tbody>
                         </table>
@@ -1542,7 +1555,7 @@
                             <tbody>
                                 <tr><td><b>应用层</b></td><td>域名 / URL</td><td>可变</td><td>DNS（域名→IP）、HTTP、FTP、SMTP</td></tr>
                                 <tr><td><b>传输层</b></td><td><b>端口号</b></td><td>16 位</td><td>TCP / UDP（用端口区分进程）</td></tr>
-                                <tr><td><b>网络层</b></td><td><b>IP 地址</b></td><td>32 位（IPv6 128 位）</td><td>IP、ICMP、OSPF、RIP、BGP</td></tr>
+                                <tr><td><b>网络层</b></td><td><b>IP 地址</b></td><td>32 位（IPv6 128 位）</td><td>IP、ICMP、OSPF（直接 IP）；RIP / BGP 功能属网络层、承载在应用层</td></tr>
                                 <tr><td><b>数据链路层</b></td><td><b>MAC 地址</b></td><td>48 位</td><td>ARP（IP→MAC）、以太网、PPP、HDLC</td></tr>
                             </tbody>
                         </table>
