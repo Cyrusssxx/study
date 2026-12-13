@@ -52,7 +52,8 @@ check('Q66 无压平串', /时机模式变化P执行陷入指令/.test(exp66), f
 const ROMAN_Q = [3, 4, 14, 15, 20, 31, 35, 37, 64, 68, 74, 76, 79, 80, 87, 88, 95, 99, 104, 111, 125, 149, 157];
 check('罗马编号分行题数', qs.filter(q => /\n(?:Ⅰ|Ⅱ|Ⅲ|Ⅳ|I|II|III|IV)[．\.]/.test(q.content)).length, ROMAN_Q.length);
 check('编号题均无连排', qs.every(q => {
-    const s = stripTables(q.content).replace(/<pre[\s\S]*?<\/pre>/g, '');
+    // 里昂题用 <br> 分行、老题用 \n 分行，二者都视为换行后再检测连排
+    const s = stripTables(q.content).replace(/<pre[\s\S]*?<\/pre>/g, '').replace(/<br\s*\/?>/gi, '\n');
     return !/(?<!\n)(?:Ⅰ|Ⅱ|Ⅲ|Ⅳ|III|II|IV|I)[．\.][^\n]{20,}(?:Ⅰ|Ⅱ|Ⅲ|Ⅳ|III|II|IV|I)[．\.]/.test(s);
 }), true);
 check('Q3 四行编号', (byNum(3).content.match(/\n(?:Ⅰ|Ⅱ|Ⅲ|Ⅳ)．/g) || []).length, 4);
