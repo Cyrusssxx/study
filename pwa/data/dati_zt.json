@@ -20,7 +20,7 @@
   2010,
   2009
  ],
- "total": 126,
+ "total": 162,
  "legacy": {
   "dati_co_4_1_01": "co_zt2026_43",
   "dati_co_5_3_05": "co_zt2026_44",
@@ -249,6 +249,14 @@
          "a": "<div class=\"daka-analysis\">考点：单链表单遍扫描、快慢指针（两指针间距 k）。\n易错点：快指针先走 k 步后慢指针才同步出发；表长&lt;k 时快指针走完仍不足 k 步须返回失败；k&lt;=0 与空表要特判；“倒数第 k 个”从 1 计数。</div><div class=\"sol-wrap\"><div class=\"sol-source\">📘 《【一休】算法课程讲义》</div><table class=\"sol-score\"><tr><th>做题思路</th><th>方法</th><th>预计得分</th></tr><tr><td>暴力解</td><td>遍历链表两次</td><td class=\"sol-score-num\">15</td></tr><tr><td>暴力解</td><td>链表转数组</td><td class=\"sol-score-num\">13</td></tr><tr><td>优化解</td><td>链表操作，前后指针</td><td class=\"sol-score-num\">15</td></tr></table><details class=\"sol-fold\" open><summary class=\"sol-head\">解法1 · 暴力解 · 遍历链表两次</summary><div class=\"sol-item\"><div class=\"sol-sec\">基本设计思想</div><div class=\"sol-text\">要找到倒数第k个结点，但链表不能回退，所以需要知道他是从前往后数第t个结点（不算头结点），t=n-k+1，n是\n总结点数，那我们只需要先遍历一次链表求出n，然后再遍历一次链表找到第t个结点。</div><div class=\"sol-sec\">代码</div><pre class=\"code-block\">int ans(node* list, int k)                      // 查找链表倒数第k个结点，k超出长度返回0\n{\n    node* p=list-&gt;link;                         // p指向首元结点\n    int t, n=0;                                 // n统计链表长度，t为待找序号\n    while (p!=NULL)                             // 第一趟遍历求链表长度\n    {\n        n++;\n        p=p-&gt;link;\n    }\n    t=n-k+1;                                    // 倒数第k个即正数第n-k+1个\n    if (t&lt;=0) return 0;                         // k不合法，查找失败\n    p=list;                                     // 从头结点开始往后移t次\n    for (int i=0; i&lt;t; i++)                     // 第二趟从头结点走t步\n        p=p-&gt;link;\n    printf(&quot;%d\\n&quot;, p-&gt;data);                    // 输出倒数第k个元素的值\n    return 1;                                   // 查找成功\n}</pre><div class=\"sol-cx\">时间复杂度：O(n)（完整遍历两趟）   空间复杂度：O(1)</div></div></details><details class=\"sol-fold\"><summary class=\"sol-head\">解法2 · 优化解 · 链表转数组</summary><div class=\"sol-item\"><div class=\"sol-sec\">基本设计思想</div><div class=\"sol-text\">遍历链表，将所有结点都存放在数组中，最后输出数组中倒数第k个元素即可。</div><div class=\"sol-sec\">代码</div><pre class=\"code-block\">int ans(node* list, int k)                      // 借助结点地址数组，直接取倒数第k个\n{\n    node* A[maxn];                              // 结点数组\n    node* p=list-&gt;link;                         // 正在遍历的结点\n    int n=0;                                    // 数组中结点个数\n    while (p!=NULL)\n    {\n        A[n++]=p;                               // 顺序存入结点地址\n        p=p-&gt;link;\n    }\n    if (n&lt;k) return 0;                          // k不合法，查找失败\n    printf(&quot;%d\\n&quot;, A[n-k]-&gt;data);               // 输出倒数第k个元素的值\n    return 1;                                   // 查找成功\n}</pre><div class=\"sol-cx\">时间复杂度：O(n)（完整遍历两趟）   空间复杂度：O(n)（结点指针数组）</div></div></details><details class=\"sol-fold\"><summary class=\"sol-head\">解法3 · 链表操作，前后指针</summary><div class=\"sol-item\"><div class=\"sol-sec\">基本设计思想</div><div class=\"sol-text\">初始时设置两个指针left和right都指向头结点，right指针先后移k次，若此过程中left指向了NULL则查找失败，返回\n0。然后将left和right同时后移，直到right指向NULL为止，因为left和right直接相差k次移动，所以此时left一定指向倒数\n第k个结点，输出left，返回1。</div><div class=\"sol-sec\">代码</div><pre class=\"code-block\">int ans(node* list, int k)                      // 双指针：right先走k步，再与left同步后移\n{\n    node* left=list;                            // 慢指针left\n    node* right=list;                           // 快指针right\n    for (int i=0; i&lt;k; i++)                     // right先走k步\n    {\n        right=right-&gt;link;\n        if (right==NULL) return 0;              // 链表长度不足k\n    }\n    while (right!=NULL)                         // 两指针同步后移，right到尾时left即倒数第k个\n    {\n        left=left-&gt;link;\n        right=right-&gt;link;\n    }\n    printf(&quot;%d\\n&quot;, left-&gt;data);                 // 输出倒数第k个元素的值\n    return 1;                                   // 查找成功\n}</pre><div class=\"sol-cx\">时间复杂度：O(n)（right 先走 k 步，两指针再同步走 n 步）   空间复杂度：O(1)</div></div></details></div><div class=\"code-figs zt-daka-figs\"><div class=\"code-figs-label\">📷 解答原图</div><img src=\"data/daka_figs/ds_daka_2_3_7_17_a_0.jpg\" loading=\"lazy\" alt=\"教材原图\"></div>",
          "svgs": [],
          "oldIds": []
+        },
+        {
+         "id": "ds_bishua_hx_027",
+         "num": 1,
+         "real": false,
+         "source": "哈喜老师·DS代码必刷",
+         "q": "设整数数组 A[0..n-1]，若存在下标 i，使得 i 左侧所有元素之和等于 i 右侧所有元素之和（i 本身不计入任何一侧），则称 i 为平衡点。设计尽可能高效的算法返回第一个平衡点下标，不存在则返回 −1。<br>\n（1）给出算法的基本设计思想。<br>\n（2）根据算法设计思想，采用 C 或 C++ 语言描述，关键之处给出注释。<br>\n（3）说明你所设计算法的时间复杂度和空间复杂度。",
+         "a": "<p><b>（1）设计思想</b></p>\n<p>解法一（暴力法）：依次枚举每个候选下标 i，对每个 i 分别累计算左侧之和与右侧之和，相等即返回 i。实现简单但存在大量重复求和，时间 O(n²)。</p>\n<p>解法二（前缀和法，最优）：先一遍扫描求出数组总和 sum。再从头扫描，用变量 left 维护「当前下标左侧元素之和」：右侧和 = sum−left−A[i]。若 left == sum−left−A[i]，即 2×left + A[i] == sum，则 i 为平衡点，立即返回；否则令 left += A[i]，继续考察下一个位置。只扫描两遍数组，时间 O(n)，空间 O(1)。</p>\n<p><b>（2）算法实现</b></p><pre class=\"code-block\">// 解法一\nint BalancePoint1(int A[], int n) {\n    for (int i = 0; i &lt; n; i++) {\n        int left = 0, right = 0;\n        for (int j = 0; j &lt; i; j++)      // 左侧之和\n            left += A[j];\n        for (int j = i + 1; j &lt; n; j++)  // 右侧之和\n            right += A[j];\n        if (left == right)\n            return i;                   // 返回第一个平衡点\n    }\n    return -1;                          // 不存在平衡点\n}\n// 解法二\nint BalancePoint2(int A[], int n) {\n    int sum = 0;\n    for (int i = 0; i &lt; n; i++)          // 第一遍：求总和\n        sum += A[i];\n    int left = 0;                        // i 左侧元素之和\n    for (int i = 0; i &lt; n; i++) {\n        // 右侧和 = sum - left - A[i]，平衡条件化简为 2*left + A[i] == sum\n        if (2 * left + A[i] == sum)\n            return i;\n        left += A[i];\n    }\n    return -1;\n}</pre><p><b>（3）复杂度</b>：解法一 O(n²) 时间、O(1) 空间；解法二 O(n) 时间、O(1) 空间。</p>"
         }
        ]
       },
@@ -296,6 +304,22 @@
          "a": "<div class=\"daka-analysis\">考点：带权路径长度 WPL、先序/层次遍历带深度、叶结点判定。\n易错点：递归深度定义要统一（根深度从 0 或 1 计，WPL 相应差一个权值）；只累加叶结点（左右孩子皆空）的 deep*weight；层次遍历需队列记录深度。</div><div class=\"sol-wrap\"><div class=\"sol-source\">📘 《【一休】算法课程讲义》</div><details class=\"sol-fold\" open><summary class=\"sol-head\">解法1 · 前序/中序/后序遍历，下面给出的是先序遍历</summary><div class=\"sol-item\"><div class=\"sol-sec\">基本设计思想</div><div class=\"sol-text\">先序遍历二叉树，设置全局变量 WPL，每次 p 访问到叶子结点时 p 的权值与深度相乘（根结点深度 depth=0），\n再累加到 WPL 中。\n（3）算法如下：</div><div class=\"sol-sec\">代码</div><pre class=\"code-block\">typedef struct BTNode{\n    int weight;\n    struct BTNode *left, *right;\n}BTNode;\nint WPL=0;                                      // WPL是全局变量\nvoid PreOrder(BTNode *p, int depth)             // 当前结点p，深度depth\n{\n    if (p==NULL)                                // p是空结点\n        return;\n    if (p-&gt;left==NULL &amp;&amp; p-&gt;right==NULL)        // p是叶结点\n        WPL+=depth*p-&gt;weight;                   // 叶结点：累加权值×深度\n    PreOrder(p-&gt;left, depth+1);                 // 递归调用左孩子\n    PreOrder(p-&gt;right, depth+1);                // 递归调用右孩子\n}</pre><div class=\"sol-cx\">时间复杂度：O(n)（一次先序遍历）   空间复杂度：O(n)（递归栈，树退化链时 O(n)）</div></div></details><details class=\"sol-fold\"><summary class=\"sol-head\">解法2 · 后序遍历</summary><div class=\"sol-item\"><div class=\"sol-sec\">基本设计思想</div><div class=\"sol-text\">后序遍历二叉树，设置全局变量 WPL，如果访问到叶结点则把权值返回给父亲，如果是非叶结点则该结点权值等于\n左、右孩子的权值和，累加到 WPL 中，并将该权值返回给父亲。\n（3）算法如下：</div><div class=\"sol-sec\">代码</div><pre class=\"code-block\">typedef struct BTNode{\n    int weight;\n    struct BTNode *left, *right;\n}BTNode;\nint WPL=0;                                      // WPL是全局变量\nint PostOrder(BTNode *p)\n{\n    if (p==NULL)                                // p是空结点\n        return 0;\n    int L=PostOrder(p-&gt;left);                   // 递归调用左孩子\n    int R=PostOrder(p-&gt;right);                  // 递归调用右孩子\n    if (p-&gt;left==NULL &amp;&amp; p-&gt;right==NULL)\n        return p-&gt;weight;                       // p是叶结点\n    WPL=WPL+L+R;                                // p是非叶结点\n    return L+R;                                 // 向上返回该子树的WPL\n}</pre><div class=\"sol-cx\">时间复杂度：O(n)（一次后序遍历）   空间复杂度：O(n)（递归栈，树退化链时 O(n)）</div></div></details></div><div class=\"code-figs zt-daka-figs\"><div class=\"code-figs-label\">📷 解答原图</div><img src=\"data/daka_figs/ds_daka_5_3_3_15_a_0.jpg\" loading=\"lazy\" alt=\"教材原图\"><img src=\"data/daka_figs/ds_daka_5_3_3_15_a_1.jpg\" loading=\"lazy\" alt=\"教材原图\"></div>",
          "svgs": [],
          "oldIds": []
+        },
+        {
+         "id": "ds_bishua_hx_028",
+         "num": 1,
+         "real": false,
+         "source": "哈喜老师·DS代码必刷",
+         "q": "若在平衡二叉排序树的每个节点中增设一个 lsize 域，其值为它的左子树中的节点数加 1。试设计算法，确定树中第 k 小的节点的位置。<br>\n（1）给出算法的基本设计思想。<br>\n（2）使用 C 或 C++ 语言，给出二叉树结点的数据类型定义。<br>\n（3）根据设计思想，采用 C 或 C++ 语言描述算法，关键之处给出注释。",
+         "a": "<p><b>（1）设计思想</b></p>\n<p>解法一：由于 lsize = 左子树节点数 + 1，lsize 恰好是「本节点在中序序列中的排名」。若 T−&gt;lsize == k：根 T 就是第 k 小；若 &gt; k：第 k 小在左子树，递归查左子树第 k 小；若 &lt; k：第 k 小在右子树，此时左子树的 lsize−1 个节点和根都小于它，等价于查右子树第 k−lsize 小。</p>\n<p>解法二：思路与解法一一致，转换为迭代（非递归）。</p>\n<p>解法三：BST 的中序序列递增，第 k 小就是中序遍历访问到的第 k 个节点。用非递归中序遍历（显式栈）配合计数器 count，每弹栈访问一个节点就 count++，当 count == k 时返回该节点。</p>\n<p><b>（2）结点定义</b></p><pre class=\"code-block\">typedef struct BSTNode {\n    int data;\n    int lsize;                    // 左子树节点数 + 1\n    struct BSTNode *lchild, *rchild;\n} BSTNode, *BSTree;</pre><p><b>（3）算法实现</b></p><pre class=\"code-block\">// 解法一\nBSTree Search_Small(BSTree T, int k) {\n    if (T == NULL || k &lt; 1) return NULL;\n    if (T-&gt;lsize == k) return T;\n    else if (T-&gt;lsize &gt; k) return Search_Small(T-&gt;lchild, k);\n    else return Search_Small(T-&gt;rchild, k - T-&gt;lsize);\n}\n// 解法二\nBSTree Search_Small_Iter(BSTree T, int k) {\n    if (T == NULL || k &lt; 1) return NULL;\n    BSTree p = T;\n    while (p != NULL) {\n        if (p-&gt;lsize == k) return p;\n        else if (p-&gt;lsize &gt; k) p = p-&gt;lchild;\n        else { k -= p-&gt;lsize; p = p-&gt;rchild; }\n    }\n    return NULL;\n}\n// 解法三\nBSTree Search_Small_Inorder(BSTree T, int k) {\n    if (T == NULL || k &lt; 1) return NULL;\n    BSTree stack[100], p = T;\n    int top = -1, count = 0;\n    while (p || top &gt;= 0) {\n        if (p) { stack[++top] = p; p = p-&gt;lchild; }\n        else {\n            p = stack[top--];\n            if (++count == k) return p;\n            p = p-&gt;rchild;\n        }\n    }\n    return NULL;\n}</pre>"
+        },
+        {
+         "id": "ds_bishua_hx_029",
+         "num": 2,
+         "real": false,
+         "source": "哈喜老师·DS代码必刷",
+         "q": "已知一棵二叉树采用「两个孩子链表」式的双数组存储结构：该二叉树共有 n 个结点，结点编号依次为 1, 2, …, n。使用两个一维数组 L[n+1] 和 R[n+1] 存储该树，其中 L[i] 和 R[i] 分别存放结点 i 的左孩子和右孩子的结点编号，若相应孩子不存在则其值为 0。<br>\n要求：<br>\n（1）试设计一个算法，判别给定结点 u 是否为结点 v 的子孙结点，给出算法的基本设计思想；<br>\n（2）设计一个算法 void BuildParent(int L[], int R[], int T[], int n)，由数组 L 和 R 建立一维数组 T[n+1]，使得 T[i]（i = 1, 2, …, n）存放结点 i 的双亲结点编号，根结点的双亲编号为 0；<br>\n（3）基于（2）中所建立的数组 T，设计一个算法判别结点 u 是否为结点 v 的子孙结点，并分析时间和空间复杂度。",
+         "a": "<p><b>（1）</b>从结点 v 出发向下遍历以 v 为根的子树，在遍历过程中查找结点 u。若查找成功，则 u 位于 v 的子树中；若整个子树遍历完毕仍未找到，则 u 不是 v 的子孙。递归实现：当前结点为 v，若 v == u 则成功；否则分别递归查找左子树 L[v] 和右子树 R[v]，二者之一成功即返回真。</p>\n<p><b>（2）（3）算法实现</b></p><pre class=\"code-block\">void BuildParent(int L[], int R[], int T[], int n){\n    int i;\n    for (i = 1; i &lt;= n; i++)  T[i] = 0;   /* 初始化，根的 T 值保持为 0 */\n    for (i = 1; i &lt;= n; i++) {\n        if (L[i] != 0)  T[L[i]] = i;      /* i 是左孩子 L[i] 的双亲 */\n        if (R[i] != 0)  T[R[i]] = i;      /* i 是右孩子 R[i] 的双亲 */\n    }\n}\nint IsDescendant(int T[], int u, int v){\n    while (T[u] != 0) {                   /* 未到根则继续向上 */\n        u = T[u];                         /* u 上移至其双亲 */\n        if (u == v) return 1;             /* 途中遇到 v，查找成功 */\n    }\n    return 0;                             /* 已到根仍未遇到 v */\n}</pre><p><b>复杂度</b>：BuildParent 时间 O(n)、空间 O(1)（不计输出数组）；IsDescendant 时间 O(h)（h 为树高，最坏 O(n)）、空间 O(1)。</p>"
         }
        ]
       },
@@ -381,6 +405,27 @@
          "a": "<div class=\"daka-analysis\">考点：快速排序 partition 思想、“第 k 小元素”减治选择、集合划分使个数差最小且和差最大。\n易错点：枢轴定位到 n/2（k-1）位置即停止，无需完全排序；平均 O(n)/O(1) 是快排划分的期望，最坏 O(n^2)；若要求各段内部相对顺序不变，partition 不稳定需换辅助数组/前插。</div><div class=\"sol-wrap\"><div class=\"sol-source\">📘 《【一休】算法课程讲义》</div><table class=\"sol-score\"><tr><th>做题思路</th><th>方法</th><th>预计得分</th></tr><tr><td>暴力解</td><td>快速排序</td><td class=\"sol-score-num\">9</td></tr><tr><td>优化解</td><td>多指针法</td><td class=\"sol-score-num\">12</td></tr><tr><td>优化解</td><td>多指针法</td><td class=\"sol-score-num\">13</td></tr></table><details class=\"sol-fold\" open><summary class=\"sol-head\">解法1 · 暴力解 · 快速排序</summary><div class=\"sol-item\"><div class=\"sol-sec\">基本设计思想</div><div class=\"sol-text\">对数组 A[0…n-1] 进行快速排序得到升序，排序后集合 S1 是 A[0...n/2-1]（向下取整），集合S2是 A[n/2…n-1]（向\n下取整）。</div><div class=\"sol-sec\">代码</div><pre class=\"code-block\">void Qsort(int A[], int L, int R, int )         // 快速排序（辅助函数）\n{ \n    if (L&gt;=R)\n        return;                                 // 当前区间元素个数&lt;=1则退出\n    int pivot, i=L, j=R;                        // i和j是左右两个数组下标移动\n    pivot=A[L];                                 // pivot作为基准值参与比较\n    while (i&lt;j){\n        while (i&lt;j &amp;&amp; A[j]&gt;=pivot)\n            j--;\n        while (i&lt;j &amp;&amp; A[i]&lt;=pivot)\n            i++;\n        if (i&lt;j)\n            swap(A[i], A[j]);                   // A[j]&lt;pivot，A[i]&gt;pivot\n    }\n    swap(A[L], A[i]);                           // 将基准值放入他的最终位置\n    Qsort(A, L, i-1);                           // 递归处理左区间\n    Qsort(A, i+1, R);                           // 递归处理右区间\n}\nvoid ans(int A[], int n)                        // 排序后前n/2个为A1，其余为A2\n{\n    Qsort(A, 0, n-1);                           // 先快速排序\n    输出A1：A[0~n/2-1]\n    输出A2：A[n/2~n-1]                           // 奇数时中间数分给A2\n}</pre><div class=\"sol-cx\">时间复杂度：O(n log n)（快速排序平均）   空间复杂度：O(log n)（快排递归栈）</div></div></details><details class=\"sol-fold\"><summary class=\"sol-head\">解法2 · 特殊解 · 多指针法（递归</summary><div class=\"sol-item\"><div class=\"sol-sec\">基本设计思想</div><div class=\"sol-text\">对数组 A[0~n-1] 进行类似快速排序的做法，在处理左右区间时只处理可能包含中位数的区间，即如果区间的范围是\n[L, R]，则只有 L&lt;=n/2-1&lt;=R 才会处理该区间。对快排的递归调用稍作修改即可。</div><div class=\"sol-sec\">代码</div><pre class=\"code-block\">void Quick_Select(int A[], int L, int R, int n)  // 快速选择：只递归包含n/2-1的一侧\n{ \n    if (L&gt;=R)\n        return;                                 // 当前区间元素个数&lt;=1则退出\n    int pivot, i=L, j=R;                        // i和j是左右两个数组下标移动\n    pivot=A[L];                                 // pivot作为基准值参与比较\n    while (i&lt;j){\n        while (i&lt;j &amp;&amp; A[j]&gt;=pivot)\n            j--;\n        while (i&lt;j &amp;&amp; A[i]&lt;=pivot)\n            i++;\n        if (i&lt;j)\n            swap(A[i], A[j]);                   // A[j]&lt;pivot，A[i]&gt;pivot\n    }\n    swap(A[L], A[i]);                           // 将基准值放入他的最终位置\n    if (n/2-1==i) break;                        // 基准恰好落在n/2-1位，划分完成\n    if (n/2-1&gt;=L &amp;&amp; n/2-1&lt;=i-1) \n        Quick_Select(A, L, i-1, int n);         // n/2-1在左区间范围中，选择左区间递归处理\n    else\n        Quick_Select(A, i+1, R, int n);         // n/2-1在右区间范围中，选择右区间递归处理\n}\nvoid ans(int A[], int n)                        // 划分完成后前半为A1，后半为A2\n{\n    Quick_Select(A, 0, n-1, n);                 // 快速选择划分\n    输出A1：A[0~n/2-1]\n    输出A2：A[n/2~n-1]                           // 奇数时中间数分给A2\n}</pre><div class=\"sol-cx\">时间复杂度：O(n)（平均，证明见下）   空间复杂度：O(log n)（平均递归深度）。（注：关于此方法的时间复杂度记住即可，不需要掌握，《算法导论》上有完整证明） 时间复杂度证明 这是一个「快速选择」（Quick Select）的递归算法，类似快排。 每次划分时，仍然执行一次 partition（类似快排的分区），其时间是 O(区间长度)，第一次是 O(n)，下一次是 O(n/2)，再下一次是 O(n/4)，以此类推。 但与快排不同的是： 快排每次递归处理两个子区间； 而这里的 Quick Select 只递归处理包含第 n/2 个元素的那一侧子区间 —— 只递归一个子区间。 因此，总时间复杂度满足如下递归关系： 这是典型的「二分递归 + 线性工作量」，根据递推公式展开： 注意这样求的其实是平均时间复杂度是 O(n)，但对于和快速排序有关的方法，我们都可以写平均时间复杂度来。</div></div></details><details class=\"sol-fold\"><summary class=\"sol-head\">解法3 · 特殊解 · 多指针法（非递归</summary><div class=\"sol-item\"><div class=\"sol-sec\">基本设计思想</div><div class=\"sol-text\">对数组A[0~n-1]进行类似快速排序的做法，在处理左右区间时只处理可能包含中位数的区间，即如果区间的范围是\n[l, r]，则只有l&lt;=n/2-1&lt;=r才会处理该区间，可以不用递归来写，每次划分后修改l和r的范围即可。</div><div class=\"sol-sec\">代码</div><pre class=\"code-block\">void ans(int A[], int n)                        // 迭代式快排划分，直到基准落在n/2-1位\n{\n    int L=0, R=n-1;                             // 当前待划分区间\n    while (L&lt;R){                                // 类快排划分过程\n        int pivot, i=L, j=R;                    // i和j是左右两个数组下标移动\n        pivot=A[L];                             // pivot作为基准值参与比较\n        while (i&lt;j){\n            while (i&lt;j &amp;&amp; A[j]&gt;=pivot)\n                j--;\n            while (i&lt;j &amp;&amp; A[i]&lt;=pivot)\n                i++;\n            if (i&lt;j)\n                swap(A[i], A[j]);               // A[j]&lt;pivot，A[i]&gt;pivot\n        }\n        swap(A[L], A[i]);                       // 将基准值放入他的最终位置\n        if (n/2-1==i) break;                    // 分成所需要的两个区间\n        if (n/2-1&gt;=L &amp;&amp; n/2-1&lt;=i-1) R=i-1;      // n/2-1在左区间范围中，修改右边界R\n        else L=i+1;                             // n/2-1在右区间范围中，修改左边界L\n    }\n    输出A1：A[0~n/2-1]\n    输出A2：A[n/2~n-1]                           // 奇数时中间数分给A2\n}</pre><div class=\"sol-cx\">时间复杂度：O(n)（类快排划分，平均；最坏 O(n²)）   空间复杂度：O(1)（非递归）</div></div></details></div><div class=\"code-figs zt-daka-figs\"><div class=\"code-figs-label\">📷 解答原图</div><img src=\"data/daka_figs/ds_daka_8_3_3_4_a_0.jpg\" loading=\"lazy\" alt=\"教材原图\"><img src=\"data/daka_figs/ds_daka_8_3_3_4_a_1.jpg\" loading=\"lazy\" alt=\"教材原图\"></div>",
          "svgs": [],
          "oldIds": []
+        }
+       ]
+      },
+      {
+       "name": "链表",
+       "questions": [
+        {
+         "id": "ds_bishua_hx_030",
+         "num": 1,
+         "real": false,
+         "source": "哈喜老师·DS代码必刷",
+         "q": "已知两个带头结点指针 l1、l2 的非空单链表，每个链表表示一个非负整数：链表中各结点的数据域按逆序依次存储该整数的各位十进制数字（即头结点后的第一个结点存储个位），且每个结点仅存储一位数字。结点类型定义如下：<br><pre class=\"code-block\">typedef struct LNode {\n    int data;              // 数据域\n    struct LNode *next;    // 指针域\n} LNode, *LinkList;</pre>例如，链表 l1 = [2,4,3] 表示整数 342，链表 l2 = [5,6,4] 表示整数 465，两数之和为 807，则算法应返回表示 807 的链表 [7,0,8]（即 342 + 465 = 807）。再如 l1 = [9,9,9,9,9,9,9]（9999999），l2 = [9,9,9,9]（9999），两数之和为 10009998，应返回 [8,9,9,9,0,0,0,1]。<br>\n要求设计一个算法，计算这两个整数之和，并以与输入相同的形式（逆序存储）返回表示和的单链表。假设两链表长度分别为 m 和 n。<br>\n（1）给出算法的基本设计思想；<br>\n（2）根据设计思想，采用 C 或 C++ 语言描述算法，关键之处给出注释；<br>\n（3）说明时间复杂度和空间复杂度。",
+         "a": "<p><b>（1）设计思想</b>：从两个链表的头部开始同步向后遍历，即实现从低位到高位的逐位相加。每一轮取出两链表当前位置的数字，加上上一次的进位得 sum；sum%10 得当前位数字、sum/10 得进位。只有当链表全部遍历完且进位为 0 时停止，否则持续新增结点并插入。</p>\n<p><b>（2）算法实现</b></p><pre class=\"code-block\">LinkList AddTwoNumbers(LinkList l1, LinkList l2) {\n    LNode dummy;                    // 辅助头结点（哨兵）\n    dummy.next = NULL;\n    LNode *tail = &amp;dummy;           // tail 指向结果链表的尾结点\n    int carry = 0;                  // 进位，初始为 0\n    while (l1 != NULL || l2 != NULL || carry != 0) {\n        int sum = carry;            // 当前位数字之和 + 低位进位\n        if (l1 != NULL) { sum += l1-&gt;data; l1 = l1-&gt;next; }\n        if (l2 != NULL) { sum += l2-&gt;data; l2 = l2-&gt;next; }\n        carry = sum / 10;           // 传递给高位的进位\n        LNode *p = (LNode *)malloc(sizeof(LNode));\n        p-&gt;data = sum % 10;         // 本位的数字\n        p-&gt;next = NULL;\n        tail-&gt;next = p;             // 尾插法，保持逆序存储\n        tail = p;\n    }\n    return dummy.next;              // 返回结果链表（不含辅助头结点）\n}</pre><p><b>（3）复杂度</b>：时间 O(max(m, n))，空间 O(1)（不计结果链表）。</p>"
+        },
+        {
+         "id": "ds_bishua_hx_031",
+         "num": 2,
+         "real": false,
+         "source": "哈喜老师·DS代码必刷",
+         "q": "已知一个带有表头结点的单链表，结点结构如下：<br><pre class=\"code-block\">typedef struct ListNode {\n    int val;\n    struct ListNode *next;\n} ListNode;</pre>设该链表只给出了头指针 head（指向表头结点）。请设计一个尽可能高效的算法，对链表中每 k 个结点一组进行就地翻转（k 为正整数且 k ≤ 链表长度）。若结点总数不是 k 的整数倍，则最后剩余的结点保持原有顺序不变。<br>\n例如：链表中数据依次为 (1, 2, 3, 4, 5)，k = 2 时，算法执行后为 (2, 1, 4, 3, 5)；k = 3 时，算法执行后为 (3, 2, 1, 4, 5)。<br>\n（1）给出算法的基本设计思想；<br>\n（2）根据设计思想，采用 C 语言描述算法，关键之处给出注释。",
+         "a": "<p><b>（1）设计思想</b>：设置虚拟头结点 dummy 指向 head，另设指针 pre 指向每组待翻转区间的前驱（初始为 dummy）；从 pre 出发先向后探测 k 个结点，得到本组区间 [p, q] 及其后继 nxt；若不足 k 个，说明是最后剩余部分，直接结束返回；用头插法将区间内 k 个结点逐一摘下、逆序插回 pre 之后（等价于对子链表执行一次就地逆置），翻转后原区间尾结点变头结点；将 pre 更新为原区间第一个结点（翻转后的尾结点），继续处理下一组。</p>\n<p><b>（2）算法实现</b></p><pre class=\"code-block\">ListNode* reverseKGroup(ListNode* head, int k) {\n    ListNode dummy; dummy.val = 0; dummy.next = head;  /* 虚拟头结点 */\n    ListNode *pre = &amp;dummy;                            /* 每组区间的前驱 */\n    while (1) {\n        /* 探测本组第 k 个结点 end，不足 k 个则结束 */\n        ListNode *end = pre;\n        for (int i = 0; i &lt; k; i++) {\n            end = end-&gt;next;\n            if (end == NULL) return dummy.next;\n        }\n        ListNode *nxt = end-&gt;next;   /* 本组后继，供下一轮使用 */\n        /* 头插法将 [pre-&gt;next, end] 区间就地逆置 */\n        ListNode *p = pre-&gt;next;     /* 区间首结点（翻转后为尾结点） */\n        ListNode *cur = p-&gt;next;\n        while (cur != nxt) {\n            p-&gt;next = cur-&gt;next;     /* 摘下 cur */\n            cur-&gt;next = pre-&gt;next;   /* 头插到 pre 之后 */\n            pre-&gt;next = cur;\n            cur = p-&gt;next;\n        }\n        pre = p;                     /* pre 更新为翻转后的尾结点 */\n    }\n}</pre>"
         }
        ]
       }
@@ -470,6 +515,14 @@
          "a": "<div class=\"analysis-content\"><p>1）使用一棵二叉树保存字符集中各字符的编码，每个编码对应于从根开始到达某叶结点的\n一条路径，路径长度等于编码位数，路径到达的叶结点中保存该编码对应的字符。</p><p>2）从左至右依次扫描 0/1 串中的各位。从根开始，根据串中当前位沿当前结点的左子指针\n或右子指针下移，直到移动到叶结点时为止。输出叶结点中保存的字符。然后从根开始\n重复这个过程，直到扫描到 0/1 串结束，译码完成。</p><p>3）二叉树既可用于保存各字符的编码，又可用于检测编码是否具有前缀特性。判定编码是\n否具有前缀特性的过程，也是构建二叉树的过程。初始时，二叉树中仅含有根结点，其\n左子指针和右子指针均为空。</p><p>依次读入每个编码 C，建立/寻找从根开始对应于该编码的一条路径，过程如下：</p><p>对每个编码，从左至右扫描 C 的各位，根据 C 的当前位 (0 或 1) 沿结点的指针（左子指\n针或右子指针）向下移动。当遇到空指针时，创建新结点，让空指针指向该新结点并继续\n移动。沿指针移动的过程中，可能遇到三种情况：</p><ol><li>若遇到了叶结点（非根），则表明不具有前缀特性，返回。</li><li>若在处理 C 的所有位的过程中，均没有创建新结点，则表明不具有前缀特性，返回。</li><li>若在处理 C 的最后一个编码位时创建了新结点，则继续验证下一个编码。</li></ol><p>若所有编码均通过验证，则编码具有前缀特性。</p></div>",
          "svgs": [],
          "oldIds": []
+        },
+        {
+         "id": "ds_bishua_hx_034",
+         "num": 3,
+         "real": false,
+         "source": "哈喜老师·DS应用必刷",
+         "q": "某深空探测器的数传链路带宽极窄，回传报文仅由 6 种字符组成。地面站对历史报文统计得到各字符出现频次如下（共 40 个字符）：A=10、B=5、C=3、D=8、E=2、F=12。<br>\n工程需求两条：一，接收端解码时不作任何额外约定——不发送分隔符、不发送码长表以外的同步信息，仅凭编码本身就能把连续比特流无歧义地切分回字符；二，在此前提下使报文的总传输比特数尽量少。<br>\n1. 设计满足需求的编码方案：给出每种字符的编码，使得该编码在「总比特数最少」意义下是最优的，并给出总传输比特数。<br>\n2. 若改用等长编码传输这 40 个字符，需要多少比特？你的方案节省比例是多少？<br>\n3. 说明接收端如何把连续比特流切分回字符序列，并对收到的比特串 101011100011 给出还原结果；指出你的方案赖以成立的性质及其成立条件。",
+         "a": "<p><b>（1）</b>答案不唯一。一种哈夫曼编码方案：A=11、B=001、C=0001、D=10、E=0000、F=01，带权路径长度 WPL = <b>95</b>。</p>\n<p><b>（2）</b>6 种字符等长编码需 ⌈log₂6⌉ = 3 位，共 40×3 = 120 比特；哈夫曼方案需 95 比特，节省比例 (120−95)/120 ≈ <b>20.8%</b>。</p>\n<p><b>（3）</b>接收端从比特流首位开始逐位与编码表匹配：每当已读入的前缀恰好等于某个字符的编码，即唯一确定该字符、输出并回到首位继续匹配。方案赖以成立的性质是<b>前缀编码</b>：任一字符的编码都不是另一字符编码的前缀，因此比特流切分方式唯一，无需分隔符也不可能有歧义；成立条件即哈夫曼编码天然满足的前缀约束。</p>"
         }
        ]
       }
@@ -607,6 +660,22 @@
           "zt_2009_41_an_1"
          ],
          "oldIds": []
+        },
+        {
+         "id": "ds_bishua_hx_032",
+         "num": 1,
+         "real": false,
+         "source": "哈喜老师·DS应用必刷",
+         "q": "现使用有向图 G=(V,E) 表示教务系统课程关系，其中 V={C1,C2,C3,C4,C5,C6}，E 见表，其中 &lt;u,v&gt; 表示先修课程 u 后才能修课程 v。依赖关系：C1→C2、C1→C3、C2→C4、C3→C4、C4→C5、C4→C6（先开设箭头起点课程，才能开设箭头终点课程）。<br>\n（1）为教务系统设计一种算法流程，该算法能检测出依赖关系能否生成开课顺序（文字描述）。按照你的流程，不同的开课顺序共有多少种？<br>\n（2）若新增一条依赖 C5→C2，若随即报错，判断报错是否正确？并说明理由。除 C5 和 C2 外，受影响的课程还有哪些？<br>\n（3）若「把每条依赖对看作连接两门课的一条关系，初始让每门课自成一个集合；逐条读入依赖对，若两门课已在同一集合则判定冲突，否则合并两集合。」请指出该思路适用于哪种类型的依赖关系，如果把它直接用于本题的有向依赖能否正常判断出冲突，若能说明理由，否则举出 1 个反例。<br>\n（4）若要求这 6 门课程构成一个「从任一门课出发、沿依赖箭头都能到达其他任一门课」的依赖网，最少需要登记多少条依赖关系？说明理由。",
+         "a": "<p><b>（1）</b>流程：反复扫描剩余课程，将「当前没有任何未排课程排在它前面」的课程输出，并从数据中移除它对其他课程的依赖贡献；若某次扫描找不到可输出课程但仍有课程未排，则报告「方案冲突」。</p>\n<p>不同的开课顺序共有 <b>4 种</b>。输出 C1 后 C2、C3 的入度同时为 0，可任选先后（2 种）；输出 C4 后 C5、C6 同时为 0，可任选先后（2 种），共 2×2 = 4。</p>\n<p><b>（2）</b>报错正确。加入 C5→C2 后出现回路 C2→C4→C5→C2，不存在拓扑序列。还有 C4 和 C6 受影响。</p>\n<p><b>（3）</b>并查集判环只适用于<b>无向图</b>：它维护的「同一集合」只表示「已经连通」，与边的方向无关。用于本题有向依赖会丢弃方向信息而产生误判。反例：有向图含依赖 a→b、a→c、b→d、c→d，它无环（是 DAG）；但按以上过程处理到 c→d 时，c 与 d 已连通（经 a→b→d），被误判为冲突。</p>\n<p><b>（4）</b>最少 <b>6 条</b>依赖关系。因为 n 个顶点的有向图强连通的最少边数为 n。</p>"
+        },
+        {
+         "id": "ds_bishua_hx_035",
+         "num": 4,
+         "real": false,
+         "source": "哈喜老师·DS应用必刷",
+         "q": "某物流平台的调度引擎负责计算中转场之间的最低运输成本。平台共有 5 个中转场 A、B、C、D、E，线路均为单向，成本如下表（负值表示享受平台补贴）：A→B=4、A→C=1、C→B=2、B→D=5、C→D=8、B→E=3、C→E=6、D→E=−3。<br>\n调度程序采用如下策略：①初始令出发点距离为 0、其余为无穷大；②每轮从「未确定」的中转场中选取当前距离估计值最小者，标记为「已确定」，并用它的每条出边改进相邻点距离；③重复直到所有点确定，输出结果。<br>\n1. 写出该程序以 A 为出发点求解的完整过程：每轮选中的中转场、各点距离估计值的变化，以及程序最终输出。<br>\n2. 程序给出「从 A 到 E 的最低成本为 6」，但 E 点实际出现过最低运费是 5，表明程序出错。给出真实的最低成本线路与成本，并解释程序失效的原因。<br>\n3. 平台计划升级引擎，要求支持「任意两个中转场之间」的最低成本，且网络允许存在补贴线路。可以采用什么算法？说明其适用条件。",
+         "a": "<p><b>（1）Dijkstra 过程</b></p><table class=\"dati-tbl\"><thead><tr><th>轮次</th><th>本轮确定</th><th>dist(A)</th><th>dist(B)</th><th>dist(C)</th><th>dist(D)</th><th>dist(E)</th></tr></thead><tbody>\n<tr><td>初始</td><td>—</td><td>0</td><td>4</td><td>1</td><td>∞</td><td>∞</td></tr>\n<tr><td>1</td><td>C（dist=1）</td><td>0</td><td>3</td><td>—</td><td>9</td><td>7</td></tr>\n<tr><td>2</td><td>B（dist=3）</td><td>0</td><td>—</td><td>—</td><td>8</td><td>6</td></tr>\n<tr><td>3</td><td>E（dist=6）</td><td>0</td><td>—</td><td>—</td><td>8</td><td>6</td></tr>\n<tr><td>4</td><td>D（dist=8）</td><td>0</td><td>—</td><td>—</td><td>8</td><td>—</td></tr>\n</tbody></table><p>顶点确定顺序为 C、B、E、D，程序输出 dist = {A:0, B:3, C:1, D:8, E:6}，即 E 点为 6。</p>\n<p><b>（2）</b>E 点结果错误。真实最低成本线路为 A→C→B→D→E，成本 1+2+5+(−3) = <b>5</b>。该策略（Dijkstra）只在没有负权边时成立。</p>\n<p><b>（3）</b>采用 <b>Floyd 算法</b>，一次性求出所有顶点对之间的最短路径，时间复杂度 O(n³)，允许图中存在负权边，但要求图中不含负权回路。</p>"
         }
        ]
       }
@@ -666,6 +735,27 @@
          "a": "<div class=\"analysis-content\"><p>1）由装载因子为 0.7, 数据总数为 7, 得一维数组大小为 7/0.7= 10, 数组下标为 0~9。所构造的散列函数值见下表。</p><table><thead><tr><th style=\"text-align:center\">key</th><th style=\"text-align:center\">7</th><th style=\"text-align:center\">8</th><th style=\"text-align:center\">30</th><th style=\"text-align:center\">11</th><th style=\"text-align:center\">18</th><th style=\"text-align:center\">9</th><th style=\"text-align:center\">14</th></tr></thead><tbody><tr><td style=\"text-align:center\">H(key)</td><td style=\"text-align:center\">0</td><td style=\"text-align:center\">3</td><td style=\"text-align:center\">6</td><td style=\"text-align:center\">5</td><td style=\"text-align:center\">5</td><td style=\"text-align:center\">6</td><td style=\"text-align:center\">0</td></tr></tbody></table><p>采用线性探测再散列法处理冲突，所构造的散列表见下表。</p><table><thead><tr><th style=\"text-align:center\">地址</th><th style=\"text-align:center\">0</th><th style=\"text-align:center\">1</th><th style=\"text-align:center\">2</th><th style=\"text-align:center\">3</th><th style=\"text-align:center\">4</th><th style=\"text-align:center\">5</th><th style=\"text-align:center\">6</th><th style=\"text-align:center\">7</th><th style=\"text-align:center\">8</th><th style=\"text-align:center\">9</th></tr></thead><tbody><tr><td style=\"text-align:center\">关键词</td><td style=\"text-align:center\">7</td><td style=\"text-align:center\">14</td><td style=\"text-align:center\"></td><td style=\"text-align:center\">8</td><td style=\"text-align:center\"></td><td style=\"text-align:center\">11</td><td style=\"text-align:center\">30</td><td style=\"text-align:center\">18</td><td style=\"text-align:center\">9</td><td style=\"text-align:center\"></td></tr></tbody></table><p>2）查找成功时，是根据每个元素查找次数来计算平均长度的，在等概率的情况下，各关键字的查找次数见下表。</p><table><thead><tr><th style=\"text-align:center\">key</th><th style=\"text-align:center\">7</th><th style=\"text-align:center\">8</th><th style=\"text-align:center\">30</th><th style=\"text-align:center\">11</th><th style=\"text-align:center\">18</th><th style=\"text-align:center\">9</th><th style=\"text-align:center\">14</th></tr></thead><tbody><tr><td style=\"text-align:center\">次数</td><td style=\"text-align:center\">1</td><td style=\"text-align:center\">1</td><td style=\"text-align:center\">1</td><td style=\"text-align:center\">1</td><td style=\"text-align:center\">3</td><td style=\"text-align:center\">3</td><td style=\"text-align:center\">2</td></tr></tbody></table><p><span class=\"katex\"><span aria-hidden=\"true\" class=\"katex-html\"><span class=\"base\"><span class=\"strut\" style=\"height:.8333em;vertical-align:-.15em\"></span><span class=\"mord\"><span class=\"mord text\"><span class=\"mord\">ASL</span></span><span class=\"msupsub\"><span class=\"vlist-t vlist-t2\"><span class=\"vlist-r\"><span class=\"vlist\" style=\"height:.3283em\"><span style=\"top:-2.55em;margin-right:.05em\"><span class=\"pstrut\" style=\"height:2.7em\"></span><span class=\"sizing reset-size6 size3 mtight\"><span class=\"mord mtight\"><span class=\"mord text mtight\"><span class=\"mord cjk_fallback mtight\">成功</span></span></span></span></span></span><span class=\"vlist-s\">​</span></span><span class=\"vlist-r\"><span class=\"vlist\" style=\"height:.15em\"><span></span></span></span></span></span></span></span></span></span>\n= 查找次数/元素个数 = (1 + 2 + 1 + 1 + 1 + 3 + 3)/7= 12/7。</p><p>这里要特别防止惯性思维。查找失败时，是根据查找失败位置计算平均次数，根据散列函数 mod7，初始只可能在 0<del>6 的位置。等概率情况下，查找 0</del>6 位置查找失败的查找次数见下表。</p><table><thead><tr><th style=\"text-align:center\">H(key)</th><th style=\"text-align:center\">0</th><th style=\"text-align:center\">1</th><th style=\"text-align:center\">2</th><th style=\"text-align:center\">3</th><th style=\"text-align:center\">4</th><th style=\"text-align:center\">5</th><th style=\"text-align:center\">6</th></tr></thead><tbody><tr><td style=\"text-align:center\">次数</td><td style=\"text-align:center\">3</td><td style=\"text-align:center\">2</td><td style=\"text-align:center\">1</td><td style=\"text-align:center\">2</td><td style=\"text-align:center\">1</td><td style=\"text-align:center\">5</td><td style=\"text-align:center\">4</td></tr></tbody></table><p><span class=\"katex\"><span aria-hidden=\"true\" class=\"katex-html\"><span class=\"base\"><span class=\"strut\" style=\"height:.8333em;vertical-align:-.15em\"></span><span class=\"mord\"><span class=\"mord text\"><span class=\"mord\">ASL</span></span><span class=\"msupsub\"><span class=\"vlist-t vlist-t2\"><span class=\"vlist-r\"><span class=\"vlist\" style=\"height:.3283em\"><span style=\"top:-2.55em;margin-right:.05em\"><span class=\"pstrut\" style=\"height:2.7em\"></span><span class=\"sizing reset-size6 size3 mtight\"><span class=\"mord mtight\"><span class=\"mord text mtight\"><span class=\"mord cjk_fallback mtight\">不成功</span></span></span></span></span></span><span class=\"vlist-s\">​</span></span><span class=\"vlist-r\"><span class=\"vlist\" style=\"height:.15em\"><span></span></span></span></span></span></span></span></span></span>\n= 查找次数/散列后地址个数 = (3 + 2 + 1 + 2 + 1 + 5 + 4)/7= 18/7。</p></div>",
          "svgs": [],
          "oldIds": []
+        },
+        {
+         "id": "ds_bishua_hx_036",
+         "num": 5,
+         "real": false,
+         "source": "哈喜老师·DS应用必刷",
+         "q": "已知关键字序列 {23, 34, 14, 38, 46, 16, 68, 15, 7, 31, 26}，散列函数 H(key) = key mod 7。<br>\n（1）采用链地址法解决冲突，散列表地址空间为 0~6，新结点插入到同地址链表的表头。按给定顺序插入全部关键字，画出最终的散列表，并分别计算查找成功和查找失败的平均查找长度；说明两个平均查找长度的分母各取什么、为什么。<br>\n（2）采用再散列法解决冲突，散列表地址空间为 0~10，初始地址为 H(key)，第 i 次探测地址为 (H(key)+i·H₂(key)) mod 11（i=1,2,…），其中 H₂(key)=5−(key mod 5)。按给定顺序插入前 6 个关键字，写出每个关键字的最终地址；若有关关键字经过多次探测，列出其探测序列。<br>\n（3）采用链地址法时，为什么把新结点插入到链头只需 O(1) 时间？这种做法的前提是什么？<br>\n（4）采用开放定址法的散列表，删除元素时为什么只能作删除标记而不能真正清空该单元？",
+         "a": "<p><b>（1）链地址法最终散列表</b>（头 → 尾）：0: 7→14；1: 15；2: 16→23；3: 31→38；4: 46；5: 26→68；6: 34。</p>\n<p>查找成功 ASL：分母取关键字个数 11（每个关键字查找概率相同）；查找失败 ASL：分母取散列表地址个数 7（失败时按散列地址落到各槽，7 个地址等概率）。</p>\n<p><b>（2）再散列法（插入前 6 个关键字）</b></p><table class=\"dati-tbl\"><thead><tr><th>关键字</th><th>H(key)</th><th>探测过程</th><th>最终地址</th></tr></thead><tbody>\n<tr><td>23</td><td>2</td><td>地址 2 为空</td><td>2</td></tr>\n<tr><td>34</td><td>6</td><td>地址 6 为空</td><td>6</td></tr>\n<tr><td>14</td><td>0</td><td>地址 0 为空</td><td>0</td></tr>\n<tr><td>38</td><td>3</td><td>地址 3 为空</td><td>3</td></tr>\n<tr><td>46</td><td>4</td><td>地址 4 为空</td><td>4</td></tr>\n<tr><td>16</td><td>2</td><td>冲突；H₂(16)=5−(16 mod 5)=4；(2+1×4) mod 11=6 仍被 34 占用；(2+2×4) mod 11=10 为空</td><td>10</td></tr>\n</tbody></table><p><b>（3）</b>挂链头只需修改两个指针（新结点指向原头结点、表头指向新结点），与链长无关，时间 O(1)；前提是不要求链内保持插入序。</p>\n<p><b>（4）</b>探测过程中某记录的查找路径可能途经后来其他记录占用的位置。若真把某位置清空，探测进行到该处会提前终止，导致「查找路径经过此位置」的其他已存记录永远查不到；打「已删除」标记则查找时跳过、继续探测，插入时又可将该位置视为可复用，兼顾两者。</p>"
+        }
+       ]
+      },
+      {
+       "name": "7.4 B树和B+树",
+       "questions": [
+        {
+         "id": "ds_bishua_hx_033",
+         "num": 2,
+         "real": false,
+         "source": "哈喜老师·DS应用必刷",
+         "q": "某数据库存储引擎用磁盘上的树形结构建立索引。该索引树满足以下约束：①每个结点至多有 5 棵子树；②除根结点外，每个结点至少有 3 棵子树；③含 k 棵子树的结点恰有 k−1 个关键字；④结点内关键字按升序排列，子树按关键字间隔划分。<br>\n测试序列一：从空树开始依次插入主键 20，40，60，80，50，30，10，35。<br>\n测试序列二：在序列一的最终形态上，删除主键 60，引擎日志显示「叶结点关键字数不足，触发再平衡」。<br>\n（1）画出测试序列一插入全部完成后的索引树形态，说明该过程经历了几次分裂。<br>\n（2）画出测试序列二中删除后的索引树形态。<br>\n（3）若该索引现约存有 100 个主键。无论它们如何分布，在这棵索引树上定位任一主键，从根结点读起，磁盘读取次数不超过 4 次，且至少需要 3 次。请判断该说法是否正确，若正确则说明理由；否则举出反例。<br>\n（4）该引擎将每个结点的大小设计为恰好等于一个磁盘页（外存读写的最小单位）。解释这一设计决策的道理，并说明索引树的层数与查询时磁盘读取次数的关系。",
+         "a": "<p><b>（1）（2）插入/删除后的树形态</b>（按 5 阶 B 树规则，结点最多 5 棵子树、最多 4 个关键字，非根至少 3 棵子树、至少 2 个关键字）：</p><img src=\"data/dati_figs/bishua/haxi_ds_app_a2_fig.png\" alt=\"题目配图\" style=\"max-width:100%;height:auto;display:block;margin:12px 0\">\n<p>插入过程共经历 3 次分裂（插入 60 使根分裂、插入 10 使左叶分裂、插入 35 使叶结点分裂）。删除 60 后叶结点关键字数不足，触发再平衡（借位或合并）。</p>\n<p><b>（3）</b>该说法<b>错误</b>，至少需要 1 次即可（根结点即为目标）。推理：5 阶 B 树下界来源——除根外每结点至少 3 棵子树、根至少 2 棵，故第 h+1 层的失败结点（叶）至少 2×3<sup>h−1</sup> 个，且失败结点恰为 n+1 = 101 个。由 2×3<sup>h−1</sup> ≤ 101 得 h−1 ≤ log₃50.5 ≈ 3.57，故 h ≤ 4，磁盘读取至多 4 次；但若根结点就含目标关键字，1 次即可，故「至少 3 次」错误。</p>\n<p><b>（4）</b>索引树查询的磁盘读取次数约等于树高：从根到目标结点，每访问一个结点读盘一次。结点取一个磁盘页大小，可使一次 I/O 恰好读入完整结点：结点过小则树变高、读取次数增多；超过页大小则读一个结点需多次 I/O，得不偿失。</p>"
         }
        ]
       }
@@ -944,6 +1034,14 @@
          "oldIds": [
           "dati_co_4_2_03"
          ]
+        },
+        {
+         "id": "co_bishua_mz_022",
+         "num": 4,
+         "real": false,
+         "source": "木子老师·计组必刷",
+         "q": "假设一个主频为 1 GHz、CPI 为 5 的 CPU 需要从某个成块传送的 I/O 设备读取 1000 B 的数据到主存缓冲区中，该 I/O 设备一旦启动即按 50 kB/s 的数据传输率向主机传送 1000 B 数据，每个字节的读取、处理并存入内存缓冲区需要 1000 个时钟周期，请回答以下问题。<br>\n（1）采用定时查询方式，每次处理一个字节，一次状态查询至少需要 60 个时钟周期，则在 1000 B 的读取过程中，CPU 用在该设备的 I/O 操作上的时间为多少？占整个 CPU 时间的百分比是多少？<br>\n（2）采用中断 I/O 方式，外设每准备好一个字节发送一次中断请求。每次中断响应需要 2 个时钟周期，中断服务程序的执行需要 1200 个时钟周期。则在 1000 B 的读取过程中，CPU 用在该设备的 I/O 操作上的时间为多少？占整个 CPU 时间的百分比是多少？<br>\n（3）采用周期挪用 DMA 方式，每挪用一次主存周期处理一个字节，一次 DMA 传送完成 1000 B 的传送，DMA 初始化和后处理的时间为 2000 个时钟周期，CPU 和 DMA 之间没有访存冲突。则 CPU 用在该设备的 I/O 操作上的时间为多少？占整个 CPU 时间的百分比是多少？<br>\n（4）如果设备的速度提高到 5 MB/s，则上述中断 I/O 方式是否可行？为什么？",
+         "a": "<p>主频 1 GHz，时钟周期 = 1 ns。每字节读取、处理并存内存需 1000 个时钟周期 = 1 μs。50 kB/s 下设备每隔 10<sup>6</sup> μs/(50×1000) = 20 μs 准备好一个字节，读 1000 字节耗时 1000×20 μs = 20 ms。</p>\n<p><b>（1）定时查询</b>：可每 20000 ns 查询一次使开销最小，首次读状态即发现就绪，每字节 CPU 用 60+1000 = 1060 个周期。1000 字节共 1000×1060×1 ns = <b>1.060 ms</b>，占 1.060/20 = <b>5.3%</b>。</p>\n<p><b>（2）中断 I/O</b>：每字节一次中断，CPU 用 2+1200 = 1202 个周期。共 1000×1202×1 ns = <b>1.202 ms</b>，占 1.202/20 = <b>6.01%</b>。</p>\n<p><b>（3）周期挪用 DMA</b>：CPU 与 DMA 无访存冲突，CPU 用时就是初始化与后处理的 2000 个周期 = <b>2 μs</b>，占 2 μs/(1000×20 μs) = <b>0.01%</b>。</p>\n<p><b>（4）不可行。</b>设备速度提高到 5 MB/s，传输 1000 字节用时 10<sup>6</sup>×1000/(5×10<sup>6</sup>) = 200 μs；中断方式 CPU 用时 1000×(2+1200)×1 ns = 1202 μs，远大于设备传输时间（设备比 CPU 处理快得多），因而发生数据丢失，不能用于该设备的 I/O。</p>"
         }
        ]
       },
@@ -1149,6 +1247,14 @@
          "oldIds": [
           "dati_co_7_3_08"
          ]
+        },
+        {
+         "id": "co_bishua_mz_019",
+         "num": 1,
+         "real": false,
+         "source": "木子老师·计组必刷",
+         "q": "假定计算机 M 字长为 32 位，按字节编址，采用 32 位定长指令字。指令系统包含 R 型、I 型和 J 型三类指令格式，其格式编码及功能说明如图 (a) 所示，图 (b) 给出了计算机 M 的部分数据通路及其控制信号。其中，R[x] 表示通用寄存器 x 的内容，M[x] 表示地址为 x 的存储单元内容，shamt 为移位位数，Imm 为补码表示的偏移量；A 和 B 分别表示从通用寄存器 rs1 和 rs2 中读出的内容；控制信号 Ext 为 0、1 时扩展器分别实现零扩展、符号扩展，ALUctr 为 000、001、010、011 时 ALU 分别实现加、减、逻辑左移、逻辑右移运算。<br>\n（1）若一条 R 型指令的部分机器码为 00208XXXH，实现加法和减法功能的 op1 分别为 0001100B、0001101B，则该指令的 ALUctr 和 op1 的取值分别是多少？（2 分）<br>\n（2）若 srli 指令的机器码为 00323194H，其对应的 R[rs1] 的内容为 40815066H，则执行该指令后 R[rd] 的内容是多少？是否会造成精度缺失？Ext 的取值是多少？（3 分）<br>\n（3）执行 lw 指令的 Ext 和 funct 字段的取值分别是多少？该指令是否需要判断溢出？为什么？若计算机 M 采用小端方式存储，lw 指令的机器码为 F3C10184H，R[02H] = FFFF A2D0H，部分主存地址单元的内容见图。则执行该指令后 R[rd] 的内容是什么？（5 分）<br>\n（4）J 型指令的 op3 和 R 型指令的 op1 是否可以相同？为什么？若某 J 型指令的机器码为 06123456H，其当前 PC 的值为 4000 1000H，则执行该指令后 PC 的值为多少？（3 分）<br>\n（5）若某一条 sub 指令对应的汇编代码为 sub r5,r4,r5，寄存器 r1~r5 的编号为 01H~05H，其对应功能为 R[r5]←R[r4]−R[r5]，则其机器码是多少？若处理的是带符号数，R[rs1] 和 R[rs2] 的符号位为 A<sub>s</sub> 和 B<sub>s</sub>，运算结果的符号位为 S<sub>s</sub>，采用一位符号位判断溢出，则加法运算溢出的逻辑表达式是什么？（3 分）",
+         "a": "<p><b>（1）</b>ALUctr = 000，op1 = 0001100B。R 型指令的 func 字段为 IR&lt;14:12&gt;，部分机器码的 14~12 bit 为 000B；funct 字段控制 ALUctr，故 ALUctr = 000，对应加法运算，op1 = 0001100B。</p>\n<p><b>（2）</b>R[rd] = 08102A0CH；会造成精度缺失；Ext = 0、1 均可。srli 的 shamt = 00011B = 3，即逻辑右移 3 位；R[rs1] = R[04H] = 40815066H，右移后为 08102A0CH，低位移出 110B，故造成精度缺失。shamt 字段仅 5 位，无论对 IR&lt;31:20&gt; 符号扩展还是零扩展，ALU 只关注扩展后的低 5 位，故 Ext 取 0 或 1 均可。</p>\n<p><b>（3）</b>Ext = 1；funct = 000B；不需要判断溢出；R[rd] = 0000 F1F0H。lw 的 12 位 Imm 是补码偏移（可负），需符号扩展为 32 位，故 Ext = 1；ALU 用于计算有效地址（加法），ALUctr = 000，即 funct = 000B。地址计算属于无符号地址运算，按模 2<sup>32</sup> 自然截断，无需判断带符号溢出，也不触发异常。机器码 F3C10184H 的 Imm = F3CH，符号扩展为 FFFFFF3CH，rs1 = 2，R[02H] = FFFFA2D0H，有效地址 = FFFFA2D0H + FFFFFF3CH = FFFFA20CH。小端模式下从地址 FFFFA20CH 起的 4 字节为 F0、F1、00、00，组合为 0000 F1F0H。</p>\n<p><b>（4）</b>可以相同；op3 是 J 型高 7 位操作码，op1 是 R 型低 7 位操作码，处于不同字段、不同比特位置，译码时从独立位段提取，不会造成二义性。跳转地址 = 当前 PC 高 5 位（01000B）拼接机器码的 25 位 target（0123456H），末尾补 2 个 0：01000 0 0001 0010 0011 0100 0101 0110 00B = <b>4048D158H</b>。</p>\n<p><b>（5）</b>机器码 = <b>0052128DH</b>。sub 的 funct = 001B，op1 = 0001101B，机器码二进制 0000000 00101 00100 001 00101 0001101B。溢出逻辑：OF = A<sub>s</sub>B<sub>s</sub>S̄<sub>s</sub> + Ā<sub>s</sub>B̄<sub>s</sub>S<sub>s</sub>。</p>"
         }
        ]
       },
@@ -1258,6 +1364,14 @@
          "oldIds": [
           "dati_co_5_6_02"
          ]
+        },
+        {
+         "id": "co_bishua_mz_020",
+         "num": 2,
+         "real": false,
+         "source": "木子老师·计组必刷",
+         "q": "某 32 位 MIPS 处理器采用流水线数据通路实现，其指令格式和数据通路结构见图。EX 段控制信号：ExtOp（1 符号扩展/0 零扩展）、ALUSrc（1 来源于扩展器/0 来源于 busB）、ALUop、RegDst（1 Rd/0 Rt）、R-type（1 R 型/0 非 R 型）；Mem 段：MemWr、Branch、Jump；Wr 段：MemtoReg（1 DM 输出/0 ALU 输出）、RegWr。部分指令功能：add/sub、lw/sw rt,rs,imm16（Addr←R[rs]+SEXT(imm16)）、beq（Cond←R[rs]−R[rt]，相等则 PC←PC+4+(SEXT(imm16)×4)）、j target（PC←PC&lt;31:28&gt;||target&lt;25:0&gt;||00）。<br>\n（1）IF 段和 ID 段为什么不需要设置控制信号？IF/ID 流水段寄存器至少需要保存哪些信息？（4 分）<br>\n（2）当 sub 指令执行到 Mem 段时，下一条指令在 IF 段的多路选择器取值为多少？若执行 beq 指令跳转成功，则 Branch 信号、Jump 信号以及 Zero 标志的取值分别是什么？对于 Mem 段的多路选择器的取值是什么？最终选中送入 PC 的地址来源是什么？（4 分）<br>\n（3）若把 lw 指令记为 addu 操作，则执行该指令的控制信号 RegWr、RegDst、ALUSrc、ALUop、MemWr、MemtoReg 取值分别是什么？（3 分）<br>\n（4）若 add 指令的 func 字段为 32，sub 指令的 func 字段为 34，寄存器 $t0~$t7 的值为 8~15，则机器代码 01097020H 对应的汇编代码是什么？（2 分）<br>\n（5）J 型指令为什么可以通过 26 位直接地址拼接当前 PC 的高 4 位、末尾补 2 个 0 得到 32 位跳转目标地址？在数据通路中如何实现该功能？（2 分）",
+         "a": "<p><b>（1）</b>每条指令的 IF 和 ID 流水段功能相同，属于公共流水段，因此不需要设置控制信号。IF/ID 流水段寄存器至少保存：①当前 32 位指令，供 ID 段译码、拆分字段、识别指令类型与操作数；②PC+4，供 EX 段计算分支目标地址 Btarg 作为基址；③PC 的高 4 位 PC[31:28]，供 ID 段拼接无条件跳转目标地址 Jtarg。</p>\n<p><b>（2）</b>下一条指令 IF 段多路选择器取值为 0；Branch=1、Jump=0、Zero=1；Mem 段多路选择器取值为 1；最终送入 PC 的地址来源为 Btarg。</p>\n<p>sub 为普通 R 型指令，取指后 PC+4 作为选择器 0 输入；Mem 段 Branch=Jump=0，Branch&amp;Zero=0，再与 Jump 或运算得 0，故 IF 段选择器取 0，顺序执行。beq 在 EX 段计算 Btarg，Mem 段 Branch=1、Jump=0，跳转成功 Zero=1；Mem 段选择器取 1 把 Btarg 送 IF 段选择器 1 输入，Branch&amp;Zero=1，与 Jump 或得 1，故 IF 选择器取 1，送入 PC 的是分支目标地址 Btarg。</p>\n<p><b>（3）</b>RegWr=1、RegDst=0、ALUSrc=1、ALUop=addu、MemWr=0、MemtoReg=1。lw 结果写入 rt，故 RegWr=1；I 型目的寄存器由 rt 指定，故 RegDst=0；有效地址 = rs + 符号扩展立即数，ALU 第二操作数来自扩展器，故 ALUSrc=1；仅做固定加法、不判溢出，故 ALUop=addu；读存储器不写内存，MemWr=0；写回值来自 DM 输出，MemtoReg=1。</p>\n<p><b>（4）</b>01097020H = 0000 0001 0000 1001 0111 0000 0010 0000B，低 6 位 100000B = 32 对应 add；rs=01000B=8、rt=01001B=9、rd=01110B=14，即 $t0、$t1、$t6。汇编代码：<b>add $t6, $t0, $t1</b>。</p>\n<p><b>（5）</b>跳转指令与目标指令地址高 4 位相同；MIPS 采用 32 位定长指令字、字节编址，一条指令占 4 个存储单元，指令地址总是 4 的倍数、末两位恒为 0，无须显式给出，故末尾补 2 个 0。数据通路中增加实现「00 拼接」的电路即可。</p>"
         }
        ]
       }
@@ -1364,6 +1478,14 @@
          "oldIds": [
           "dati_co_7_3_07"
          ]
+        },
+        {
+         "id": "co_bishua_mz_021",
+         "num": 3,
+         "real": false,
+         "source": "木子老师·计组必刷",
+         "q": "在上述流水线数据通路执行 MIPS 机器指令，其对应的汇编代码如下：<br><pre class=\"code-block\">I1: lw  $s0, 0($s1)      ; 从存储器取数至 $s0\nI2: add $s2, $s0, $s0    ; R 型加法，使用 I1 的运算结果\nI3: sub $s3, $s2, $s4    ; R 型减法指令\nI4: beq $s3, $zero, NEXT ; 条件分支，两数相等则跳转到 NEXT\nI5: ori $s5, $s3, 1      ; 分支失败时顺序执行\nI6: j   EXIT             ; 无条件跳转至 EXIT\nNEXT:\nI7: sll $s5, $s2, 1      ; 分支成功时执行的指令\nEXIT:\nI8: sw  $s5, 4($s1)      ; 将结果存回存储器</pre>若采用数据转发通路，寄存器堆采用前半周期写、后半周期读的工作方式，不支持分支预测，请回答下列问题：<br>\n（1）若忽略分支指令跳转的影响，无条件转移指令在 ID 段生成跳转地址，在 EX 段进行 PC 更新，执行指令 I1~I6 后，流水线已取出跳转后的目标指令地址，则该过程共需要多少个时钟周期？画出时钟周期执行图。（3 分）<br>\n（2）根据上述流水线数据通路，分支指令 beq 的延迟损失时间片是多少？给出理由说明。若把 beq 指令的目标地址计算安排在 ID 段，PC 是否更新安排在 EX 段，则其延迟损失时间片是多少？（3 分）<br>\n（3）指令 I3 执行到 EX 阶段时，其 ALU 的两个源操作数分别来自哪里？（2 分）",
+         "a": "<p><b>（1）共需要 14 个时钟周期。</b>I1 在周期 1~5 完成 IF/ID/EX/Mem/WB；I2 因 I1 的 load-use 相关阻塞一个周期，在周期 3 IF、4 ID、5 EX、6 Mem、7 WB；I3 周期 4~8；I4 周期 5~9；I5 周期 6~10；I6 周期 7~11；执行 I6 后无条件跳转到 I8，流水线已正确取出 I8 的指令地址，故还需加上 I8 的执行时间（阻塞两周期后周期 10、11 阻塞，12 IF、13 ID、14 EX/Mem/WB），共 14 个周期。注意不能只算到 I6 为止。</p>\n<p><b>（2）</b>该流水线中 beq 在 EX 段计算分支目标地址 Btarg、Mem 段确定是否更新 PC，下一条指令取指须等 beq 的 Mem 段结束。不阻塞时已预取 beq+1、beq+2、beq+3 共 3 条顺序指令，全部冲刷作废，故分支延迟损失为 <b>3 个周期</b>。若 beq 目标地址计算安排在 ID 段、PC 更新在 EX 段，则 EX 段结束即可确定下一条指令地址，延迟损失为 <b>2 个周期</b>。</p>\n<p><b>（3）</b>ALU 第一操作数（rs 字段 $s2）来自 EX/MEM 流水线寄存器的转发通路：I2 在 EX 阶段结束时将结果写入 EX/MEM 寄存器，I3 进入 EX 时转发逻辑检测到 $s2 与 EX/MEM 目的寄存器匹配，直接转发至 ALU 输入端。ALU 第二操作数（rt 字段 $s4）来自 ID/EX 流水段寄存器，即 ID 阶段从寄存器堆直接读出的原始值：$s4 无前置数据依赖，没有更新的转发数据。</p>"
         }
        ]
       }
@@ -1422,6 +1544,14 @@
          "oldIds": [
           "dati_co_5_3_07"
          ]
+        },
+        {
+         "id": "co_bishua_mz_023",
+         "num": 5,
+         "real": false,
+         "source": "木子老师·计组必刷",
+         "q": "假设一个主频为 1 GHz、CPI 为 5 的 CPU 需要从某个成块传送的 I/O 设备读取 1000 B 的数据到主存缓冲区中，该 I/O 设备一旦启动即按 50 kB/s 的数据传输率向主机传送 1000 B 数据，每个字节的读取、处理并存入内存缓冲区需要 1000 个时钟周期，请回答以下问题。<br>\n（1）采用定时查询方式，每次处理一个字节，一次状态查询至少需要 60 个时钟周期，则在 1000 B 的读取过程中，CPU 用在该设备的 I/O 操作上的时间为多少？占整个 CPU 时间的百分比是多少？<br>\n（2）采用中断 I/O 方式，外设每准备好一个字节发送一次中断请求。每次中断响应需要 2 个时钟周期，中断服务程序的执行需要 1200 个时钟周期。则在 1000 B 的读取过程中，CPU 用在该设备的 I/O 操作上的时间为多少？占整个 CPU 时间的百分比是多少？<br>\n（3）采用周期挪用 DMA 方式，每挪用一次主存周期处理一个字节，一次 DMA 传送完成 1000 B 的传送，DMA 初始化和后处理的时间为 2000 个时钟周期，CPU 和 DMA 之间没有访存冲突。则 CPU 用在该设备的 I/O 操作上的时间为多少？占整个 CPU 时间的百分比是多少？<br>\n（4）如果设备的速度提高到 5 MB/s，则上述中断 I/O 方式是否可行？为什么？",
+         "a": "<p>主频 1 GHz，时钟周期 = 1 ns。每字节读取、处理并存内存需 1000 个时钟周期 = 1 μs。50 kB/s 下设备每隔 10<sup>6</sup> μs/(50×1000) = 20 μs 准备好一个字节，读 1000 字节耗时 1000×20 μs = 20 ms。</p>\n<p><b>（1）定时查询</b>：可每 20000 ns 查询一次使开销最小，首次读状态即发现就绪，每字节 CPU 用 60+1000 = 1060 个周期。1000 字节共 1000×1060×1 ns = <b>1.060 ms</b>，占 1.060/20 = <b>5.3%</b>。</p>\n<p><b>（2）中断 I/O</b>：每字节一次中断，CPU 用 2+1200 = 1202 个周期。共 1000×1202×1 ns = <b>1.202 ms</b>，占 1.202/20 = <b>6.01%</b>。</p>\n<p><b>（3）周期挪用 DMA</b>：CPU 与 DMA 无访存冲突，CPU 用时就是初始化与后处理的 2000 个周期 = <b>2 μs</b>，占 2 μs/(1000×20 μs) = <b>0.01%</b>。</p>\n<p><b>（4）不可行。</b>设备速度提高到 5 MB/s，传输 1000 字节用时 10<sup>6</sup>×1000/(5×10<sup>6</sup>) = 200 μs；中断方式 CPU 用时 1000×(2+1200)×1 ns = 1202 μs，远大于设备传输时间（设备比 CPU 处理快得多），因而发生数据丢失，不能用于该设备的 I/O。</p>"
         }
        ]
       }
@@ -1728,6 +1858,54 @@
          "oldIds": [
           "dati_os_2_3_17"
          ]
+        },
+        {
+         "id": "os_bishua_mz_001",
+         "num": 1,
+         "real": false,
+         "source": "木子老师·PV必刷",
+         "q": "某奶茶店由顾客、收银员、制作员三类进程协作完成饮品的交付，取餐台最多同时摆放 5 杯已完成的饮品。业务流程如下：<br>\n1. 顾客在点单机提交订单，随后等待取餐台上有做好的饮品；<br>\n2. 收银员接收订单，收款并录入系统，订单转入待制作状态；<br>\n3. 制作员接收待制作订单制作饮品；做好后先在取餐台争取一个空位，放入餐台；<br>\n4. 取餐台上有饮品时，顾客可以取走台上任意一杯饮品，取走后释放一个餐台空位。<br>\n请设置信号量，用 P、V 操作描述三类进程的协作过程，写明各信号量的初值与含义。",
+         "a": "<p><b>信号量设置</b></p><pre class=\"code-block\">Semaphore cash_req = 0;  // 有待收银员收款的订单数\nSemaphore order = 0;     // 已收款、待制作的订单数\nSemaphore done = 0;      // 已做好、放在取餐台待取的饮品数\nSemaphore counter = 5;   // 取餐台剩余空位</pre><pre class=\"code-block\">顾客{\n    在点单机提交订单;\n    V(cash_req);   // 通知收银员：有新订单待收款\n    P(done);       // 阻塞等待：饮品做好并放上取餐台\n    取走一杯饮品;\n    V(counter);    // 取走饮品，释放一个取餐台空位\n}\n收银员{\n    P(cash_req);   // 等待待收款订单，无订单则阻塞\n    收款、录入订单;\n    V(order);      // 通知制作员：订单已收款，转入待制作\n}\n制作员{\n    P(order);      // 等待待制作订单\n    制作饮品;\n    P(counter);    // 争取取餐台空位；餐台满 5 杯则等待空位\n    将饮品放入取餐台;\n    V(done);       // 通知顾客：饮品已做好，可取餐\n}</pre>"
+        },
+        {
+         "id": "os_bishua_mz_002",
+         "num": 2,
+         "real": false,
+         "source": "木子老师·PV必刷",
+         "q": "某研讨室最多容纳 4 人，已通过预约确定四名同学。四名同学从各自地点独立前往研讨室，到达后在门外等候；必须四人全部到齐，才开门进入室内研讨。研讨室只配备一把钥匙，在管理员处，约定由最后到达的同学负责取钥匙开门，并且由他最后离开、锁门、归还钥匙。<br>\n请设置信号量，用 P、V 操作描述四名同学的到达、等候、进场和离开还钥匙过程，并说明各信号量的初值与含义。",
+         "a": "<p><b>信号量设置</b></p><pre class=\"code-block\">Semaphore mutex = 1;  // 保护到达人数 count 的互斥修改\nSemaphore room = 0;   // 四人到齐、门已开的汇合信号\nSemaphore key = 1;    // 钥匙在管理员处，可领取\nint count = 0;</pre><pre class=\"code-block\">成员{\n    int am_last = 0;\n    P(mutex);\n    count++;\n    if (count == 4) {\n        am_last = 1;             // 最后到达的人负责开门锁门流程\n        P(key);                  // 开门人从管理员处领取钥匙，只取一次\n        开门;\n        for (i = 1; i &lt;= 4; i++)\n            V(room);             // 汇合放行四人\n    }\n    V(mutex);\n    P(room);                     // 四人到齐\n    进入研讨室;\n    室内研讨;\n    if (am_last){\n        离开时锁门;\n        V(key);                  // 离开后统一归还钥匙，只还一次\n    }\n}</pre>"
+        },
+        {
+         "id": "os_bishua_mz_003",
+         "num": 3,
+         "real": false,
+         "source": "木子老师·PV必刷",
+         "q": "今有一个文件 F 供多个进程共享，现把这些进程分成 A、B 两组，规定同组的进程可以同时读文件 F。但当有 A 组（或 B 组）的进程在读文件 F 时就不允许 B 组（或 A 组）的进程读文件 F。试用 P、V 操作来进行管理。",
+         "a": "<pre class=\"code-block\">semaphore S1 = 1;    // A 组计数器互斥\nsemaphore S2 = 1;    // B 组计数器互斥\nsemaphore SAB = 1;   // 用于 A、B 两组进程的互斥\nint C1 = 0;          // A 组进程计数器\nint C2 = 0;          // B 组进程计数器\nProcess Ai{\n    P(S1);\n    if (C1 == 0) P(SAB);\n    C1 = C1 + 1;\n    V(S1);\n    Read F;\n    P(S1);\n    C1 = C1 - 1;\n    if (C1 == 0) V(SAB);\n    V(S1);\n}\nProcess Bi{\n    P(S2);\n    if (C2 == 0) P(SAB);\n    C2 = C2 + 1;\n    V(S2);\n    Read F;\n    P(S2);\n    C2 = C2 - 1;\n    if (C2 == 0) V(SAB);\n    V(S2);\n}</pre>"
+        },
+        {
+         "id": "os_bishua_mz_004",
+         "num": 4,
+         "real": false,
+         "source": "木子老师·PV必刷",
+         "q": "设备间有两位检修员甲、乙，检修各自的设备都要用到万用表和扭矩扳手，这两件工具各只有一件。甲的习惯是先领万用表，再等扭矩扳手；乙的习惯是先领扭矩扳手，再等万用表。工具用完后归还原处。<br>\n请回答：<br>\n1. 用信号量描述两位检修员的行为；<br>\n2. 分析这种分配方式是否可能发生死锁，说明原因；<br>\n3. 给出两种避免死锁的方案，并写出代码。",
+         "a": "<p><b>1. 信号量描述</b></p><pre class=\"code-block\">Semaphore meter = 1;    // 万用表\nSemaphore wrench = 1;   // 扭矩扳手\n检修员甲{\n    P(meter);\n    P(wrench);\n    检修设备;\n    V(wrench);\n    V(meter);\n}\n检修员乙{\n    P(wrench);\n    P(meter);\n    检修设备;\n    V(meter);\n    V(wrench);\n}</pre><p><b>2. 可能死锁。</b>若两人几乎同时开工：甲先拿到万用表、等待扳手；乙先拿到扳手、等待万用表。于是甲占有万用表等待扳手，乙占有扳手等待万用表，两件工具都被占用且不可剥夺，双方又都不释放手中工具，形成循环等待，满足死锁的四个必要条件，互相卡住。</p><p><b>3. 方案一：统一工具申请顺序</b></p><pre class=\"code-block\">semaphore meter = 1;\nsemaphore wrench = 1;\n检修员甲 / 检修员乙{\n    P(meter);\n    P(wrench);\n    检修设备;\n    V(wrench);\n    V(meter);\n}</pre><p><b>方案二：两件工具一次性申请</b></p><pre class=\"code-block\">semaphore meter = 1;\nsemaphore wrench = 1;\nsemaphore mutex = 1;\n检修员甲 / 检修员乙{\n    P(mutex);\n    P(meter);\n    P(wrench);\n    V(mutex);\n    检修设备;\n    V(wrench);\n    V(meter);\n}</pre>"
+        },
+        {
+         "id": "os_bishua_mz_005",
+         "num": 5,
+         "real": false,
+         "source": "木子老师·PV必刷",
+         "q": "某进程的两个线程 T1 和 T2 并发执行 A、B、C、D、E、F、G 共 7 个操作，其中 T1 执行 A、E、G，T2 执行 B、C、D、F。各操作执行顺序满足：<br>\n1. C 在 A、B 都完成后才能执行；<br>\n2. D 在 E 和 C 完成后才能执行；<br>\n3. F 在 D 完成后才能执行；<br>\n4. G 在 F 完成后才能执行。<br>\n请设置信号量并用 P、V 操作保证上述前驱约束。",
+         "a": "<p>用同步信号量传递「某操作已完成」的通知：Sac 对应 A→C，Sed 对应 E→D，Sfg 对应 F→G。</p><pre class=\"code-block\">Semaphore Sac = Sed = Sfg = 0;\n// T1：执行 A、E、G\nT1{\n    A;\n    signal(Sac);   // A 完成，通知 C\n    E;\n    signal(Sed);   // E 完成，通知 D\n    wait(Sfg);     // 等待 F 完成\n    G;\n}\n// T2：执行 B、C、D、F\nT2{\n    B;\n    wait(Sac);     // 等待 A 完成\n    C;\n    wait(Sed);     // 等待 E 完成\n    D;\n    F;\n    signal(Sfg);   // F 完成，通知 G\n}</pre>"
+        },
+        {
+         "id": "os_bishua_mz_006",
+         "num": 6,
+         "real": false,
+         "source": "木子老师·PV必刷",
+         "q": "两个线程共享布尔变量 lock，初值 FALSE；lock 为 TRUE 表示已有线程进入临界区，为 FALSE 表示临界区空闲。硬件提供原子指令 TS(bool *lock)：读出 lock 的原值并将其置为 TRUE，读和写在一个不可中断的总线周期内完成。某同学编写的临界区互斥伪代码如下：<br><pre class=\"code-block\">bool lock = FALSE;              // 共享变量\n……\n进入区：\n    bool key = TRUE;\n    if (TS(&amp;lock) == TRUE)\n        等待;\n临界区;\n退出区：\n    lock = TRUE;\n……</pre>另有同学用普通函数实现了一个「测试并置位」版本：<br><pre class=\"code-block\">bool newTS(bool *lock) {\n    bool temp = *lock;\n    *lock = TRUE;\n    return temp;\n}</pre>请回答下列问题：<br>\n1. 指出进入区、退出区伪代码中的错误，并改为正确语句（不增加语句条数）。<br>\n2. newTS 函数能否代替硬件 TS 指令实现临界区互斥？为什么？<br>\n3. 若改用 swap 指令实现同一互斥，请写出进入区和退出区的关键语句。",
+         "a": "<p><b>1. 错误与改正</b></p>\n<p>进入区两处错误：① <code>bool key = TRUE;</code> 多余，TS 不需要预先设置该变量，应删除；② <code>if (TS(&lock) == TRUE) 等待;</code> 只判断一次，未进入自旋等待，锁暂时被占时线程不会重试。应改为循环测试 <code>while (TS(&lock));</code>——TS 返回 FALSE 说明原来锁空闲，指令同时把锁置为 TRUE，循环结束进入临界区；返回 TRUE 说明锁被占用，继续自旋等待。</p>\n<p>退出区一处错误：<code>lock = TRUE</code> 方向写反，退出临界区应释放锁，改为 <code>lock = FALSE;</code>。</p>\n<p><b>2. newTS 不能代替硬件 TS 指令。</b>newTS 是普通函数，函数体内「读 lock」和「写 lock=TRUE」是两条可被中断的指令。两个线程可能在 <code>*lock=TRUE</code> 之前同时读到 <code>temp=FALSE</code>，随后都认为锁空闲、都进入临界区，互斥被破坏。TS 是硬件原子指令，读取原值和置位在同一个不可中断的总线周期内完成，中间不会被其他线程抢占，因此才能保证互斥。</p>\n<p><b>3. 改用 swap 指令</b></p><pre class=\"code-block\">进入区：\n    bool key = TRUE;\n    do {\n        swap(lock, key);   // 实现 lock 和 key 值的对换\n    } while (key != FALSE);\n临界区;\n退出区：\n    lock = FALSE;</pre>"
         }
        ]
       }
@@ -1930,6 +2108,38 @@
          "oldIds": [
           "dati_os_3_2_15"
          ]
+        },
+        {
+         "id": "os_bishua_mz_011",
+         "num": 1,
+         "real": false,
+         "source": "木子老师·存储器必刷",
+         "q": "一个 32 位的虚拟存储系统采用两级页表结构，按字节编址，每个页面大小为 4096 字节。该系统逻辑地址中，第 22 到 31 位是第一级页表的索引，第 12 位到 21 位是第二级页表的索引，页内偏移占第 0 到 11 位。每个页表项和页目录项大小均为 4 B，虚拟地址和物理地址的长度相等。<br>\n（1）该系统的逻辑地址空间一共有多少字节？<br>\n（2）该系统第一级页表占多大空间？第二级页表一共有多少页表项？<br>\n（3）假设第一级页表的起始逻辑地址为 C030 0000H，请给出逻辑地址 0123 4567H 对应的页目录项的逻辑地址。<br>\n（4）假设逻辑地址 89AB CDEFH 对应的第二级页表的物理地址为 0000 8000H，请给出该逻辑地址对应的页表项的物理地址。",
+         "a": "<p><b>（1）</b>32 位虚拟存储系统意味着逻辑地址空间为 2<sup>32</sup> 字节，即 <b>4 GB</b>。</p>\n<p><b>（2）</b>第一级页表索引位数：22 到 31 位，共 10 位，意味着第一级页表有 2<sup>10</sup> = 1024 项。每项 4 B，故第一级页表占 1024×4 = <b>4 KB</b>。第二级页表索引位数：12 到 21 位，共 10 位，一个第二级页表有 2<sup>10</sup> = 1024 项，总共的二级页表项个数为 2<sup>10</sup>×2<sup>10</sup> = <b>1 M</b>。</p>\n<p><b>（3）</b>逻辑地址 0123 4567H 中第 22 到 31 位是第一级页表索引，为 0000 0001 00，表示第 4 个表项；每项 4 B，偏移量为 16 B。故页目录项的逻辑地址 = C030 0000H + 16 = <b>C030 0010H</b>。</p>\n<p><b>（4）</b>第 12 到 21 位是第二级页表索引，为 2BCH，即对应二级页表的第 700 项（从 0 开始）。二级页表物理起始地址 0000 8000H，每项 4 B，故该条目物理地址 = 0000 8000H + (2BCH×4) = 0000 8000H + AF0H = <b>0000 8AF0H</b>。</p>"
+        },
+        {
+         "id": "os_bishua_mz_012",
+         "num": 2,
+         "real": false,
+         "source": "木子老师·存储器必刷",
+         "q": "若某进程最多需要 8 页数据存储空间，页的大小为 100 字节，OS 采用固定分配局部置换策略为该进程分配 4 个页框，在时刻 170 前该进程的访问情况如下表所示。<img src=\"data/dati_figs/bishua/muzi_os_mem_q2_table.png\" alt=\"题目配图\" style=\"max-width:100%;height:auto;display:block;margin:12px 0\"><br>\n当进程执行到时刻 170 时，要访问逻辑地址为 468 的数据。请回答下列问题：<br>\n（1）该逻辑地址对应的页号是多少？<br>\n（2）若采用 FIFO 置换算法，该逻辑地址对应的物理地址是多少？<br>\n（3）若采用改进型 Clock 置换算法，该逻辑地址对应的物理地址是多少（当前指针在 3 号页且页面以表中顺序链成一个循环队列）？<br>\n（4）假设进程访问了逻辑地址 468 的数据后还陆续访问的逻辑地址序列为：250、110、490、520。若采用 LRU 置换算法，这 5 次访问中一共发生多少次缺页中断？最后的逻辑地址 520 对应的物理地址是多少？",
+         "a": "<p><b>（1）</b>页大小 100 B，逻辑地址 468，页号 = ⌊468/100⌋ = <b>4</b>。</p>\n<p><b>（2）</b>按 FIFO 置换算法，会将 3 号页置换出内存，物理地址 = 3×100 + 68 = <b>368</b>。</p>\n<p><b>（3）</b>按改进型 Clock 置换算法将换出 1 号页，物理地址 = <b>168</b>。</p>\n<p><b>（4）</b>按 LRU 置换算法，一共发生 <b>3</b> 次中断，520 替换的是 3 号页，存放在 3 号页框中，对应物理地址 = <b>320</b>。</p>"
+        },
+        {
+         "id": "os_bishua_mz_013",
+         "num": 3,
+         "real": false,
+         "source": "木子老师·存储器必刷",
+         "q": "某请求页式存储管理允许用户空间为 32 个页面，按字节编址，页面大小为 1 KB，物理内存为 16 KB，如有一个用户程序有 10 页长，且某时刻该用户进程的页表如下图所示（数值均按十进制提供）。<img src=\"data/dati_figs/bishua/muzi_os_mem_q3_table.png\" alt=\"题目配图\" style=\"max-width:100%;height:auto;display:block;margin:12px 0\"><br>\n请回答下列问题：<br>\n（1）指定页需要多少位？物理内存有多少块？<br>\n（2）如果程序执行时遇到以下两个虚拟地址（十六进制）：0AC5H、1AC5H，试计算它们对应的物理地址。<br>\n（3）页表存放在内存中，对内存的一次存取需要 1.5 μs，对 TLB 的查找时间忽略。试问上题中的两个地址访问共耗费多少时间？",
+         "a": "<p><b>（1）</b>用户空间有 32 个页面，需要 5 位。物理块大小和页面大小相同，故物理内存有 16 KB/1 KB = <b>16 块</b>。</p>\n<p><b>（2）</b>页面大小 = 1 KB = 2<sup>10</sup> B，页内偏移占 10 位。</p>\n<p>0AC5H = 0000 1010 1100 0101B，页号 000010B = 2，页内偏移 10 1100 0101B；页号 2 对应物理块号 4 = 100B，物理地址 = 0001 0010 1100 0101B = <b>12C5H</b>。</p>\n<p>1AC5H = 0001 1010 1100 0101B，页号 000110B = 6，页内偏移 10 1100 0101B；页号 6 对应物理块号 2 = 010B，物理地址 = 0000 1010 1100 0101B = <b>0AC5H</b>。</p>\n<p><b>（3）</b>0AC5H 对应页表项不在快表中，需 2 次内存访问：1.5×2 = 3 μs；1AC5H 对应页表项在快表中，需 1 次：1.5 μs。两次共 3 + 1.5 = <b>4.5 μs</b>。</p>"
+        },
+        {
+         "id": "os_bishua_mz_014",
+         "num": 4,
+         "real": false,
+         "source": "木子老师·存储器必刷",
+         "q": "某 32 位计算机系统采用页式虚拟存储管理方式，页面大小为 4 KB，虚拟地址结构如下：页号（20 位）｜页内偏移（12 位）。页表项长度占 4 字节，页号为 0x200 的页表项对应的物理页框号是页表自身所在的物理页框号。若内核要访问编号为 5（从 0 开始）的页表项，请计算该页表项对应的虚拟地址。",
+         "a": "<p>该题采用页表自映射结构：页表自身所在的页框对应页号 0x200，要访问编号为 5 的页表项，即在该页框内偏移 5×4 B = 0x14。</p>\n<p>故虚拟地址 = 0x200×4 KB + 0x14 = 0x200000 + 0x14 = <b>0x200014</b>。</p>"
         }
        ]
       }
@@ -2039,6 +2249,22 @@
          "oldIds": [
           "dati_os_4_2_12"
          ]
+        },
+        {
+         "id": "os_bishua_mz_015",
+         "num": 1,
+         "real": false,
+         "source": "木子老师·文件管理必刷",
+         "q": "某文件系统以硬盘作为文件存储器，物理块大小为 512 B。有文件 A 包括 590 个逻辑记录，每个记录占 255 B，每个物理块存 2 个记录。文件 A 在该多级目录中的位置如图所示。每个目录项占 127 B，根目录内容常驻内存。<img src=\"data/dati_figs/bishua/muzi_os_file_q1_tree.png\" alt=\"题目配图\" style=\"max-width:100%;height:auto;display:block;margin:12px 0\"><br>\n（1）若文件采用链表分配方式，如果要将文件 A 全部读入内存至少要访问多少次硬盘？最多需要访问多少次硬盘？<br>\n（2）若文件采用连续分配方式，如果要读取逻辑记录号为 480 的记录，至少要访问多少次硬盘？最多需要访问多少次硬盘？",
+         "a": "<p><b>（1）链表分配</b></p>\n<p>一个物理块最多可存放 4 个目录项，根目录内容常驻内存。</p>\n<p>最快：通过根目录内容得到 usr2 的目录项，读 usr2 内容 1 次得到 d5 的目录项；读 d5 内容 1 次得到文件 A 的目录项；链表分配不支持随机访问，590 个记录需 295 个物理块，读完 A 需 295 次 I/O。故最快 = 295 + 2 = <b>297 次</b>。</p>\n<p>最慢：从根目录得到 usr2 目录项后，读 usr2 内容（含 5 个目录项）最多需 2 次才读到 d5 目录项；读 d5 内容 1 次得到 A 的目录项；读完 A 需 295 次 I/O。故最慢 = 295 + 3 = <b>298 次</b>。</p>\n<p><b>（2）连续分配</b></p>\n<p>连续分配支持随机访问，得到文件 A 的目录项后读取第 480 个记录只需 1 次。故最快 <b>3 次</b>，最慢 <b>4 次</b>。</p>"
+        },
+        {
+         "id": "os_bishua_mz_018",
+         "num": 4,
+         "real": false,
+         "source": "木子老师·文件管理必刷",
+         "q": "某磁盘文件系统使用链接分配方式组织文件，物理块大小为 1 KB，目录文件的每个目录项包括文件名和文件的第一个簇号，其他簇号存放在文件分配表 FAT 中。<br>\n（1）假定目录树如下图所示，各文件占用的簇号及顺序如下表所示，其中 dir1、dir2 是目录文件，file1、file2、file3 是用户文件，请给出所有目录文件的内容；<img src=\"data/dati_figs/bishua/muzi_os_file_q4_tree.png\" alt=\"题目配图\" style=\"max-width:100%;height:auto;display:block;margin:12px 0\"><br>\n（2）在 dir2 中写入文件 file4 的过程？<br>\n（3）删除 file3 的过程？<br>\n（4）假设仅 FAT 和 dir1 目录文件已读入内存，若需读文件 dir1/dir2/file2 的第 2000 个字节，需要读几次磁盘？",
+         "a": "<p><b>（1）目录文件内容</b></p><table class=\"dati-tbl\"><thead><tr><th colspan=\"2\">dir1</th></tr><tr><th>文件名</th><th>起始簇号</th></tr></thead><tbody><tr><td>dir2</td><td>34</td></tr><tr><td>file1</td><td>63</td></tr></tbody></table><table class=\"dati-tbl\"><thead><tr><th colspan=\"2\">dir2</th></tr><tr><th>文件名</th><th>起始簇号</th></tr></thead><tbody><tr><td>file2</td><td>32</td></tr><tr><td>file3</td><td>53</td></tr></tbody></table><p><b>（2）写入 file4</b>：假设根目录不在内存，则将 dir1 内容从磁盘读入内存，查找 dir2 目录项，将 dir2 内容读入内存，再在其目录文件中添加 file4 的目录项，同时修改 FAT 表。若根目录在内存，则省去第一步。</p>\n<p><b>（3）删除 file3</b>：假设根目录不在内存，则将 dir1 内容读入内存，查找 dir2 目录项，将 dir2 内容读入内存，查找 file3 的起始簇号，查找 FAT 表，将 file3 所占的所有磁盘块回收并修改 FAT 表，最后删除 dir2 中 file3 的目录项。若根目录在内存，则省去第一步。</p>\n<p><b>（4）</b>dir1 和 FAT 已载入内存，直接查找 dir2 的目录项，读出起始簇号，将 dir2 的磁盘内容读入内存（1 次 I/O）。从 dir2 中查得 file2 起始簇为 32，每块 1 KB，2000 B 在第二个磁盘块；查 FAT 得 32 块的下一块为 10，从磁盘读出该块（1 次 I/O）。<b>共 2 次</b>。</p>"
         }
        ]
       },
@@ -2076,6 +2302,22 @@
          "a": "<div class=\"analysis-content\"><p>1）磁盘容量 = 磁盘的柱面数每个柱面的磁道数每个磁道的扇区数每个扇区的大小 =\n<span class=\"katex\"><span aria-hidden=\"true\" class=\"katex-html\"><span class=\"base\"><span class=\"strut\" style=\"height:1em;vertical-align:-.25em\"></span><span class=\"mopen\">(</span><span class=\"mord\">300</span><span class=\"mspace\" style=\"margin-right:.2222em\"></span><span class=\"mbin\">×</span><span class=\"mspace\" style=\"margin-right:.2222em\"></span></span><span class=\"base\"><span class=\"strut\" style=\"height:.7278em;vertical-align:-.0833em\"></span><span class=\"mord\">10</span><span class=\"mspace\" style=\"margin-right:.2222em\"></span><span class=\"mbin\">×</span><span class=\"mspace\" style=\"margin-right:.2222em\"></span></span><span class=\"base\"><span class=\"strut\" style=\"height:.7278em;vertical-align:-.0833em\"></span><span class=\"mord\">200</span><span class=\"mspace\" style=\"margin-right:.2222em\"></span><span class=\"mbin\">×</span><span class=\"mspace\" style=\"margin-right:.2222em\"></span></span><span class=\"base\"><span class=\"strut\" style=\"height:1em;vertical-align:-.25em\"></span><span class=\"mord\">512/1024</span><span class=\"mclose\">)</span><span class=\"mord mathnormal\" style=\"margin-right:.07153em\">K</span><span class=\"mord mathnormal\" style=\"margin-right:.05017em\">B</span><span class=\"mspace\" style=\"margin-right:.2778em\"></span><span class=\"mrel\">=</span><span class=\"mspace\" style=\"margin-right:.2778em\"></span></span><span class=\"base\"><span class=\"strut\" style=\"height:.7278em;vertical-align:-.0833em\"></span><span class=\"mord\">3</span><span class=\"mspace\" style=\"margin-right:.2222em\"></span><span class=\"mbin\">×</span><span class=\"mspace\" style=\"margin-right:.2222em\"></span></span><span class=\"base\"><span class=\"strut\" style=\"height:.6833em\"></span><span class=\"mord\">105</span><span class=\"mord mathnormal\" style=\"margin-right:.07153em\">K</span><span class=\"mord mathnormal\" style=\"margin-right:.05017em\">B</span></span></span></span>\n。</p><p>2）磁头在 85 号柱面上，对 SSTF 算法而言，总是访问当前柱面距离最近的地址。注意每\n个簇包含 2 个扇区，通过计算得到，85 号柱面对应的簇号为 85000～85999。通过比较得\n出，系统最先访问离 85000～85999 最近的 100260，随后访问离 100260 最近的 101660，\n然后访问 110560，最后访问 60005。顺序为 100260、101660、110560、60005。</p><p>3）参考 CHS 地址，第 100530 簇在磁盘上的物理地址由其所在的柱面号、磁道号、扇区号构成。</p><p>柱面号= ⌊簇号/每个柱面的簇数⌋ = ⌊100530/(10×200/2)⌋ = 100。</p><p>磁道号 = ⌊(簇号%每个柱面的簇数)/每个磁道的簇数⌋ = ⌊530/(200/2)⌋ = 5。</p><p>扇区号 = 扇区地址%每个磁道的扇区数 = (530×2) % 200 = 60。</p><p>将簇号转换成磁盘物理地址的过程由磁盘驱动程序完成。</p></div>",
          "svgs": [],
          "oldIds": []
+        },
+        {
+         "id": "os_bishua_mz_016",
+         "num": 2,
+         "real": false,
+         "source": "木子老师·文件管理必刷",
+         "q": "某文件系统采用树形目录结构，每个目录项包含文件名、文件长度和索引节点号，其中每个索引节点中包含 12 个直接地址项、1 个一级间接地址项、1 个二级间接地址项。如果磁盘块大小为 1 KB，每个地址项占 4 字节。且当前用户进程已成功打开一个文件（其索引节点号为 256），现要读取该文件从 9000 字节开始的连续 2500 字节的数据。请根据上述描述，回答以下问题：<br>\n（1）计算该文件系统中，一个文件的最大可能长度是多少 KB？（需写出详细计算过程）<br>\n（2）读取文件中偏移量为 9000 字节的数据，需要访问哪一级地址项？<br>\n（3）读取 2500 字节数据的过程中，会发生多少次磁盘 I/O 操作？",
+         "a": "<p><b>（1）最大文件长度</b></p>\n<p>直接地址项：12×1 KB = 12 KB；一个磁盘块可存 1 KB/4 B = 256 个块号，一级间接地址项：256×1 KB = 256 KB；二级间接地址项：256×256×1 KB = 65536 KB。总最大长度 = 12 + 256 + 65536 = <b>65804 KB</b>。</p>\n<p><b>（2）</b>逻辑块号 = 9000 B / 1024 B ≈ 8.79，即 8 号逻辑块（从 0 开始）。直接地址项管理 0~11 块，8 &lt; 12，所以访问的是<b>直接地址项</b>。</p>\n<p><b>（3）</b>9000 + 2500 = 11500，11500/1024 ≈ 11.2，即末尾在 11 号逻辑块，仍属直接地址块。读取连续 2500 字节需读 8、9、10、11 四个磁盘块，即发生 <b>4 次</b>磁盘 I/O。</p>"
+        },
+        {
+         "id": "os_bishua_mz_017",
+         "num": 3,
+         "real": false,
+         "source": "木子老师·文件管理必刷",
+         "q": "某个文件系统中有一个 A 文件 20 MB 和一个 B 文件 20 KB，当分别采用连续分配、隐式链接分配方案时，每块的大小为 4096 B，采用链接方式时，每块使用 4 B 存储下一个块的地址，请问：<br>\n（1）采用链接分配方式时，该文件系统所能管理的最大文件是多大？<br>\n（2）若要获取两个文件的物理地址，在连续分配和链接分配的情况下，操作系统需要在其文件 FCB 中分别设置什么字段？<br>\n（3）假设文件 FCB 已读入内存，若需要读大文件前面第 15 KB 的信息和第 16 MB+15 KB 的信息，则两种分配方案各需要多少次磁盘 I/O 操作？",
+         "a": "<p><b>（1）</b>链接分配中块地址占 4 B = 32 位，最多可表示 2<sup>32</sup> = 4 G 个块；每块可存文件数据 4096−4 = 4092 B。故最大文件 = 4 G × 4092 B = <b>16368 GB</b>。</p>\n<p><b>（2）</b>连续分配：FCB 中设置首块物理块号、文件总块数。链接分配：FCB 中设置首块物理块号、最后一块物理块号。</p>\n<p><b>（3）</b>连续分配支持随机访问，读 15 KB 和 16 MB+15 KB 各 1 次，共 <b>2 次</b>。</p>\n<p>链接分配：⌈15 KB/4092 B⌉ = 4，⌈(16 MB+15 KB)/4092 B⌉ = 4104。读前面 15 KB 需从第一块顺序读到第 4 块，共 4 次；读 16 MB+15 KB 需顺序读前面的块直到第 4104 块，共 4104 次。</p>"
         }
        ]
       }
@@ -2104,6 +2346,38 @@
          "oldIds": [
           "dati_os_3_2_16"
          ]
+        },
+        {
+         "id": "os_bishua_mz_007",
+         "num": 1,
+         "real": false,
+         "source": "木子老师·IO必刷",
+         "q": "某文件系统采用混合索引分配方式，磁盘块大小为 4 KB，每个盘块号占 4 字节。文件控制块（FCB）中索引结构如下：直接索引：10 个直接块指针、一级间接索引：1 个一级间接块指针、二级间接索引：1 个二级间接块指针。系统采用多级目录结构，每个目录项包含文件名（24 字节）和索引结点号（4 字节）。当前磁盘的磁盘请求队列为（磁头初始位置在 100 号磁道，方向向磁道号增加方向）：98，183，37，122，14，124，65，67（磁盘末端为 199）。<br>\n请回答下列问题：<br>\n（1）该文件系统支持的最大文件大小是多少？写出计算过程。<br>\n（2）若要访问某文件的第 5000 块（逻辑块号从 0 开始），需要读取几次磁盘？（假设文件 FCB 已在内存）<br>\n（3）现有文件名 /usr/local/bin/gcc，请描述操作系统在多级目录结构中查找该文件的过程（假设目录项已缓存在内存中，只需描述逻辑步骤）。若该文件被多个用户共享，请说出两种实现方式。<br>\n（4）对于上述磁盘请求队列，请计算电梯算法（SCAN，向磁道号增加方向）的寻道总距离。",
+         "a": "<p><b>（1）最大文件大小</b></p>\n<p>每个索引块可存 4 KB/4 B = 1024 个盘块号。</p>\n<p>直接索引：10×4 KB = 40 KB；一级间接索引：1024×4 KB = 4096 KB = 4 MB；二级间接索引：1024×1024×4 KB = 4 GB。最大文件大小 = 40 KB + 4 MB + 4 GB ≈ 4.004 GB。</p>\n<p><b>（2）访问第 5000 块</b></p>\n<p>直接索引覆盖 0~9 块，一级间接索引覆盖 10~1033 块，由于 5000 &gt; 1033，所以需要二级间接索引。二级间接索引中，第一个一级索引块覆盖 1034~2057，第二个覆盖 2058~3081……计算偏移：5000−1034 = 3966；一级索引块号 = ⌊3966/1024⌋ = 3（第 3 个一级索引块，从 0 计数）；二级索引块内偏移 = 3966 % 1024 = 894。访问次数：读二级索引块、读第 3 个一级索引块、读目标数据块（第 5000 块），共读取 <b>3 次磁盘</b>。</p>\n<p><b>（3）目录检索与共享</b></p>\n<p>从根目录（固定位置）开始，查找 usr 目录项，获得 usr 的索引结点号；读 usr 索引结点，找到 usr 目录文件的数据块，查找 local 目录项；同理查找 bin 目录项；最后在 bin 目录中查找 gcc 文件项，获得文件索引结点号。共享实现方式：硬链接、软链接（符号链接）。</p>\n<p><b>（4）SCAN 寻道距离</b></p>\n<p>访问顺序：100 → 122 → 124 → 183 →（到达末端 199）→ 返回 → 98 → 67 → 65 → 37 → 14。</p>\n<p>移动距离：(122−100)+(124−122)+(183−124)+(199−183)+(199−98)+(98−67)+(67−65)+(65−37)+(37−14) = 22+2+59+16+101+31+2+28+23 = <b>284</b>。</p>"
+        },
+        {
+         "id": "os_bishua_mz_008",
+         "num": 2,
+         "real": false,
+         "source": "木子老师·IO必刷",
+         "q": "假定有一个磁盘组共有 100 个柱面，每个柱面上有 8 个磁道，每个盘面被划分成 8 个扇区。现有一个含有 6400 个逻辑记录的文件，逻辑记录的大小与扇区大小一致，该文件以顺序结构的形式被存放到磁盘上，柱面、磁道、扇区的编号均从 0 开始，逻辑记录的编号也从 0 开始。文件信息从 0 柱面、0 磁道、0 扇区开始存放，请问：<br>\n（1）该文件的第 3680 个逻辑记录应存放在哪个柱面的第几个磁道的第几个扇区？<br>\n（2）78 号柱面的 6 号磁道的 6 号扇区中存放了该文件中的第几个逻辑记录？<br>\n（3）请简要描述磁盘初始化的步骤。",
+         "a": "<p><b>（1）</b>一个柱面可存放的扇区数 = 一个柱面的磁道数 × 每个盘面的扇区数 = 8×8 = 64。逻辑记录大小与扇区一致，故每个柱面存 64 个逻辑记录。编号均从 0 开始：</p>\n<p>柱面号 = ⌊3680/64⌋ = 57；3680 % 64 = 32，磁道号 = 32/8 = 4；扇区号 = 32 % 8 = 0。故 [柱面号, 磁道号, 扇区号] = <b>[57, 4, 0]</b>。</p>\n<p><b>（2）</b>正好是第 1 小问反过来的考查：逻辑记录号 = 78×64 + 6×8 + 6 = <b>5046</b>。</p>\n<p><b>（3）</b>磁盘初始化步骤：磁盘物理格式化 → 磁盘分区 → 磁盘逻辑格式化 → 完成操作系统的安装。</p>"
+        },
+        {
+         "id": "os_bishua_mz_009",
+         "num": 3,
+         "real": false,
+         "source": "木子老师·IO必刷",
+         "q": "某系统的磁盘有 65535 个磁道，每个磁道有 255 个扇区。已知该磁盘的转速为 7200 转/分钟，磁头每移动 1 个磁道需 0.5 ms，假设磁头当前处于第 20 磁道上，有一用户进程请求访问第 220 磁道的第 3 扇区并立即被系统响应，磁头到达第 220 磁道时恰好处于第 1 扇区的开始位置，试计算该用户进程至少需要等待多长时间才能开始读入所需数据？",
+         "a": "<p>磁盘旋转一周所需时间 = 60×1000/7200 = 25/3 ms；磁头走过（读写）一个扇区的时间约为 25/3/255 = 0.03268 ms。</p>\n<p>磁头从第 20 磁道移到第 220 磁道：0.5×(220−20) = 100 ms；从第 1 扇区开始移到第 3 扇区开头：0.03268×2 = 0.065 ms。总和 = 100 + 0.065 = <b>100.065 ms</b>，即至少需要等待 100.065 ms 才能开始读入所需数据。</p>"
+        },
+        {
+         "id": "os_bishua_mz_010",
+         "num": 4,
+         "real": false,
+         "source": "木子老师·IO必刷",
+         "q": "编辑器运行时按下键盘产生键盘外部中断，随后编辑器执行 read() 系统调用读取按键输入。相关操作如下：①CPU 响应中断，硬件保存 PC、PSW，切换至内核态；②将系统调用号、缓冲区首地址参数压入用户栈；③执行 trap 陷入指令，触发异常，进入内核态；④查询中断向量，获取键盘中断服务程序入口；⑤内核保存通用寄存器，执行键盘中断服务程序；⑥根据系统调用号查找系统调用表，定位 read 内核服务入口；⑦执行 read 内核服务，完成数据拷贝；⑧中断返回，恢复现场回到用户态。<br>\n请回答：<br>\n（1）按事件发生先后，对 ①~⑧ 正确排序。<br>\n（2）键盘中断、read 系统调用分别依靠什么机制进入内核态？区分流程中硬件自动完成和操作系统软件完成的主要操作。<br>\n（3）执行步骤⑤键盘中断服务程序后，按键字符存放在哪个缓冲区？键盘中断打断当前运行进程时，被打断进程的状态如何变化？为什么该进程不会进入阻塞态？",
+         "a": "<p><b>（1）正确顺序：①④⑤⑧②③⑥⑦。</b>事件逻辑：键盘硬件中断先发生，处理完中断返回用户态；再执行用户态 read 系统调用。</p>\n<p><b>（2）进入内核态的机制</b></p>\n<p>键盘外部中断：外部硬件中断。键盘发送中断信号，CPU 在指令周期末尾检测中断，硬件完成特权级切换进入内核态。</p>\n<p>read 系统调用：异常（自愿陷入）。用户进程主动执行 trap 陷入指令触发异常，切换到内核态。</p>\n<p>硬件自动完成：保存 PC、PSW；CPU 特权级切换。操作系统软件完成：保存通用寄存器；中断服务程序；查询系统调用表；read 服务处理；现场恢复。</p>\n<p><b>（3）</b>键盘中断服务程序把按键字符存入内核缓冲区（内核空间）。被键盘中断打断的进程：运行态 → 就绪态。原因：键盘中断只是抢占 CPU 使用权，属于异步硬件事件，进程本身没有主动等待某事件，不进入阻塞；阻塞态是进程主动等待某事件发生才会转换的状态。</p>"
         }
        ]
       }
@@ -2166,6 +2440,14 @@
          "oldIds": [
           "dati_cn_3_4_07"
          ]
+        },
+        {
+         "id": "cn_bishua_hx_026",
+         "num": 3,
+         "real": false,
+         "source": "哈喜老师·计网必刷",
+         "q": "主机 A 与主机 B 通过一条 10 Mb/s 的点对点链路直接相连，中间不经过任何交换设备。双方约定如下：<br>\n①链路层帧格式为「帧首部（14 B）＋数据部分＋帧检验序列 FCS（4 B）」，FCS 由 CRC 计算，生成多项式为 G(x) = x<sup>4</sup>+x<sup>3</sup>+x+1（对应比特串 11011）；链路层采用后退 N 帧协议实现可靠传输：序号占 3 位，发送窗口 W=5，ACK 帧可忽略传输时延；<br>\n②网络层采用 IPv4（首部 20 B）；③传输层采用 TCP（首部 20 B，MSS=1600 B）；④应用层一次性将 4800 B 数据交给 TCP。<br>\n请回答下列问题：<br>\n（1）A 拟发送的某帧数据部分为 101011（6 bit）。写出经 CRC 编码后实际发送的码字；若 B 收到码字 1010110100，说明 B 的处理方式。<br>\n（2）某 TCP 报文段参与校验和计算的 16 位字依次为 4500、0028、1F4B。写出发送方置于校验和字段的值。接收方重算校验和得到什么结果时判定报文段无差错？<br>\n（3）A 在未收到任何确认前已连续发送帧 0~4，其中帧 2 在传输中损坏，帧 3、4 正确到达。B 对帧 2、3、4 分别如何处理？<br>\n（4）4800 B 应用数据经封装后在链路上传输，共生成几个 TCP 报文段、几个 IP 数据报、几个帧？计算每个链路帧的总长度并计算本次传输的链路层效率。<br>\n（5）本题中 CRC、GBN、TCP 校验和分别工作在哪个层次？数据链路层进行 CRC 校验，为什么 TCP 还要设置校验和？",
+         "a": "<p><b>（1）</b>发送码字 <b>1010111100</b>。数据左移 4 位补零：1010110000 ÷ 11011 模 2 除法，商 110100、余 1100，故码字为 1010111100。B 收到 1010110100 时用 G(x) 除接收码字，余数 1110 ≠ 0，判定出错，整帧丢弃。</p>\n<p><b>（2）</b>校验和字段 = <b>9B8C</b>（1001 1011 1000 1100）。反码求和：4500+0028 = 4528，4528+1F4B = 6473，无溢出；校验和 = 按位取反 → 9B8C。接收方将全部 16 位字（含校验和字段）求和，结果为全 1（0xFFFF）时判定无差错。</p>\n<p><b>（3）</b>帧 2 在 CRC 校验时出错被丢弃；帧 3、4 到达时因接收窗口为 1、失序帧一律丢弃。</p>\n<p><b>（4）</b>3 个 TCP 报文段、3 个 IP 数据报、3 个帧。4800÷1600 = 3 个 TCP 段，依次封装为 3 个 IP 数据报、3 个帧。每帧总长 = 1600+20+20+14+4 = <b>1658 B</b>；实际传输 3×1658 = 4974 B；效率 = 4800÷4974 ≈ <b>96.5%</b>。</p>\n<p><b>（5）</b>CRC 与 GBN 工作在数据链路层，TCP 校验和工作在传输层。仍需 TCP 校验和的原因：① CRC 只保护本段链路上的比特传输，报文在路由器内存转发、向上交付等环节仍可能出错，CRC 无法覆盖全程；② CRC 存在漏检概率（某些出错码字余数恰为 0），端到端校验构成双保险——体现「逐跳可靠 ≠ 端到端可靠」。</p>"
         }
        ]
       },
@@ -2331,6 +2613,14 @@
          "oldIds": [
           "dati_cn_4_2_13"
          ]
+        },
+        {
+         "id": "cn_bishua_hx_024",
+         "num": 1,
+         "real": false,
+         "source": "哈喜老师·计网必刷",
+         "q": "H1、H2 为双协议栈主机；R1 兼作 DHCP 服务器。H1 向 H2 发送一个总长度 1500 B 的 IPv4 数据报（首部 20 B、DF=0，TTL=64），R2—H2 链路故障，R2 路由表中已无到达 172.16.2.0/24 的路由。路由器按出接口 MTU 对超过 MTU 的 IPv4 数据报分片，忽略路由器处理时延。拓扑及各接口 MTU 见图。<img src=\"data/dati_figs/bishua/haxi_cn_q1_topo.png\" alt=\"题目配图\" style=\"max-width:100%;height:auto;display:block;margin:12px 0\"><br>\n（1）写出到达 H2 时全部 IP 分片的总长度、数据长度、分片偏移（以 8 B 为单位）及 MF 标志值。若片偏移为 0 的分片先于其他分片到达 R2，R2 会向 H1 发送什么类型的 ICMP 报文？随后其他分片到达，R2 最终会发送几个 ICMP 差错报告报文？<br>\n（2）写出 R1—R2 链路网络的广播地址和可用主机地址数。若使用 255.255.255.248 会浪费多少个可用地址？192.168.1.255 能否作源地址？若不能请说明理由。<br>\n（3）H1 开机获取配置时，发出的 DHCP DISCOVER 报文的源 IP、目的 IP 分别是什么？H1 最终可能从 DHCP 服务器获得哪些配置信息（至少 4 项）？若 DHCP 服务器不在主机所在网段，需要什么设备？<br>\n（4）将 H1 的 IPv6 地址 2001:0db8:0000:0001:0000:0000:0000:0035/64、H2 的 IPv6 地址 2001:0DB8:0000:0000:000A:00FF:0042:8329/64 写成最简压缩形式。IPv6 取消了广播机制，使用哪两类机制代替广播？",
+         "a": "<p><b>（1）分片结果</b></p><table class=\"dati-tbl\"><thead><tr><th>分片</th><th>总长度</th><th>数据长度</th><th>偏移(8B)</th><th>MF</th></tr></thead><tbody>\n<tr><td>A1</td><td>572 B</td><td>552 B</td><td>0</td><td>1</td></tr>\n<tr><td>A2</td><td>572 B</td><td>552 B</td><td>69</td><td>1</td></tr>\n<tr><td>A3</td><td>92 B</td><td>72 B</td><td>138</td><td>1</td></tr>\n<tr><td>B</td><td>324 B</td><td>304 B</td><td>147</td><td>0</td></tr>\n</tbody></table><p>R2 查路由表失败，丢弃分片，并向源点 H1 发送 ICMP 终点不可达差错报告报文；随后分片到达 R2 同样被丢弃，但不是第一个分片，按规定不发送差错报告。H1 共收到 <b>1 个</b> ICMP 终点不可达报文。</p>\n<p><b>（2）</b>广播地址 10.0.0.3，可用主机地址仅 2 个（10.0.0.1、10.0.0.2）。若用 255.255.255.248（/29，可用 6 个）会浪费 6−2 = <b>4 个</b>可用地址。192.168.1.255 不能作源地址：它是 192.168.1.0 网络内的直接广播地址，只能作为目的地址使用。</p>\n<p><b>（3）</b>DHCP DISCOVER 源 IP 0.0.0.0、目的 IP 255.255.255.255（受限广播）。可获得：IP 地址、子网掩码、默认网关、DNS 服务器地址、租用期等。DHCP 服务器不在本网段时需要 DHCP 中继代理（收到本网段主机的广播报文后改为单播转发给其他网段的 DHCP 服务器）。</p>\n<p><b>（4）</b>最简压缩：H1 = <code>2001:db8:0:1::35/64</code>，H2 = <code>2001:db8::a:ff:42:8329/64</code>。IPv6 用<b>组播和任播</b>代替广播。</p>"
         }
        ]
       },
@@ -2391,6 +2681,14 @@
          "oldIds": [
           "dati_cn_4_4_04"
          ]
+        },
+        {
+         "id": "cn_bishua_hx_025",
+         "num": 2,
+         "real": false,
+         "source": "哈喜老师·计网必刷",
+         "q": "自治系统 AS1 内划分 3 个区域：R1、R2 属于区域 1；R5、R6 属于区域 2；R3 同时连接区域 1 和骨干区域 0；R4 同时连接区域 2 和骨干区域 0；R7 位于区域 0 并连接本 AS 到外部 AS2。<img src=\"data/dati_figs/bishua/haxi_cn_q2_topo.png\" alt=\"题目配图\" style=\"max-width:100%;height:auto;display:block;margin:12px 0\"><br>\n已知 OSPF 路由器通过不同类型的 LSA 组建链路状态数据库再计算最优路由加入路由表。LSA 类型：1=路由器 LSA（描述直连拓扑与路由信息，仅本区域泛洪）；2=网络 LSA（描述多路访问网络，仅本区域）；3=网络汇总 LSA（把区域网络可达性告知其他区域）；4=ASBR 汇总 LSA；5=AS 外部 LSA（描述到外部网络的路由）。<br>\n（1）根据 AS1 内路由器的个数和拓扑结构特点，判断该 AS 内应采用哪种路由协议？<br>\n（2）若 R1-R2 链路故障后，R1 新生成并泛洪的是哪一类型的 LSA？该 LSA 会被泛洪到区域 0 和区域 2 吗？指出路由器 R3、R4、R7 在 OSPF 中各自的身份（角色）。区域 2 的路由器通过哪一类型的 LSA 得知到达区域 1 内目的网络 10.1.10.0/24 的路径变化？<br>\n（3）AS1 内路由器 R7 通过 BGP 的什么会话得知外部网络 20.0.0.0/8 的可达性？该会话依赖传输层的什么协议？R7 通过哪一类型的 LSA 通报该可达性信息？",
+         "a": "<p><b>（1）</b>采用 <b>OSPF</b> 协议：AS 内路由器较多、需划分区域分层以减少 LSDB 规模与泛洪范围，且收敛快。</p>\n<p><b>（2）</b>R1 新生成并泛洪的是<b>路由器 LSA（类型 1）</b>。不会泛洪到区域 0 和区域 2——这正是 OSPF 划分区域的目的，把拓扑变化的泛洪范围限制在区域内，区域 0 和区域 2 的路由器也无需维护区域 1 的链路状态细节。R3 和 R4 是区域边界路由器（ABR），R7 是自治系统边界路由器（ASBR）。区域 2 的路由器通过区域边界路由器 R3 生成的<b>网络汇总 LSA（类型 3）</b>注入区域 0，再由 R4 以类型 3 注入区域 2，从而得知路径变化。</p>\n<p><b>（3）</b>R7 通过 <b>eBGP 会话</b>得知外部网络 20.0.0.0/8 的可达性；该会话依赖传输层 <b>TCP</b>；R7 通过 <b>AS 外部 LSA（类型 5）</b>通报该可达性信息。</p>"
         }
        ]
       },

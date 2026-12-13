@@ -158,6 +158,7 @@
                     <div class="item-header">
                         <span class="item-subject">${subjectName}</span>
                         ${q.is_real_exam ? `<span class="badge-real">${q.exam_year ? q.exam_year + ' ' : ''}统考真题</span>` : ''}
+                        ${q.source ? `<span class="quiz-src">${q.source}</span>` : ''}
                         <span class="item-info">错误 ${q.wrong_count} 次</span>
                         ${q.is_resolved ? '<span class="badge-resolved">已解决</span>' : `<span class="badge-streak">还需连对 ${needMore} 次</span>`}
                         <button class="btn btn-sm btn-secondary item-goto" onclick="event.stopPropagation(); location.href='quiz.html?subject=${q.subject}&mode=sequential&goto=${q.question_id}'">去练习 →</button>

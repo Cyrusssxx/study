@@ -27,7 +27,7 @@ check('刷题页定义冲刺题排序器', /function ccQuestionOrder\(a, b\)/.te
 check('题集按章节顺序排序', /if \(IS_CC\) questions\.sort\(ccQuestionOrder\);/.test(QUIZ), true);
 check('章节树章号排序', /groups\[k\]\.chapters\.sort\(\(a, b\) => ccChapterNum\(a\.name\) - ccChapterNum\(b\.name\)\)/.test(QUIZ), true);
 check('章节树节号排序', /c\.sections\.sort\(\(a, b\) => ccSectionNum\(a\.name\) - ccSectionNum\(b\.name\)\)/.test(QUIZ), true);
-check('排序不改变题数', sorted.length, 171);
+check('排序不改变题数', sorted.length, 201);
 
 const keys = sorted.map(q => `${q.origin_subject}/${chNum(q.chapter)}/${secNum(q.section)}`);
 check('四科顺序 ds→co→os→cn', [...new Set(sorted.map(q => q.origin_subject))], ['ds', 'co', 'os', 'cn']);

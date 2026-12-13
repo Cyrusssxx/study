@@ -15,13 +15,14 @@ function check(name, got, want) {
   ok ? pass++ : fail++;
 }
 const sleep = ms => new Promise(r => setTimeout(r, ms));
+const ok2 = (name, cond) => check(name, !!cond, true);
 
 const EXPECT = [
-  ['算法题（代码设计）', { '顺序表': 10, '二叉树': 3, '图': 3, '查找': 1, '排序': 1 }],
+  ['算法题（代码设计）', { '顺序表': 11, '二叉树': 5, '图': 3, '查找': 1, '排序': 1, '链表': 2 }],
   ['第3章 栈、队列和数组', { '3.1 栈': 1, '3.2 队列': 1 }],
-  ['第5章 树与二叉树', { '5.1 树的基本概念': 1, '5.5 树与二叉树的应用': 1 }],
-  ['第6章 图', { '6.2 图的存储及基本操作': 2, '6.4 图的应用': 5 }],
-  ['第7章 查找', { '7.2 顺序查找和折半查找': 1, '7.5 散列（Hash）表': 2 }],
+  ['第5章 树与二叉树', { '5.1 树的基本概念': 1, '5.5 树与二叉树的应用': 2 }],
+  ['第6章 图', { '6.2 图的存储及基本操作': 2, '6.4 图的应用': 7 }],
+  ['第7章 查找', { '7.2 顺序查找和折半查找': 1, '7.5 散列（Hash）表': 3, '7.4 B树和B+树': 1 }],
   ['第8章 排序', { '8.4 选择排序': 1, '8.6 各种内部排序算法的比较及应用': 1, '8.7 外部排序': 2 }],
 ];
 
@@ -47,6 +48,7 @@ const DS_FIX = { '2014|42': ['第6章 图', '6.4 图的应用'] };
   console.log('--- 零、教材分类全量校验 ---');
   const wrong = [];
   for (const s of ZT.subjects) for (const c of s.chapters) for (const sec of c.sections) for (const q of sec.questions) {
+    if (q.source) continue;   // 必刷题按教材章节手工归位，不参与真题 goto 校验
     const node = (KP[String(q.year)] || {})[String(q.num)] || {};
     const fixKey = q.year + '|' + q.num;
     let go = node.goto || '';
@@ -68,6 +70,9 @@ const DS_FIX = { '2014|42': ['第6章 图', '6.4 图的应用'] };
       wrong.push(`${q.id}: ${c.name}/${sec.name} ≠ ${want[0]}/${want[1]}`);
   }
   check('126 题章节与 goto 教材分类全部一致', wrong, []);
+  const bs = ZT.subjects.flatMap(s => s.chapters).flatMap(c => c.sections).flatMap(x => x.questions).filter(q => q.source);
+  check('必刷题 36 道均有来源标注', bs.length, 36);
+  ok2('必刷题均按教材章/节归位', bs.every(q => /^第\d+章|^算法题/.test(ZT.subjects.find(s=>s.chapters.some(c=>c.sections.some(x=>x.questions.includes(q)))).chapters.find(c=>c.sections.some(x=>x.questions.includes(q))).name)));
   check('无「真题综合（未分章）」残留', ZT.subjects.flatMap(s => s.chapters)
     .filter(c => c.name.includes('未分章')).length, 0);
   check('抽查 2018-43 归 I/O 方式', ZT.subjects.find(s => s.key === 'co').chapters
@@ -88,18 +93,18 @@ const DS_FIX = { '2014|42': ['第6章 图', '6.4 图的应用'] };
   check('每章的节与题数正确',
     ds.chapters.map(c => [c.name, Object.fromEntries(
       c.sections.map(s => [s.name, s.questions.length]))]), EXPECT);
-  check('DS 总题数不变（36）',
-    ds.chapters.reduce((n, c) => n + c.sections.reduce((m, s) => m + s.questions.length, 0), 0), 36);
+  check('DS 总题数含必刷题（46）',
+    ds.chapters.reduce((n, c) => n + c.sections.reduce((m, s) => m + s.questions.length, 0), 0), 46);
   const allDs = ds.chapters.flatMap(c => c.sections.flatMap(s => s.questions));
   check('题 id 无丢失/重复', new Set(allDs.map(q => q.id)).size, allDs.length);
-  check('四科总题数仍是 126',
-    ZT.subjects.reduce((n, s) => n + s.chapters.reduce((m, c) => m + c.sections.reduce((k, x) => k + x.questions.length, 0), 0), 0), 126);
-  check('18 道算法题全在算法章',
+  check('四科总题数含必刷题（162）',
+    ZT.subjects.reduce((n, s) => n + s.chapters.reduce((m, c) => m + c.sections.reduce((k, x) => k + x.questions.length, 0), 0), 0), 162);
+  check('18 道真题算法题全在算法章',
     [allDs.filter(q => q.variant === 'daka').length,
       ds.chapters[0].sections.flatMap(s => s.questions).filter(q => q.variant === 'daka').length],
     [18, 18]);
-  check('算法章没有混入应用题',
-    ds.chapters[0].sections.flatMap(s => s.questions).every(q => q.variant === 'daka'), true);
+  check('算法章真题均为 daka，必刷题另标注来源',
+    ds.chapters[0].sections.flatMap(s => s.questions).every(q => q.variant === 'daka' || q.source), true);
   check('2014-42（OSPF 拓扑）按图章，不再落到串章',
     ds.chapters.find(c => c.name === '第6章 图').sections
       .flatMap(s => s.questions).some(q => q.year === 2014 && q.num === 42), true);
@@ -148,30 +153,30 @@ const DS_FIX = { '2014|42': ['第6章 图', '6.4 图的应用'] };
   for (let i = 0; i < 100 && sel.options.length < 2; i++) await sleep(40);
   check('章节下拉 = 全部章节 + 6 个 DS 章',
     [...sel.options].map(o => o.value), ['', ...EXPECT.map(x => x[0])]);
-  check('算法题下拉项标注 18 题', sel.options[1].textContent, '算法题（代码设计）（18 题）');
-  check('未分章后的总题数 = 36', w.eval('flatItems().length'), 36);
+  check('算法题下拉项标注 23 题', sel.options[1].textContent, '算法题（代码设计）（23 题）');
+  check('未分章后的总题数 = 46', w.eval('flatItems().length'), 46);
 
   w.setChapter('算法题（代码设计）');
   await sleep(150);
-  check('选算法章 → 只剩 18 道代码题', w.eval('flatItems().length'), 18);
+  check('选算法章 → 23 道代码题', w.eval('flatItems().length'), 23);
   check('选算法章 → 列表分组标题只有算法章',
     [...doc.querySelectorAll('.daka-group-title')].map(x => x.textContent.trim()),
-    ['算法题（代码设计）（18 题）']);
+    ['算法题（代码设计）（23 题）']);
   check('选算法章 → 小节标题是数据结构类型',
     [...doc.querySelectorAll('.dati-section-name')].map(x => x.textContent.trim()),
-    ['顺序表', '二叉树', '图', '查找', '排序']);
+    ['顺序表', '二叉树', '图', '查找', '排序', '链表']);
 
   w.setChapter('第6章 图');
   await sleep(150);
-  check('选图章 → 7 题（含 2014-42）', w.eval('flatItems().length'), 7);
+  check('选图章 → 9 题（含 2014-42）', w.eval('flatItems().length'), 9);
   check('选图章 → 列表标题与题数一致',
-    doc.querySelector('.daka-group-title').textContent.trim(), '第6章 图（7 题）');
+    doc.querySelector('.daka-group-title').textContent.trim(), '第6章 图（9 题）');
 
   w.switchSubject('co');
   await sleep(250);
   check('切回计组 → 下拉按计组章重建，DS 章名消失',
     [...sel.options].some(o => o.value === '算法题（代码设计）'), false);
-  check('切回计组 → 题量恢复 35', w.eval('flatItems().length'), 35);
+  check('切回计组 → 题量恢复 40', w.eval('flatItems().length'), 40);
 
   w.close();
   console.log(`\n结果: ${pass} / ${pass + fail}，${fail ? '有失败' : '全部通过'}`);

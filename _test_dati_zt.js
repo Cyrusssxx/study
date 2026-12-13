@@ -39,6 +39,9 @@ const allQ = () => {
     return out;
 };
 const QS = allQ();
+// 必刷题等非真题单独标注 source；真题专属断言只作用于无 source 的子集。
+const ZTQ = QS.filter(q => !q.source);
+const BSQ = QS.filter(q => q.source);
 // 产物上直接修正过、上游 zt 真源尚未同步的题；同源断言跳过这些题：
 // 2026 三道大题题干/解析按原卷重写；2020-43/2022-44/2017-44/2026-44 清中文间 <br/> 或挂手工图解。
 const PRODUCT_FIX = new Set([
@@ -47,12 +50,17 @@ const PRODUCT_FIX = new Set([
 ]);
 
 console.log('=== A. dati_zt.json 数据一致性 ===');
-check('题量 = 126（18 年 × 7 大题）', QS.length, 126);
+check('真题题量 = 126（18 年 × 7 大题）', ZTQ.length, 126);
 check('输出 total 与题目数一致', ZT.total, QS.length);
 check('四科齐全', ZT.subjects.map(s => s.key), ['ds', 'co', 'os', 'cn']);
-check('年份范围', [Math.min(...QS.map(q => q.year)), Math.max(...QS.map(q => q.year))],
+check('真题年份范围', [Math.min(...ZTQ.map(q => q.year)), Math.max(...ZTQ.map(q => q.year))],
     [Math.min(...IDX.years), Math.max(...IDX.years)]);
 check('题目 id 全局唯一', new Set(QS.map(q => q.id)).size, QS.length);
+check('必刷题 36 道', BSQ.length, 36);
+ok('必刷题均有来源标注', BSQ.every(q => /木子老师|哈喜老师/.test(q.source || '')));
+ok('必刷题均非真题', BSQ.every(q => q.real === false));
+ok('必刷题题干/答案非空 HTML', BSQ.every(q => typeof q.q === 'string' && q.q.trim() && typeof q.a === 'string' && q.a.trim()));
+ok('必刷题 id 全局唯一', new Set(BSQ.map(q => q.id)).size === BSQ.length);
 ok('题干/答案均为 HTML 字符串（不再是截图名数组）',
     QS.every(q => typeof q.q === 'string' && typeof q.a === 'string'));
 ok('题干/答案全部非空', QS.every(q => q.q.trim() && q.a.trim()));
@@ -77,13 +85,13 @@ check('空 qid / 空 num 的题数', QS.filter(q => !q.id || !q.num).length, 0);
         }
     }
     check('zhenti 全量大题 id 均存在于 dati_zt，且元数据/HTML 同源', bad.slice(0, 5), []);
-    check('无多余 id', QS.filter(q => !seen.has(q.id)).length, 0);
+    check('无多余真题 id', ZTQ.filter(q => !seen.has(q.id)).length, 0);
 }
-check('126 个 id 全部被 note_alias 覆盖', QS.filter(q => !ALIAS[q.id]).length, 0);
-ok('别名值都是规范键 zt{年}_{题号}', QS.every(q => /^zt\d{4}_\d+$/.test(ALIAS[q.id])));
-ok('每道题都声明 real=true', QS.every(q => q.real === true));
-ok('分值字段齐全', QS.every(q => typeof q.score === 'number' && q.score > 0));
-ok('label 为「年份后两位-卷面题号」', QS.every(q => q.label === `${String(q.year).slice(-2)}-${q.num}`));
+check('126 个真题 id 全部被 note_alias 覆盖', ZTQ.filter(q => !ALIAS[q.id]).length, 0);
+ok('别名值都是规范键 zt{年}_{题号}', ZTQ.every(q => /^zt\d{4}_\d+$/.test(ALIAS[q.id])));
+ok('每道真题都声明 real=true', ZTQ.every(q => q.real === true));
+ok('真题分值字段齐全', ZTQ.every(q => typeof q.score === 'number' && q.score > 0));
+ok('真题 label 为「年份后两位-卷面题号」', ZTQ.every(q => q.label === `${String(q.year).slice(-2)}-${q.num}`));
 {
     // 外置 SVG 引用必须真实存在（否则页面显示「图加载失败」）
     const names = [...new Set(QS.flatMap(q => q.svgs || []))];
@@ -210,7 +218,7 @@ console.log('\n=== B3. 年份分组核查：2016/2017 无排错 ===');
     // 真相：每年 41-47 共 7 道大题，但各科题数由真题分布决定；计组 2017 有 3 题、2016 只有 1 题。
     const KP = readJson('data/zt_bigq_kp.json');
     const byYear = new Map();
-    for (const q of QS) {
+    for (const q of ZTQ) {
         if (!byYear.has(q.year)) byYear.set(q.year, []);
         byYear.get(q.year).push(q);
     }
@@ -219,9 +227,9 @@ console.log('\n=== B3. 年份分组核查：2016/2017 无排错 ===');
         .filter(([, arr]) => JSON.stringify(arr.map(q => q.num).sort((a, b) => a - b)) !== JSON.stringify([41, 42, 43, 44, 45, 46, 47]))
         .map(([y]) => y);
     check('每年卷面 41-47 七题齐全（跨科目合计）', incomplete, []);
-    const labelBad = QS.filter(q => q.label !== `${String(q.year).slice(-2)}-${q.num}`);
+    const labelBad = ZTQ.filter(q => q.label !== `${String(q.year).slice(-2)}-${q.num}`);
     check('label 与 年份/题号 完全一致（不会串年）', labelBad.map(q => q.id), []);
-    const idYearBad = QS.filter(q => {
+    const idYearBad = ZTQ.filter(q => {
         const m = /_zt(\d{4})_/.exec(q.id);
         return m && Number(m[1]) !== q.year;
     });
@@ -232,14 +240,14 @@ console.log('\n=== B3. 年份分组核查：2016/2017 无排错 ===');
     // 科目归属以 zhenti 的 sid 为准（dati 与 zhenti 必须同科），考点表只管知识点跳转。
     const KP_SUB_OVERRIDE = new Set(['ds_zt2014_42']);
     const sidBad = [];
-    for (const q of QS) {
+    for (const q of ZTQ) {
         if (KP_SUB_OVERRIDE.has(q.id)) continue;
         const kp = (KP[String(q.year)] || {})[String(q.num)];
         if (kp && kp.sub && kp.sub !== q.sid) sidBad.push([q.id, q.sid, kp.sub]);
     }
     check('科目归属与 zt_bigq_kp 独立标注一致（除已知题材例外）', sidBad, []);
     check('例外题 2014-42 按 zhenti 口径留在数据结构',
-        QS.find(q => q.id === 'ds_zt2014_42').sid, 'ds');
+        ZTQ.find(q => q.id === 'ds_zt2014_42').sid, 'ds');
     // 逐题内容指纹与 zt 真源比对（除打卡表讲义改写版）
     const strip = h => String(h || '').replace(/<[^>]*>/g, '').replace(/&[a-z]+;/g, '').replace(/\s+/g, '');
     const drift = [];
@@ -256,12 +264,12 @@ console.log('\n=== B3. 年份分组核查：2016/2017 无排错 ===');
     }
     check('题干内容与 zhenti 真源逐题一致（无串位/错题）', drift, []);
     // 用户看到的两年，明确锁死预期分布
-    const co2017 = QS.filter(q => q.year === 2017 && q.sid === 'co').map(q => q.num).sort((a, b) => a - b);
-    const co2016 = QS.filter(q => q.year === 2016 && q.sid === 'co').map(q => q.num).sort((a, b) => a - b);
+    const co2017 = ZTQ.filter(q => q.year === 2017 && q.sid === 'co').map(q => q.num).sort((a, b) => a - b);
+    const co2016 = ZTQ.filter(q => q.year === 2016 && q.sid === 'co').map(q => q.num).sort((a, b) => a - b);
     check('2017 计组 = 43/44/45 三题', co2017, [43, 44, 45]);
     check('2016 计组 = 只有 44 一题（真题如此，非漏题）', co2016, [44]);
     check('2016 全卷分布 cn/ds/co/os 齐全',
-        [...new Set(QS.filter(q => q.year === 2016).map(q => q.sid))].sort(), ['cn', 'co', 'ds', 'os']);
+        [...new Set(ZTQ.filter(q => q.year === 2016).map(q => q.sid))].sort(), ['cn', 'co', 'ds', 'os']);
 }
 
 console.log('\n=== C. 与 zhenti 做题记录 / 笔记同源 ===');

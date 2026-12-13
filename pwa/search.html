@@ -156,6 +156,7 @@
                         <div class="item-header">
                             <span class="item-subject">${q.subject_name}</span>
                             ${q.exam_year && q.is_real_exam ? `<span class="badge-real">${q.exam_year} 统考真题</span>` : (q.is_real_exam ? '<span class="badge-real">统考真题</span>' : '')}
+                            ${q.source ? `<span class="quiz-src">${q.source}</span>` : ''}
                             <span class="item-info">${q.chapter || ''}${q.section ? ' · ' + q.section : ''}</span>
                         </div>
                         <div class="item-content">${fmtContent(highlight(q.content, kw))}</div>

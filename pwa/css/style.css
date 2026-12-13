@@ -1096,6 +1096,15 @@ body {
     font-size: 0.75rem;
 }
 
+/* 题头来源徽章：外部资料（木子/哈喜必刷题）仅标注，不改题型 */
+.quiz-src {
+    background: #e6f1fb;
+    color: #2c4a6b;
+    padding: 2px 8px;
+    border-radius: 10px;
+    font-size: 0.75rem;
+}
+
 /* 试卷回顾/重刷：题头累计错误次数徽标（红底白字，N>=1 才显示） */
 .badge-wrongcnt {
     background: #dc2626;
@@ -3862,6 +3871,11 @@ a.review-chip-all:hover {
 
 .dark .badge-real {
     background: #1d3350;
+}
+
+.dark .quiz-src {
+    background: #23384f;
+    color: #8fb0d9;
 }
 
 .dark .badge-streak {

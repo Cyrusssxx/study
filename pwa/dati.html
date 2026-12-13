@@ -101,6 +101,10 @@
             background: #fde68a; color: #92400e; border-radius: 6px; padding: 2px 8px; font-size: 12px; font-weight: 600;
         }
         .dark .dati-real { background: #4d3800; color: #fde68a; }
+        .dati-src {
+            background: #e6f1fb; color: #2c4a6b; border-radius: 6px; padding: 2px 8px; font-size: 12px;
+        }
+        .dark .dati-src { background: #23384f; color: #8fb0d9; }
         .dark .dati-state-i.is-unfam { color: #e6c74f; border-color: #e6c74f; }
         .dark .dati-state-i.is-dk { color: #ff6b6b; border-color: #ff6b6b; }
         .dati-fav {
@@ -984,6 +988,7 @@
                 <span class="dati-qnum">${q.year ? q.year + ' 年第 ' : '第 '}${q.num} 题${q.score ? ' · ' + q.score + ' 分' : ''}</span>
                 <span class="dati-qsec" title="${secName}">${secName}</span>
                 ${q.real ? `<span class="dati-real">${q.year} 统考真题</span>` : ''}
+                ${q.source ? `<span class="dati-src">${q.source}</span>` : ''}
                 <button class="dati-fav${isFav ? ' on' : ''}" data-qid="${qid}" title="收藏本题"
                         onclick="toggleFav('${qid}', '${subKey}')">${isFav ? '★' : '☆'}</button>
             </div>
