@@ -210,6 +210,8 @@
     const hasNoteOf = q => hasRealNote(q);   // 题目是否有笔记（文本或图片），无空气笔记
     // 冲刺题 166 题全部显示考点分析；四科仍只对收藏题显示（保持原规则）
     const hasKpOf = q => !!(q && q.kp_analysis && (String(q.id || '').startsWith('cc_') || q.is_favorited));
+    // 默认展开口径：冲刺题点了才看（不再常开）；四科收藏题维持原样。
+    const kpDefaultOf = q => (String((q && q.id) || '').startsWith('cc_') ? false : hasKpOf(q));
     let optionOrder = {};  // {qid: [key,...]} 选项乱序开启时每题的显示顺序缓存
     let favWrongCount = 0; // 收藏题当前的错题记录条数（含已解决），给「清空收藏错题」按钮做计数与禁用
 
@@ -546,7 +548,7 @@
         }
         currentIndex = pi >= 0 ? pi : 0;
         explanationShown = false;
-        kpShown = hasKpOf(questions[currentIndex]);
+        kpShown = kpDefaultOf(questions[currentIndex]);
         noteShown = hasNoteOf(questions[currentIndex]);
         renderQuestion();
     }
@@ -703,7 +705,7 @@
             }
 
             noteShown = hasNoteOf(questions[currentIndex]);  // 有笔记（文本或图片）的题默认展开笔记面板
-            kpShown = hasKpOf(questions[currentIndex]);      // 收藏题有考点分析也默认展开
+            kpShown = kpDefaultOf(questions[currentIndex]);      // 冲刺题收起；四科收藏题有考点分析才展开
             renderQuestion();
         } catch (e) {
             document.getElementById('questionArea').innerHTML = `<div class="error">加载失败: ${e.message}</div>`;
@@ -917,7 +919,7 @@
         if (idx >= 0) {
             currentIndex = idx;
             explanationShown = false;
-            kpShown = hasKpOf(questions[idx]);
+            kpShown = kpDefaultOf(questions[idx]);
             noteShown = hasNoteOf(questions[idx]);
             renderQuestion();
         } else {
@@ -1042,6 +1044,14 @@
             ? '<div class="kp-panel" id="kpPanel"><div class="kp-loading">正在汇总考点…</div></div>'
             : '';
 
+        // 题头按钮：冲刺题「笔记」排第一（解析、考点之前），四科维持「解析 → 笔记 → 考点」
+        const noteBtnHtml = `<button class="btn-explanation ${noteShown ? 'active' : ''} ${(q.note || (q.note_images || []).length) ? 'has-note' : ''}" onclick="toggleNote()">
+            ${(q.note || (q.note_images || []).length) ? '笔记 ●' : '笔记'} ${noteShown ? '▴' : '▾'}
+        </button>`;
+        const explBtnHtml = recite ? '' : `<button class="btn-explanation ${explanationShown ? 'active' : ''}" onclick="toggleExplanation()">
+            ${explanationShown ? '收起解析 ▴' : '查看解析 ▾'}
+        </button>`;
+
         document.getElementById('questionArea').innerHTML = `
             <div class="question-card">
                 <div class="question-header">
@@ -1082,12 +1092,9 @@
                     : `<div class="options-list">${optionsHtml}</div>`}
                 ${resultHtml}
                 <div class="question-tools">
-                    ${recite ? '' : `<button class="btn-explanation ${explanationShown ? 'active' : ''}" onclick="toggleExplanation()">
-                        ${explanationShown ? '收起解析 ▴' : '查看解析 ▾'}
-                    </button>`}
-                    <button class="btn-explanation ${noteShown ? 'active' : ''} ${(q.note || (q.note_images || []).length) ? 'has-note' : ''}" onclick="toggleNote()">
-                        ${(q.note || (q.note_images || []).length) ? '笔记 ●' : '笔记'} ${noteShown ? '▴' : '▾'}
-                    </button>
+                    ${IS_CC ? noteBtnHtml : ''}
+                    ${explBtnHtml}
+                    ${IS_CC ? '' : noteBtnHtml}
                     ${hasKpOf(q) ? `<button class="btn-explanation kp-btn ${kpShown ? 'active' : ''}" onclick="toggleKp()" title="要点 + 考点 + 易错点 + 知识点映射">考点分析 ${kpShown ? '▴' : '▾'}</button>` : ''}
                     ${status ? '<button class="btn-redo" onclick="redoQuestion()">重新作答 ↺</button>' : ''}
                 </div>
@@ -1337,7 +1344,7 @@
         flushNoteSave();
         currentIndex = i;
         explanationShown = false;
-        kpShown = hasKpOf(questions[i]);      // 收藏题有考点分析默认展开
+        kpShown = kpDefaultOf(questions[i]);      // 冲刺题收起；四科收藏题默认展开
         noteShown = hasNoteOf(questions[i]);  // 有笔记（文本或图片）默认展开，没有不展开
         renderQuestion();
     }
@@ -1702,7 +1709,7 @@
             flushNoteSave();   // 切题前冲刷未入库的笔记（须在 currentIndex 变更前，读的是当前题）
             currentIndex--;
             explanationShown = false;
-            kpShown = hasKpOf(questions[currentIndex]);
+            kpShown = kpDefaultOf(questions[currentIndex]);
             noteShown = hasNoteOf(questions[currentIndex]);
             renderQuestion();
         }
@@ -1713,7 +1720,7 @@
             flushNoteSave();   // 切题前冲刷未入库的笔记（须在 currentIndex 变更前，读的是当前题）
             currentIndex++;
             explanationShown = false;
-            kpShown = hasKpOf(questions[currentIndex]);
+            kpShown = kpDefaultOf(questions[currentIndex]);
             noteShown = hasNoteOf(questions[currentIndex]);
             renderQuestion();
         }
@@ -1846,7 +1853,7 @@
                 const pi = cur ? questions.findIndex(q => q.id === cur) : -1;
                 currentIndex = pi >= 0 ? pi : Math.min(currentIndex, questions.length - 1);
                 explanationShown = false;
-                kpShown = hasKpOf(questions[currentIndex]);
+                kpShown = kpDefaultOf(questions[currentIndex]);
                 noteShown = hasNoteOf(questions[currentIndex]);
                 renderQuestion();
             } else {

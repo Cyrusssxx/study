@@ -79,6 +79,15 @@ check('考点面板按 hasKpOf 渲染', /\$\{IS_CC \? kpHtml : ''\}/.test(QUIZ),
 check('冲刺题考点面板置于解析上方', QUIZ.indexOf("${IS_CC ? kpHtml : ''}") < QUIZ.indexOf('${explanationHtml}'), true);
 check('题头徽章冲刺题按原始科目可点', /startsWith\('cc_'\) \? \(q\.origin_subject/.test(QUIZ) && /chapter-badge-link/.test(QUIZ), true);
 check('考点面板不再塞知识点映射', !/<b>知识点映射<\/b>/.test(QUIZ), true);
+// 2026-12-13：冲刺题「笔记」按钮置顶；考点面板不再常开。
+check('冲刺题按钮顺序：笔记 → 解析 → 考点',
+  QUIZ.indexOf("${IS_CC ? noteBtnHtml : ''}") < QUIZ.indexOf('${explBtnHtml}')
+  && QUIZ.indexOf('${explBtnHtml}') < QUIZ.indexOf('${hasKpOf(q) ? `<button class="btn-explanation kp-btn'),
+  true);
+check('四科按钮顺序维持：解析 → 笔记 → 考点',
+  QUIZ.indexOf('${explBtnHtml}') < QUIZ.indexOf("${IS_CC ? '' : noteBtnHtml}"), true);
+check('冲刺题考点面板默认收起，四科收藏题维持展开',
+  /const kpDefaultOf = q => \(String\(\(q && q\.id\) \|\| ''\)\.startsWith\('cc_'\) \? false : hasKpOf\(q\)\)/.test(QUIZ), true);
 
 check('JSON 格式 indent2 + LF + 尾换行', (() => {
     const b = fs.readFileSync(path.join(ROOT, 'pwa/data/chongci.json'));
