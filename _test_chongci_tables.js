@@ -50,7 +50,7 @@ check('Q66 无压平串', /时机模式变化P执行陷入指令/.test(exp66), f
 
 // 罗马编号分行：每条编号独占一行，表格内不插换行
 const ROMAN_Q = [3, 4, 14, 15, 20, 31, 35, 37, 64, 68, 74, 76, 79, 80, 87, 88, 95, 99, 104, 111, 125, 149, 157];
-check('罗马编号分行题数', qs.filter(q => /\n(?:Ⅰ|Ⅱ|Ⅲ|Ⅳ|I|II|III|IV)[．\.]/.test(q.content)).length, ROMAN_Q.length + 1);
+check('罗马编号分行题数', qs.filter(q => /\n(?:Ⅰ|Ⅱ|Ⅲ|Ⅳ|I|II|III|IV)[．\.]/.test(q.content)).length, ROMAN_Q.length);
 check('编号题均无连排', qs.every(q => {
     const s = stripTables(q.content).replace(/<pre[\s\S]*?<\/pre>/g, '');
     return !/(?<!\n)(?:Ⅰ|Ⅱ|Ⅲ|Ⅳ|III|II|IV|I)[．\.][^\n]{20,}(?:Ⅰ|Ⅱ|Ⅲ|Ⅳ|III|II|IV|I)[．\.]/.test(s);

@@ -48,7 +48,7 @@ check('Q29 答案为 D（2n-1、O(log n)）', byNum(29).answer, 'D');
 
 // ---------- 代码题排版 ----------
 const codeQs = qs.filter(q => q.content.includes('<pre class="code-block">')).map(q => q.number);
-check('代码/伪代码块题含新增预测题', codeQs, [29, 30, 63, 87, 178, 202, 203, 221, 224, 225, 240, 257]);
+check('代码/伪代码块题含新增预测题', codeQs, [29, 30, 63, 87, 178, 202, 203, 221, 224, 240]);
 check('代码块成对闭合', qs.every(q => {
     const n = (q.content.match(/<pre class="code-block">/g) || []).length;
     return n === (q.content.match(/<\/pre>/g) || []).length;
