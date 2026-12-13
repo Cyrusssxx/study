@@ -1,0 +1,20 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 352 269" width="352" height="269">
+<rect width="100%" height="100%" rx="10" fill="#ffffff"/>
+<text x="176.0" y="21" text-anchor="middle" font-family="system-ui,-apple-system,'Segoe UI',Roboto,'Microsoft YaHei',sans-serif" font-size="15" font-weight="700" fill="#1e293b">二叉排序树（空孩子均为黑色 NIL）</text>
+<g stroke="#94a3b8" stroke-width="2">
+<line x1="242" y1="48" x2="110" y2="110"/>
+<line x1="242" y1="48" x2="308" y2="110"/>
+<line x1="110" y1="110" x2="44" y2="172"/>
+<line x1="110" y1="110" x2="176" y2="172"/>
+</g>
+<circle cx="242" cy="48" r="19" fill="#f8fafc" stroke="#f8fafc" stroke-width="2"/>
+<text x="242" y="54" text-anchor="middle" font-family="system-ui,-apple-system,'Segoe UI',Roboto,'Microsoft YaHei',sans-serif" font-size="17" font-weight="700" fill="#1e293b">40</text>
+<circle cx="110" cy="110" r="19" fill="#f8fafc" stroke="#f8fafc" stroke-width="2"/>
+<text x="110" y="116" text-anchor="middle" font-family="system-ui,-apple-system,'Segoe UI',Roboto,'Microsoft YaHei',sans-serif" font-size="17" font-weight="700" fill="#1e293b">20</text>
+<circle cx="308" cy="110" r="19" fill="#f8fafc" stroke="#f8fafc" stroke-width="2"/>
+<text x="308" y="116" text-anchor="middle" font-family="system-ui,-apple-system,'Segoe UI',Roboto,'Microsoft YaHei',sans-serif" font-size="17" font-weight="700" fill="#1e293b">60</text>
+<circle cx="44" cy="172" r="19" fill="#f8fafc" stroke="#f8fafc" stroke-width="2"/>
+<text x="44" y="178" text-anchor="middle" font-family="system-ui,-apple-system,'Segoe UI',Roboto,'Microsoft YaHei',sans-serif" font-size="17" font-weight="700" fill="#1e293b">10</text>
+<circle cx="176" cy="172" r="19" fill="#f8fafc" stroke="#f8fafc" stroke-width="2"/>
+<text x="176" y="178" text-anchor="middle" font-family="system-ui,-apple-system,'Segoe UI',Roboto,'Microsoft YaHei',sans-serif" font-size="17" font-weight="700" fill="#1e293b">30</text>
+</svg>

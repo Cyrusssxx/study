@@ -18,7 +18,7 @@
  *          ③ 懒加载数据既不占首屏，改完也能凭 LAZY_VER 正确失效。
  */
 const APP_VER = 'quiz408-app-3fc322135c';
-const DATA_VER = 'quiz408-data-036bc5bbdc';
+const DATA_VER = 'quiz408-data-1f52804850';
 const LAZY_VER = 'quiz408-lazy-affd7fee40';
 
 // 应用外壳：保证离线骨架与最新脚本。meta.json 仅几百字节，随外壳一起预缓存。
@@ -362,7 +362,11 @@ const DATA_PRECACHE = [
     'img/cn_fig_transport.svg',
     'img/cn_fig_cs_model.svg',
     'img/cn_fig_wan.svg',
-    'img/cc_extra_http_rtt.png'
+    'img/cc_extra_http_rtt.png',
+    'img/cc_q117_bst.svg',
+    'img/cc_q117_rbcolors.svg',
+    'img/cc_q24_forest.svg',
+    'img/cc_q24_bintree.svg'
 ];
 
 // 懒加载资源：按前缀归口，不进任何预缓存清单（首屏零成本、按需拉取），

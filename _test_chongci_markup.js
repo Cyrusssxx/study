@@ -60,5 +60,28 @@ check('代码块内比较符已转义', qs.every(q => {
 check('Q29 代码逐行还原', byNum(29).content.includes('<pre class="code-block">void F(int n) {\n    if (n == 1) return;\n    F(n / 2);\n    F(n / 2);\n}</pre>'), true);
 check('Q87 消费者代码块', byNum(87).content.includes('P(full);\nP(full);\nP(mutex);\n取走2件产品;\nV(mutex);\nV(empty);\nV(empty);'), true);
 
+// ---------- ASCII 图修复：树形图不压成文本串 ----------
+const stripTags = s => s.replace(/<[^>]+>/g, '');
+check('全库无黑红着色文本串', qs.every(q =>
+    !/[黑红]{4,}/.test(stripTags(q.content + q.explanation))), true);
+check('全库无 ASCII 树（数字+4空格+数字）', qs.every(q =>
+    !/\d {4,}\d/.test(stripTags(q.content + q.explanation))), true);
+const FIG_FIX = {
+    24: ['cc_q24_forest.svg', 'cc_q24_bintree.svg'],
+    117: ['cc_q117_bst.svg', 'cc_q117_rbcolors.svg'],
+};
+for (const [n, figs] of Object.entries(FIG_FIX)) {
+    const q = byNum(Number(n));
+    const blob = q.content + q.explanation;
+    check(`Q${n} 树图已嵌满`, figs.every(f => blob.includes(`src="img/${f}"`)), true);
+    check(`Q${n} 树图文件存在`, figs.every(f => fs.existsSync(path.join(ROOT, 'pwa/img', f))), true);
+    check(`Q${n} 树图进 SW DATA 预缓存`,
+        figs.every(f => fs.readFileSync(path.join(ROOT, 'pwa/sw.js'), 'utf8').includes(`'img/${f}'`)), true);
+}
+const sw = fs.readFileSync(path.join(ROOT, 'pwa/sw.js'), 'utf8');
+check('4 张树图全部注册进 DATA_PRECACHE',
+    ['cc_q117_bst','cc_q117_rbcolors','cc_q24_forest','cc_q24_bintree']
+        .every(f => sw.includes(`img/${f}.svg`)), true);
+
 console.log(`passed ${pass}/${pass + fail}`);
 process.exit(fail ? 1 : 0);
