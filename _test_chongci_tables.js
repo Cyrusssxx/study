@@ -50,7 +50,7 @@ check('Q66 无压平串', /时机模式变化P执行陷入指令/.test(exp66), f
 
 // 罗马编号分行：每条编号独占一行，表格内不插换行
 const ROMAN_Q = [3, 4, 14, 15, 20, 31, 35, 37, 64, 68, 74, 76, 79, 80, 87, 88, 95, 99, 104, 111, 125, 149, 157];
-check('罗马编号分行题数', qs.filter(q => /\n(?:Ⅰ|Ⅱ|Ⅲ|Ⅳ|I|II|III|IV)[．\.]/.test(q.content)).length, ROMAN_Q.length);
+check('罗马编号分行题数', qs.filter(q => /\n(?:Ⅰ|Ⅱ|Ⅲ|Ⅳ|I|II|III|IV)[．\.]/.test(q.content)).length, ROMAN_Q.length + 1);
 check('编号题均无连排', qs.every(q => {
     const s = stripTables(q.content).replace(/<pre[\s\S]*?<\/pre>/g, '');
     return !/(?<!\n)(?:Ⅰ|Ⅱ|Ⅲ|Ⅳ|III|II|IV|I)[．\.][^\n]{20,}(?:Ⅰ|Ⅱ|Ⅲ|Ⅳ|III|II|IV|I)[．\.]/.test(s);
@@ -60,7 +60,7 @@ check('Q79 ASCII 三行', byNum(79).content.includes('\nI．') && byNum(79).cont
 
 // 答案与考点分析未受影响
 check('答案仍为 A-D', qs.every(q => /^[A-D]$/.test(q.answer)), true);
-check('考点分析 201/201', qs.filter(q => q.kp_analysis).length, 201);
+check('考点分析 268/268', qs.filter(q => q.kp_analysis).length, 268);
 const expect = { 3: 'C', 5: 'C', 36: 'A', 45: 'C', 79: 'A', 80: 'C', 89: 'D', 101: 'B', 147: 'B' };
 check('用户贴出的 9 题答案', Object.entries(expect).map(([n, a]) => byNum(+n).answer === a), Array(9).fill(true));
 

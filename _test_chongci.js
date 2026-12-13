@@ -13,17 +13,17 @@ function check(name, got, want) {
 // ---------- 数据 ----------
 const raw = fs.readFileSync(path.join(ROOT, 'pwa/data/chongci.json'));
 const data = JSON.parse(raw.toString('utf8'));
-check('冲刺题总数 201（166 PDF + 5 教材补充 + 30 木子OS必刷）', data.questions.length, 201);
-check('total 字段一致', data.total, 201);
-check('id 唯一', new Set(data.questions.map(q => q.id)).size, 201);
-check('题号连续 1..201', data.questions.every((q, i) => q.number === i + 1), true);
+check('冲刺题总数 268（166 PDF + 5 教材补充 + 30 木子OS + 67 里昂预测）', data.questions.length, 268);
+check('total 字段一致', data.total, 268);
+check('id 唯一', new Set(data.questions.map(q => q.id)).size, 268);
+check('题号连续 1..268', data.questions.every((q, i) => q.number === i + 1), true);
 check('答案为 ABCD', data.questions.every(q => /^[ABCD]$/.test(q.answer)), true);
 check('四选项非空', data.questions.every(q => ['A','B','C','D'].every(k => (q.options[k] || '').trim())), true);
 check('题干非空', data.questions.every(q => (q.content || '').length > 8), true);
 check('解析含正文', data.questions.every(q => /【解析】/.test(q.explanation || '')), true);
 check('id 前缀 cc', data.questions.every(q => q.id.startsWith('cc_')), true);
 const originCount = data.questions.reduce((m, q) => (m[q.origin_subject] = (m[q.origin_subject] || 0) + 1, m), {});
-check('四科归属计数', originCount, { ds: 46, co: 46, os: 71, cn: 38 });
+check('四科归属计数', originCount, { ds: 63, co: 63, os: 82, cn: 60 });
 // 章名真源＝笔记 JSON（小节映射重建后章名按讲义口径，不再用旧 PDF 粗略章名）
 const NOTE_CHAPTERS = {};
 for (const subj of ['ds', 'co', 'os', 'cn']) {
@@ -37,7 +37,7 @@ check('跨页题 Q29 题干完整', /函数 F 如下所示/.test(data.questions.
 check('JSON indent2+LF+尾换行', raw.includes(Buffer.from('\r\n')) === false && raw.slice(-1).toString() === '\n', true);
 
 // ---------- 木子 OS 选择题必刷 30 题 ----------
-const BISHUA = data.questions.filter(q => q.source);
+const BISHUA = data.questions.filter(q => q.source === '木子老师·OS选择题必刷');
 check('必刷题 30 道', BISHUA.length, 30);
 check('必刷题编号 172-201', BISHUA.map(q => q.number), Array.from({ length: 30 }, (_, i) => 172 + i));
 check('必刷题 id 连续', BISHUA.map(q => q.id), Array.from({ length: 30 }, (_, i) => `cc_${String(172 + i).padStart(4, '0')}`));
@@ -57,6 +57,21 @@ check('Q179 配图文件存在', ['muzi_os_choice_q8_table.png', 'muzi_os_choice
 check('刷题页显示来源徽章', /q\.source \? `<span class="quiz-src"/.test(read('pwa/quiz.html')), true);
 check('错题本/搜索页同步来源徽章', ['pwa/wrong.html', 'pwa/search.html']
   .every(f => /q\.source \? `<span class="quiz-src"/.test(read(f))), true);
+
+// ---------- 里昂408 冲刺预测 67 题 ----------
+const LIANG = data.questions.filter(q => q.source === '里昂408·冲刺预测');
+check('里昂预测题 67 道', LIANG.length, 67);
+check('里昂题编号 202-268', LIANG.map(q => q.number), Array.from({ length: 67 }, (_, i) => 202 + i));
+check('里昂题 id 连续', LIANG.map(q => q.id), Array.from({ length: 67 }, (_, i) => `cc_${String(202 + i).padStart(4, '0')}`));
+check('里昂题四科分布', LIANG.reduce((m, q) => (m[q.origin_subject] = (m[q.origin_subject] || 0) + 1, m), {}), { ds: 17, co: 17, os: 11, cn: 22 });
+check('里昂题答案表', LIANG.map(q => q.answer).join(''), 'BCCCBBAAADCBDCAABDBDCDDCDBBDDACDBDCBCCBCCCBBBBCADDCDACBACADDBBCBBCA');
+check('里昂题题干/选项/解析/考点非空', LIANG.every(q => q.content.length > 8
+  && ['A', 'B', 'C', 'D'].every(k => (q.options[k] || '').trim())
+  && /【解析】/.test(q.explanation) && (q.kp_analysis || '').length > 40), true);
+check('里昂题图表裁图存在', ['lian_ds_q4_tree.png','lian_ds_q11_union.png','lian_co_q27_tables.png',
+  'lian_co_q29_pipeline.png','lian_co_q33_ioport.png','lian_co_q34_burst.png',
+  'lian_cn_q62_dns_tree.png','lian_ds_bq2_btree.png','lian_cn_bq1_topo.png']
+  .every(n => fs.existsSync(path.join(ROOT, 'pwa/data/dati_figs/liang408', n))), true);
 
 // ---------- 后端隔离 ----------
 const be = read('pwa/js/backend.js');

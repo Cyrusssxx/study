@@ -24,7 +24,7 @@ function check(name, got, want = true) {
 check('补充题真源 5 题', EXTRA.length, 5);
 check('题号 167-171', EXTRA.map(q => q.number), [167, 168, 169, 170, 171]);
 check('id 连续', EXTRA.map(q => q.id), ['cc_0167', 'cc_0168', 'cc_0169', 'cc_0170', 'cc_0171']);
-check('题库含补充题与必刷题共 201 题', D.questions.length, 201);
+check('题库含补充题与两批必刷题共 268 题', D.questions.length, 268);
 check('真源与题库内容一致', EXTRA.every(e => {
   const q = D.questions.find(x => x.number === e.number);
   return q && Object.keys(e).every(k => JSON.stringify(q[k]) === JSON.stringify(e[k]));

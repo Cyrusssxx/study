@@ -56,8 +56,8 @@ check('四科齐全', ZT.subjects.map(s => s.key), ['ds', 'co', 'os', 'cn']);
 check('真题年份范围', [Math.min(...ZTQ.map(q => q.year)), Math.max(...ZTQ.map(q => q.year))],
     [Math.min(...IDX.years), Math.max(...IDX.years)]);
 check('题目 id 全局唯一', new Set(QS.map(q => q.id)).size, QS.length);
-check('必刷题 36 道', BSQ.length, 36);
-ok('必刷题均有来源标注', BSQ.every(q => /木子老师|哈喜老师/.test(q.source || '')));
+check('必刷题 50 道', BSQ.length, 50);
+ok('必刷题均有来源标注', BSQ.every(q => /木子老师|哈喜老师|里昂408/.test(q.source || '')));
 ok('必刷题均非真题', BSQ.every(q => q.real === false));
 ok('必刷题题干/答案非空 HTML', BSQ.every(q => typeof q.q === 'string' && q.q.trim() && typeof q.a === 'string' && q.a.trim()));
 ok('必刷题 id 全局唯一', new Set(BSQ.map(q => q.id)).size === BSQ.length);
