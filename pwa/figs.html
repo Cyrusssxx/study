@@ -44,14 +44,18 @@
                         background: rgba(var(--card-rgb), 1); margin: 10px 0; }
         .figs-chapter > summary { cursor: pointer; padding: 9px 14px; font-weight: 700;
                                   font-size: .9rem; list-style-position: inside; }
-        /* 图卡直接铺满整行：小节标题跨整行做分隔，图片一张接一张横向排布，
-           不再每节占一列导致右侧大片空白。 */
-        .figs-secs { display: grid; gap: 8px 10px; padding: 10px 14px 14px;
+        /* 图卡跨小节连续横排：小节标题内联成紧凑标签，不再独占一行把图卡流打断，
+           单图小节后面也能接上后面小节的图，右侧不留空。 */
+        .figs-secs { display: grid; gap: 10px; padding: 10px 14px 14px;
                      grid-template-columns: repeat(auto-fill, minmax(176px, 1fr));
-                     align-items: start; }
+                     grid-auto-rows: auto; align-items: start; }
         .figs-sec { display: contents; }
-        .figs-sec-head { grid-column: 1 / -1; font-size: .8rem; line-height: 1.5;
-                         margin: 6px 0 0; padding: 0 0 4px; border-bottom: 1px solid var(--border); }
+        /* 标题只占一格（不当整行分隔），后面的图卡接着上一节的空位继续横向填 */
+        .figs-sec-head { grid-column: span 1; font-size: .78rem; line-height: 1.4;
+                         margin: 0; padding: 3px 8px; border-left: 3px solid var(--primary);
+                         background: rgba(var(--primary-rgb, 74,122,184), .07);
+                         display: flex; align-items: center;
+                         white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
         .figs-sec-head:first-child { margin-top: 0; }
         .figs-sec-head a { color: var(--primary); text-decoration: none; font-weight: 700; }
         .figs-sec-head a:hover { text-decoration: underline; }

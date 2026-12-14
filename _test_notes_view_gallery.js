@@ -318,7 +318,9 @@ check('图卡横排铺满整行（小节/内层网格用 contents 拆盒）',
     /\.figs-secs \{[^}]*grid-template-columns: repeat\(auto-fill, minmax\(176px/s.test(figsHtml) &&
     /\.figs-sec \{ display: contents; \}/.test(figsHtml) &&
     /\.figs-grid \{ display: contents; \}/.test(figsHtml), true);
-check('小节标题跨整行做分隔', /\.figs-sec-head \{ grid-column: 1 \/ -1/s.test(figsHtml), true);
+check('小节标题内联占位，图卡跨节连续横排',
+    /\.figs-sec-head \{ grid-column: span 1;/s.test(figsHtml) &&
+    !/\.figs-sec-head \{ grid-column: 1 \/ -1/s.test(figsHtml), true);
 check('左侧悬浮目录：触发条 + FAB + 半透明抽屉',
     figsHtml.includes('id="figsTocHover"') && figsHtml.includes('id="figsTocFab"') &&
     figsHtml.includes('class="fc-toc" id="figsToc"'), true);
