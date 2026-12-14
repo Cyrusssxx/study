@@ -314,8 +314,17 @@ check('SW DATA_PRECACHE 已含四科讲义（图集离线可用）',
 check('首页每个科目卡片都有图集入口', indexHtml.includes('href="figs.html?subject=${key}"'), true);
 // 图集页密度优化：同一章的小节并排，清洗被当成图题的整段正文
 check('章内小节包进并排网格容器', figsHtml.includes('<div class="figs-secs">'), true);
-check('并排网格用 auto-fill（隐藏某节自动补位）',
-    /\.figs-secs \{[^}]*grid-template-columns: repeat\(auto-fill, minmax\(272px/s.test(figsHtml), true);
+check('图卡横排铺满整行（小节/内层网格用 contents 拆盒）',
+    /\.figs-secs \{[^}]*grid-template-columns: repeat\(auto-fill, minmax\(176px/s.test(figsHtml) &&
+    /\.figs-sec \{ display: contents; \}/.test(figsHtml) &&
+    /\.figs-grid \{ display: contents; \}/.test(figsHtml), true);
+check('小节标题跨整行做分隔', /\.figs-sec-head \{ grid-column: 1 \/ -1/s.test(figsHtml), true);
+check('左侧悬浮目录：触发条 + FAB + 半透明抽屉',
+    figsHtml.includes('id="figsTocHover"') && figsHtml.includes('id="figsTocFab"') &&
+    figsHtml.includes('class="fc-toc" id="figsToc"'), true);
+check('目录按科目→章→小节渲染并可跳转',
+    /data-anchor=/.test(figsHtml) && /renderToc\(\)/.test(figsHtml) &&
+    /scrollIntoView\(\{ behavior: 'smooth'/.test(figsHtml), true);
 check('窄屏回落单列', /\.figs-secs \{ grid-template-columns: 1fr/s.test(figsHtml), true);
 check('缩略图高度随图片比例走，不再固定 176px 方框',
     /\.figs-thumb \{ min-height: 148px/s.test(figsHtml) && !figsHtml.includes('height: 176px'), true);

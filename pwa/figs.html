@@ -44,17 +44,18 @@
                         background: rgba(var(--card-rgb), 1); margin: 10px 0; }
         .figs-chapter > summary { cursor: pointer; padding: 9px 14px; font-weight: 700;
                                   font-size: .9rem; list-style-position: inside; }
-        /* 同一章的小节并排铺开：多数小节只有 1 张图，逐节单列会在右侧留下 3/4 屏空白。 */
-        .figs-secs { display: grid; gap: 12px; padding: 10px 14px 14px;
-                     grid-template-columns: repeat(auto-fill, minmax(272px, 1fr));
+        /* 图卡直接铺满整行：小节标题跨整行做分隔，图片一张接一张横向排布，
+           不再每节占一列导致右侧大片空白。 */
+        .figs-secs { display: grid; gap: 8px 10px; padding: 10px 14px 14px;
+                     grid-template-columns: repeat(auto-fill, minmax(176px, 1fr));
                      align-items: start; }
-        .figs-sec { padding: 10px; border: 1px solid var(--border); border-radius: var(--radius);
-                    background: rgba(var(--card-rgb), 1); }
-        .figs-sec-head { font-size: .82rem; margin-bottom: 8px; line-height: 1.5; }
+        .figs-sec { display: contents; }
+        .figs-sec-head { grid-column: 1 / -1; font-size: .8rem; line-height: 1.5;
+                         margin: 6px 0 0; padding: 0 0 4px; border-bottom: 1px solid var(--border); }
+        .figs-sec-head:first-child { margin-top: 0; }
         .figs-sec-head a { color: var(--primary); text-decoration: none; font-weight: 700; }
         .figs-sec-head a:hover { text-decoration: underline; }
-        .figs-grid { display: grid; gap: 10px;
-                     grid-template-columns: repeat(auto-fit, minmax(190px, 1fr)); }
+        .figs-grid { display: contents; }
         .figs-card { margin: 0; background: rgba(var(--card-rgb), 1);
                      border: 1px solid var(--border); border-radius: var(--radius); overflow: hidden; }
         /* 深链定位：从首页等处带 #fig-<科目>-<节号>-<序号> 打开时高亮目标图 */
@@ -64,7 +65,7 @@
         .figs-thumb { min-height: 148px; display: flex; align-items: center; justify-content: center;
                       background: #ffffff; padding: 8px; overflow: hidden; }
         .dark .figs-thumb { background: #f7f9fc; }
-        .figs-thumb img { width: 100%; height: auto; max-height: 270px; object-fit: contain;
+        .figs-thumb img { width: 100%; height: auto; max-height: 190px; object-fit: contain;
                           cursor: zoom-in; display: block; }
         .figs-card figcaption { font-size: .75rem; line-height: 1.5; padding: 7px 9px;
                                 color: var(--text-light); border-top: 1px solid var(--border); }
@@ -101,6 +102,18 @@
         </div>
         <div id="figsBody"></div>
     </main>
+
+    <!-- 左边缘悬停触发条：鼠标移到这里自动展开目录（不占正文空间） -->
+    <div class="fc-toc-hover" id="figsTocHover" aria-hidden="true"></div>
+    <!-- 左侧半透明目录（按科目 → 章分组，可固定展开/收起） -->
+    <button class="fc-toc-fab" id="figsTocFab" title="展开配图目录" aria-label="展开配图目录">☰</button>
+    <aside class="fc-toc" id="figsToc" aria-label="配图目录">
+        <div class="fc-toc-head">
+            <span>配图目录</span>
+            <button class="fc-toc-close" id="figsTocClose" title="收起目录" aria-label="收起目录">‹</button>
+        </div>
+        <div class="fc-toc-body" id="figsTocBody"></div>
+    </aside>
 
     <script src="js/common.js"></script>
     <script src="js/lightbox.js"></script>
@@ -228,14 +241,17 @@
                                     '" alt="' + esc(cap) + '"></div>' +
                                     '<figcaption title="' + esc(it.cap || cap) + '">' + esc(cap) + '</figcaption></figure>';
                             }).join('');
-                            return '<div class="figs-sec" data-search="' + esc((s.name + ' ' + c.chapter).toLowerCase()) + '">' +
+                            return '<div class="figs-sec" data-num="' + esc(s.subj + '-' + s.num) +
+                                '" data-search="' + esc((s.name + ' ' + c.chapter).toLowerCase()) + '">' +
                                 '<div class="figs-sec-head"><a href="notes.html?subject=' + s.subj +
                                 '&goto=' + encodeURIComponent(s.num) + '" title="跳回讲义该小节">' +
                                 esc(s.name) + ' ↗</a></div>' +
                                 '<div class="figs-grid">' + cards + '</div></div>';
                         }).join('');
-                        // 小节块并排放进章级网格：隐藏某节时后面的块会自动补位
-                        return '<details class="figs-chapter" open><summary>' + esc(c.chapter) +
+                        // 小节铺进章级网格：标题跨整行、图卡横向铺满，右侧不再留空白
+                        c.key = g.subj + '-' + (g.chapters.indexOf(c) + 1);
+                        return '<details class="figs-chapter" open id="' + esc('ch-' + c.key) +
+                            '"><summary>' + esc(c.chapter) +
                             '</summary><div class="figs-secs">' + secHtml + '</div></details>';
                     }).join('');
                     return '<section class="figs-subj" data-subj="' + g.subj + '">' +
@@ -250,7 +266,7 @@
             const tabs = document.getElementById('figsTabs');
             const search = document.getElementById('figsSearch');
             const stat = document.getElementById('figsStat');
-            let TOTAL = 0;
+            let TOTAL = 0, GROUPS = [];
 
             function applyFilter() {
                 const q = (search.value || '').trim().toLowerCase();
@@ -283,6 +299,7 @@
                     body.insertAdjacentHTML('beforeend',
                         '<p class="figs-empty" id="figsNoHit">没有匹配的配图，换个关键词试试。</p>');
                 }
+                if (typeof renderToc === 'function') renderToc();
             }
 
             tabs.addEventListener('click', e => {
@@ -294,6 +311,90 @@
             });
             search.addEventListener('input', applyFilter);
             window.addEventListener('hashchange', focusHash);
+
+            /* ===== 左侧半透明目录：科目 → 章 → 小节，点击跳到对应图/小节 ===== */
+            const TOC_KEY = 'figs_toc_open';
+            const toc = document.getElementById('figsToc');
+            const tocHover = document.getElementById('figsTocHover');
+            const tocFab = document.getElementById('figsTocFab');
+            let tocOpen = false, tocHovering = false;
+            try { tocOpen = localStorage.getItem(TOC_KEY) === '1'; } catch (e) { }
+
+            function applyToc() {
+                const open = tocOpen || tocHovering;
+                toc.classList.toggle('open', open);
+                document.body.classList.toggle('fc-toc-open', open);
+                tocFab.style.opacity = open ? '0' : '';
+            }
+            function toggleToc(force) {
+                tocOpen = force === undefined ? !tocOpen : !!force;
+                try { localStorage.setItem(TOC_KEY, tocOpen ? '1' : '0'); } catch (e) { }
+                applyToc();
+            }
+            tocFab.addEventListener('click', () => toggleToc());
+            document.getElementById('figsTocClose').addEventListener('click', () => toggleToc(false));
+            tocHover.addEventListener('mouseenter', () => { if (!tocOpen) { tocHovering = true; applyToc(); } });
+            toc.addEventListener('mouseleave', () => { if (tocHovering) { tocHovering = false; applyToc(); } });
+            document.addEventListener('keydown', e => {
+                if (e.key === 'Escape' && (tocOpen || tocHovering)) { tocHovering = false; toggleToc(false); }
+            });
+
+            let tocEntries = [];   // { el, anchor } 供滚动高亮
+            function renderToc() {
+                const box = document.getElementById('figsTocBody');
+                let h = '';
+                for (const g of GROUPS) {
+                    if (ACTIVE !== 'all' && g.subj !== ACTIVE) continue;
+                    const sjDom = document.querySelector('.figs-subj[data-subj="' + g.subj + '"]');
+                    if (!sjDom || sjDom.hidden) continue;
+                    let added = false;
+                    for (const c of g.chapters) {
+                        const chDom = document.getElementById('ch-' + c.key);
+                        if (!chDom || chDom.hidden) continue;
+                        if (!added) { h += '<div class="fc-toc-chapter">' + esc(g.name) + '</div>'; added = true; }
+                        h += '<button type="button" class="fc-toc-item" data-anchor="' +
+                            esc('ch-' + c.key) + '">' + esc(c.chapter || '本章') + '</button>';
+                        for (const s of c.secs) {
+                            const secDom = chDom.querySelector('.figs-sec[data-num="' + (s.subj + '-' + s.num) + '"]');
+                            if (secDom && secDom.hidden) continue;
+                            h += '<button type="button" class="fc-toc-item" data-anchor="' +
+                                esc('fig-' + s.subj + '-' + s.num + '-1') + '" style="padding-left:20px;font-size:.74rem">' +
+                                esc(s.name) + '</button>';
+                        }
+                    }
+                }
+                box.innerHTML = h || '<div class="fc-toc-empty">当前筛选下没有配图。</div>';
+                tocEntries = [...box.querySelectorAll('[data-anchor]')].map(el => ({
+                    el, anchor: el.dataset.anchor
+                }));
+            }
+            toc.querySelector('.fc-toc-body').addEventListener('click', e => {
+                const b = e.target.closest('[data-anchor]');
+                if (!b) return;
+                const target = document.getElementById(b.dataset.anchor) ||
+                    [...document.querySelectorAll('[id^="' + b.dataset.anchor.replace(/-\d+$/, '') + '"]')][0];
+                if (!target) return;
+                const ch = target.closest('.figs-chapter');
+                if (ch) ch.open = true;
+                target.scrollIntoView({ behavior: 'smooth', block: 'start' });
+                if (!tocOpen) { tocHovering = false; applyToc(); }
+            });
+            // 滚动高亮当前所在目录项
+            let tocTick = false;
+            window.addEventListener('scroll', () => {
+                if (tocTick || !toc.classList.contains('open')) return;
+                tocTick = true;
+                requestAnimationFrame(() => {
+                    tocTick = false;
+                    let cur = null;
+                    for (const t of tocEntries) {
+                        const el = document.getElementById(t.anchor);
+                        if (el && el.getBoundingClientRect().top <= 120) cur = t.el;
+                    }
+                    tocEntries.forEach(t => t.el.classList.toggle('on', t.el === cur));
+                });
+            }, { passive: true });
+            applyToc();
 
             // 深链：#fig-<subj>-<节号>-<序号>。带 hash 打开时自动切到对应科目、
             // 展开该章、滚动到目标图并短暂高亮；hash 不存在或失效则静默忽略。
@@ -316,8 +417,10 @@
             }
 
             loadGroups().then(groups => {
+                GROUPS = groups;
                 TOTAL = render(groups);
                 applyFilter();
+                renderToc();
                 focusHash();
             }).catch(err => {
                 stat.textContent = '加载失败：' + err.message;
