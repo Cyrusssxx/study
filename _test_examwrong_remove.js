@@ -130,7 +130,7 @@ const sleep = ms => new Promise(r => setTimeout(r, ms));
   check('不改 DB_VER', /const DB_VER = 4;/.test(BACKEND_SRC), true);
   check('examWrongPoolQids 消费点过滤', /for \(const qid of dynamic\) if \(!removed\.has\(qid\)\) pending\.add\(qid\);/.test(BACKEND_SRC), true);
   check('统计消费点过滤', /examWrongIds = examWrongIds\.filter\(qid => !removedIds\.has\(qid\)\);/.test(BACKEND_SRC), true);
-  check('刷题页只在 examwrong 模式显示移除按钮', /MODE === 'examwrong' \? `<button class="mark-btn mark-remove" onclick="removeFromExamwrong/.test(QUIZ_SRC), true);
+  check('刷题页在 examwrong 两种模式显示移除按钮', /isExamwrongMode\(\) \? `<button class="mark-btn mark-remove" onclick="removeFromExamwrong/.test(QUIZ_SRC), true);
   check('移除有二次确认', (QUIZ_SRC.match(/confirm\(/g) || []).length >= 3 && /removeFromExamwrong[\s\S]{0,800}confirm\([\s\S]{0,600}confirm\(/.test(QUIZ_SRC), true);
   check('错题本有恢复入口', /removedPoolBox/.test(WRONG_SRC) && /restoreExamwrong/.test(WRONG_SRC), true);
 

@@ -29,6 +29,7 @@ const FN_SRC = m[0].replace(/\n\n    function renderNumberPanel$/, '');
 function render(q, mode, answeredEntry) {
   const ctx = {
     MODE: mode,
+    isExamwrongMode: () => mode === 'examwrong' || mode === 'examwrong_ge2',
     questions: [q],
     answered: answeredEntry ? { [q.id]: answeredEntry } : {},
     examDoubtIds: new Set(),

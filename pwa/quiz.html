@@ -166,8 +166,10 @@
             || (a.number || 0) - (b.number || 0);
     }
     const NOTES_SUBJECTS = ['os', 'co', 'ds', 'cn'];  // 已有考点笔记的科目，徽章白名单化防死链
+    // 模拟考错题两种模式（全部 / 错≥2次）共用章节树、角标、面板等渲染口径
+    const isExamwrongMode = () => MODE === 'examwrong' || MODE === 'examwrong_ge2';
     // 可在练习设置面板内热切换的模式（无需退出页面）
-    const SWITCHABLE_MODES = ['sequential', 'favorite', 'unfamiliar', 'examwrong', 'real', 'fav_real'];
+    const SWITCHABLE_MODES = ['sequential', 'favorite', 'unfamiliar', 'examwrong', 'examwrong_ge2', 'real', 'fav_real'];
     let MODE = _params.get('mode') || '';
     if (MODE === 'dontknow') MODE = 'unfamiliar'; // 兼容旧参数：原"不会模式"合并入"不熟/不会"
     let CHAPTER = _params.get('chapter') || '';
@@ -222,6 +224,7 @@
         'favorite': '收藏模式',
         'unfamiliar': '不熟/不会',
         'examwrong': '模拟考错题',
+        'examwrong_ge2': '模拟考错≥2次',
         'dontknow': '不熟/不会',
         'unanswered': '未做模式',
         'real': '真题模式',
@@ -244,8 +247,8 @@
     // 初始化
     async function init() {
         initQuizSidebars();
-        // 模拟考错题：跨科目也显示章节树，计数只来自模拟考错题池（不混入全库/普通错题）
-        if (MODE === 'examwrong') {
+        // 模拟考错题（含错≥2次）：跨科目也显示章节树，计数只来自当前池子（不混入全库/普通错题）
+        if (isExamwrongMode()) {
             if (!IS_ALL) await loadExamwrongChapterTree();
         } else if (IS_CC) {
             await loadChongciChapterTree();
@@ -565,8 +568,8 @@
             questions = data.questions;
             if (IS_CC) questions.sort(ccQuestionOrder);
             quizAllQuestions = questions;
-            // 跨科目模拟考错题：题集本身就是完整池子，直接用它构建章节树，省一次请求
-            if (MODE === 'examwrong' && IS_ALL) renderExamwrongChapterTree(data.questions || []);
+            // 跨科目模拟考错题（含错≥2次）：题集本身就是完整池子，直接用它构建章节树，省一次请求
+            if (isExamwrongMode() && IS_ALL) renderExamwrongChapterTree(data.questions || []);
             // 疑惑集合必须先就位：下面的「本次错题」筛选要把它算进去
             examDoubtIds = new Set((data.exam_meta && data.exam_meta.doubt_ids) || []);
             // 试卷回顾：保留整卷题集，按 错题∪疑惑 / 全部 筛选（默认前者）
@@ -620,12 +623,13 @@
             }
 
             if (totalQuestions === 0) {
-                if (MODE === 'examwrong') {
+                if (isExamwrongMode()) {
+                    const ge2 = MODE === 'examwrong_ge2';
                     document.getElementById('questionArea').innerHTML = `
                         <div class="empty-state">
-                            <h3>这里没有模拟考错题</h3>
-                            <p>该章节的模拟考错题已清空，可回到全部继续刷</p>
-                            <a href="quiz.html?subject=all&mode=examwrong" class="btn btn-primary">全部模拟考错题</a>
+                            <h3>${ge2 ? '没有模拟考错≥2次的题' : '这里没有模拟考错题'}</h3>
+                            <p>${ge2 ? '目前还没有在模拟考里错满 2 次的题，先去做几套模拟考吧' : '该章节的模拟考错题已清空，可回到全部继续刷'}</p>
+                            <a href="quiz.html?subject=all&mode=${MODE}" class="btn btn-primary">${ge2 ? '全部模拟考错≥2次' : '全部模拟考错题'}</a>
                         </div>
                     `;
                     renderNumberPanel();
@@ -740,7 +744,7 @@
     // （0 题章节隐藏；计数只来自模拟考错题池，不混入全库/普通错题）。
     async function loadExamwrongChapterTree() {
         try {
-            const resp = await api('/api/questions/all?mode=examwrong&page=1&per_page=9999');
+            const resp = await api(`/api/questions/all?mode=${encodeURIComponent(MODE)}&page=1&per_page=9999`);
             const data = await resp.json();
             renderExamwrongChapterTree(data.questions || []);
         } catch (e) {
@@ -826,7 +830,7 @@
             ? Object.values(data).reduce((n, sub) => n + (sub.total || 0), 0)
             : 0;
         let treeHtml = isExamwrong
-            ? `<a class="tree-all-link" href="quiz.html?subject=all&mode=examwrong">全部模拟考错题<span class="tree-count">${poolTotal}题</span></a>`
+            ? `<a class="tree-all-link" href="quiz.html?subject=all&mode=${encodeURIComponent(MODE)}">${MODE === 'examwrong_ge2' ? '全部模拟考错≥2次' : '全部模拟考错题'}<span class="tree-count">${poolTotal}题</span></a>`
             : isChongci
                 ? `<a class="tree-all-link" href="quiz.html?subject=cc&mode=${encodeURIComponent(MODE)}">全部冲刺题<span class="tree-count">${poolTotal}题</span></a>`
                 : '';
@@ -1070,7 +1074,7 @@
                         ${(MODE === 'exam_review' || MODE === 'exam_wrong') && EXAM_ID ? `<button class="mark-btn ${examDoubtIds.has(q.id) ? 'mark-doubt' : ''}" onclick="toggleDoubtReview('${q.id}')" title="${examDoubtIds.has(q.id) ? '取消本场的「疑惑」标记' : '标记为「疑惑」：题号变黄，可随时取消'}">❓ ${examDoubtIds.has(q.id) ? '已疑惑' : '疑惑'}</button>` : ''}
                         <button class="mark-btn ${q.is_unfamiliar ? 'mark-unfamiliar' : ''}" onclick="toggleMark('unfamiliar','${q.id}')" title="${q.is_unfamiliar ? '取消"不熟"标记' : '标记为不熟（黄色）'}">不熟</button>
                         <button class="mark-btn ${q.is_dontknow ? 'mark-dontknow' : ''}" onclick="toggleMark('dontknow','${q.id}')" title="${q.is_dontknow ? '取消"不会"标记' : '标记为不会（红色）'}">不会</button>
-                        ${MODE === 'examwrong' ? `<button class="mark-btn mark-remove" onclick="removeFromExamwrong('${q.id}')" title="从模拟考错题池永久移除这题（不影响错题本、收藏与其它池）；在错题本页可恢复">移出错题池</button>` : ''}
+                        ${isExamwrongMode() ? `<button class="mark-btn mark-remove" onclick="removeFromExamwrong('${q.id}')" title="从模拟考错题池永久移除这题（不影响错题本、收藏与其它池）；在错题本页可恢复">移出错题池</button>` : ''}
                         ${(MODE === 'exam_review' || MODE === 'exam_wrong') && q.exam_user_answer && q.exam_user_answer === q.answer
                             ? (q.is_mastered
                                 ? `<button class="mark-btn mark-mastered" onclick="toggle${q.mastered_kind === 'guessed' ? 'Guessed' : 'Redo'}('${q.id}')"
@@ -1259,7 +1263,7 @@
         if (i === currentIndex) cls += ' current';
         // 模拟考错题池：最后一次模拟考做对 → 题号整格绿色（曾错记录仍留在池子里）。
         // 覆盖全局 last_status 带来的红/已做色，真正反映「模拟考最近一次」结果。
-        if (MODE === 'examwrong' && q.exam_last_correct === true) {
+        if (isExamwrongMode() && q.exam_last_correct === true) {
             cls = cls.replace(/\b(?:wrong|done)\b/g, '').trim() + ' exam-last-correct';
         }
         // 已加入「下次练习池」的题：左上角小圆点（黄=不熟，红=不会），与错题红底不冲突
@@ -1283,7 +1287,7 @@
         // 模拟考错题池：右下角 ×N = 历次模拟考做错次数；1 / 2 / ≥3 三档颜色区分严重程度。
         let examWrongHtml = '';
         let examTip = '';
-        if (MODE === 'examwrong') {
+        if (isExamwrongMode()) {
             const cnt = Math.max(0, Number(q.exam_wrong_count) || 0);
             const last = q.exam_last_correct === true ? '答对' : q.exam_last_correct === false ? '答错/未作答' : '无记录';
             examTip = ` · 模拟考做错 ${cnt} 次 · 最近一次模拟考${last}`;
@@ -1295,7 +1299,7 @@
         }
         const verdict = !opt ? '未作答'
             : (st && st.isCorrect === true ? '答对' : st && st.isCorrect === false ? '答错' : '');
-        const tipText = MODE === 'examwrong'
+        const tipText = isExamwrongMode()
             ? `第 ${label} 题${examTip}`
             : (opt ? `第 ${label} 题 · 本场选了 ${opt}${verdict ? '（' + verdict + '）' : ''}` : '');
         const tip = tipText ? ` title="${tipText}"` : '';
@@ -1307,10 +1311,11 @@
         if (!questions.length) { panel.innerHTML = ''; return; }
         const cur = questions[currentIndex];
         let html = '';
-        if (MODE === 'exam_wrong' || MODE === 'exam_review' || MODE === 'examwrong') {
+        if (MODE === 'exam_wrong' || MODE === 'exam_review' || isExamwrongMode()) {
             // 试卷错题重刷/回顾 / 模拟考错题池：跨科目混合集，按章节分组只会看到当前章
             // 1~2 题（跨科目时更只剩当前科的当前章）——平铺汇总全部题号，标题带总数。
             const label = MODE === 'exam_review' ? (examFilter === 'all' ? '全部' : '本次错题')
+                : MODE === 'examwrong_ge2' ? '模拟考错≥2次'
                 : MODE === 'examwrong' ? '模拟考错题' : '错题';
             html = `<div class="num-group-title">${label} ${questions.length} 题</div><div class="num-grid">`
                 + questions.map((q, i) => numBtnHtml(i, i + 1)).join('') + '</div>';
@@ -1799,13 +1804,14 @@
                 quizAllQuestions = questions;
                 totalQuestions = questions.length;
                 if (currentIndex >= totalQuestions) currentIndex = Math.max(0, totalQuestions - 1);
-                if (MODE === 'examwrong' && IS_ALL) renderExamwrongChapterTree(questions);
+                if (isExamwrongMode() && IS_ALL) renderExamwrongChapterTree(questions);
                 if (totalQuestions === 0) {
+                    const ge2 = MODE === 'examwrong_ge2';
                     document.getElementById('questionArea').innerHTML = `
                         <div class="empty-state">
-                            <h3>这里没有模拟考错题</h3>
-                            <p>该章节的模拟考错题已清空，可回到全部继续刷</p>
-                            <a href="quiz.html?subject=all&mode=examwrong" class="btn btn-primary">全部模拟考错题</a>
+                            <h3>${ge2 ? '没有模拟考错≥2次的题' : '这里没有模拟考错题'}</h3>
+                            <p>${ge2 ? '目前还没有在模拟考里错满 2 次的题，先去做几套模拟考吧' : '该章节的模拟考错题已清空，可回到全部继续刷'}</p>
+                            <a href="quiz.html?subject=all&mode=${MODE}" class="btn btn-primary">${ge2 ? '全部模拟考错≥2次' : '全部模拟考错题'}</a>
                         </div>`;
                     renderNumberPanel();
                 } else {

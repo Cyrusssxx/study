@@ -39,6 +39,7 @@ function makeCtx(subject, apiImpl) {
       ds: { name: '数据结构' }, cn: { name: '计算机网络' }
     },
     SUBJECT: subject, MODE: 'examwrong', CHAPTER: '', SECTION: '',
+    isExamwrongMode: () => ctx.MODE === 'examwrong' || ctx.MODE === 'examwrong_ge2',
     bindChapterTreeNav: () => { }, syncChapterTree: () => { },
     api: apiImpl || (async () => ({ json: async () => ({ questions: POOL }) }))
   };
@@ -93,10 +94,10 @@ function makeCtx(subject, apiImpl) {
   // 4. 源码守卫
   {
     const init = QUIZ.slice(QUIZ.indexOf('async function init()'), QUIZ.indexOf('// ==================== 左右侧栏'));
-    ok('examwrong 跨科目不隐藏章节栏', /if \(MODE === 'examwrong'\)/.test(init) && !/if \(IS_ALL\) \{\s*\/\/.*模拟考错题/.test(init));
-    ok('跨科目模考错题题集直接用于建树', /if \(MODE === 'examwrong' && IS_ALL\) renderExamwrongChapterTree\(data\.questions \|\| \[\]\)/.test(QUIZ));
+    ok('examwrong 跨科目不隐藏章节栏', /if \(isExamwrongMode\(\)\)/.test(init) && !/if \(IS_ALL\) \{\s*\/\/.*模拟考错题/.test(init));
+    ok('跨科目模考错题题集直接用于建树', /if \(isExamwrongMode\(\) && IS_ALL\) renderExamwrongChapterTree\(data\.questions \|\| \[\]\)/.test(QUIZ));
     ok('章节树直接由池子构建（0 题章节自然不出现）', /function renderExamwrongChapterTree\(pool\)/.test(QUIZ) && !/loadExamwrongChapterStructure/.test(QUIZ));
-    ok('空结果给「全部模拟考错题」按钮', /<a href="quiz\.html\?subject=all&mode=examwrong" class="btn btn-primary">全部模拟考错题<\/a>/.test(QUIZ));
+    ok('空结果给「全部模拟考错题」按钮', /<a href="quiz\.html\?subject=all&mode=\$\{MODE\}" class="btn btn-primary">\$\{ge2 \? '全部模拟考错≥2次' : '全部模拟考错题'\}<\/a>/.test(QUIZ));
     ok('章节链接在非试卷模式下保留 MODE', /const mode = \(MODE === 'exam_wrong' \|\| MODE === 'exam_review'\) \? 'sequential' : MODE;/.test(QUIZ));
     ok('CSS 有树顶入口样式', /\.tree-all-link\s*\{/.test(CSS));
     ok('CSS 已移除 0 题灰显样式', !/\.tree-section\.disabled/.test(CSS));

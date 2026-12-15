@@ -722,7 +722,9 @@ async function api(url, opts = {}) {
             const isAll = subject === 'all';
             if (!isAll && !bankOf(subject)) return jsonResp({ error: '科目不存在' }, 404);
             const mode = p.get('mode') || 'sequential';
-            if (isAll && mode !== 'examwrong') return jsonResp({ error: '该入口只支持模拟考错题模式' }, 400);
+            // 跨科目入口只放行两种模拟考错题模式：全部错题 / 错≥2次
+            if (isAll && mode !== 'examwrong' && mode !== 'examwrong_ge2')
+                return jsonResp({ error: '该入口只支持模拟考错题模式' }, 400);
             const page = parseInt(p.get('page') || '1', 10);
             const perPage = parseInt(p.get('per_page') || '1', 10);
             const chapter = p.get('chapter') || '';
@@ -786,6 +788,8 @@ async function api(url, opts = {}) {
                 };
             }
             const mixed = mode === 'exam_wrong' || mode === 'exam_review' || isAll;
+            // 模拟考错题角标数据（错≥2次模式复用同一份）：提前声明，分支内按需填充。
+            let examStats = null;
 
             // 冲刺题库四科章节重名（如「第1章」），靠 origin_subject 二次收窄，避免点 DS 章节跳到 CO。
             const ccOrigin = p.get('ccsubject') || '';
@@ -818,11 +822,20 @@ async function api(url, opts = {}) {
                 const markIds = (await dbAll('redo')).filter(r => !r.mastered).map(r => r.question_id);
                 const pool = new Set([...wrongIds, ...activeMarkSet, ...markIds]);
                 qs = qs.filter(q => pool.has(q.id));
-            } else if (mode === 'examwrong') {
+            } else if (mode === 'examwrong' || mode === 'examwrong_ge2') {
                 // 模拟考错题池（刷题式大批量练）：成员 = 模拟考做错 ∪ 手动标记，做对过的不再出。
                 // calc=true：老会话缺 wrong_ids 时要补算，否则池子会比统计数字小（曾因此只出 3 题）
                 const pool = await examWrongPoolQids(true);
                 const set = new Set(pool.pending);
+                // 错≥2次模式：在错题池内按历次模拟考做错次数收窄，口径与错题本筛选一致。
+                // 角标数据分支内先算好，后面出参直接复用，不重复扫 exams。
+                if (mode === 'examwrong_ge2') {
+                    examStats = await examWrongHistoryStats();
+                    for (const id of [...set]) {
+                        const cnt = (examStats.get(id) || {}).exam_wrong_count || 0;
+                        if (cnt < 2) set.delete(id);
+                    }
+                }
                 if (isAll) {
                     for (const k of Object.keys(SUBJECTS)) {
                         for (const q of (await loadQuestions(k)).questions) if (set.has(q.id)) qs.push(q);
@@ -885,8 +898,8 @@ async function api(url, opts = {}) {
             }
 
             // 模拟考错题页题角标数据：最后一次模拟考是否答对 + 累计做错次数。
-            // 其他模式不读 exams，避免无谓开销。
-            const examStats = mode === 'examwrong' ? await examWrongHistoryStats() : null;
+            // 错≥2次模式分支内已算好，这里只补算普通 examwrong；其他模式不读 exams，避免无谓开销。
+            if (!examStats && mode === 'examwrong') examStats = await examWrongHistoryStats();
             const total = qs.length;
             const pageQs = qs.slice((page - 1) * perPage, (page - 1) * perPage + perPage);
             const notes = {};
