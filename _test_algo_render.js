@@ -76,7 +76,8 @@ function run() {
   /* 111 → 103：修复抽取损坏时删除了 8 个被误标成 code 的碎片 item
      （折半查找模板表 3 个 + 5 处被切开的散文续句）
      103 → 116：长代码块(≥28非空行,共13个)拆两块并排,每个产生2个 pre */
-  check('代码块 = 224', cnt(algoBody, /class="code-block algo-code"/g) === 224, String(cnt(algoBody, /class="code-block algo-code"/g)));
+  /* 224 → 230：课堂练习 4.3.6 的 6 道例题补了代码实现（伪代码） */
+  check('代码块 = 230', cnt(algoBody, /class="code-block algo-code"/g) === 230, String(cnt(algoBody, /class="code-block algo-code"/g)));
   check('拆块容器 = 23', cnt(algoBody, /class="algo-code-pair"/g) === 23, String(cnt(algoBody, /class="algo-code-pair"/g)));
   check('拆块 = 双pre且并排', cnt(algoBody, /class="algo-code-pair"><pre class="code-block algo-code">/g) === 23);
   check('目录链接 ≥ 104', (algoToc.match(/<a /g) || []).length >= 104, String((algoToc.match(/<a /g) || []).length));
@@ -185,7 +186,7 @@ function run() {
     return i >= 0 && /求是否存在值为 x 的元素/.test(seg) && !/^：/.test(seg.split('\n')[1] || '');
   })());
   const cssText = fs.readFileSync(path.join(NODE_ROOT, 'pwa/css/style.css'), 'utf8');
-  check('题干字号/字重样式已定义', /\.algo-qa-stem \{[^}]*font-size: 1\.03rem;[^}]*font-weight: 600;/s.test(cssText));
+  check('题干样式定义（不加粗整段）', /\.algo-qa-stem \{[^}]*font-weight: 400;/s.test(cssText));
   check('解析弱化样式已定义', /\.algo-qa-ans \{[^}]*color: var\(--text-light\);[^}]*border-top: 1px dashed/s.test(cssText));
 
   console.log('--- 正文画重点（关键词 / 关键句高亮） ---');
@@ -206,7 +207,45 @@ function run() {
   const singleLeak = paraTexts.filter(t => /\|/.test(t));
   console.log(`     ℹ️ 单行 | 段落 ${singleLeak.length} 处（绝对值记号、结构体字段、残缺表行，按原文保留）`);
 
-  console.log(`\n=== 汇总：表格 ${nTbl} / 原文降级 ${nRaw} / 真题卡 ${nReal} / 例题卡 ${nEx} / 段落 ${cnt(algoBody, /class="algo-para"/g)} ===`);
+  console.log('--- 章节习题卡（h4 习题 X-Y） ---');
+  check('习题卡 = 37', cnt(algoBody, /class="algo-ex-card"/g) === 37, String(cnt(algoBody, /class="algo-ex-card"/g)));
+  check('习题标题 badge = 37', cnt(algoBody, /class="[^"]*algo-ex-title/g) === 37, String(cnt(algoBody, /class="[^"]*algo-ex-title/g)));
+  const ex410 = algoBody.indexOf('<h4 class="algo-h algo-ex-title" id="sec-101"');
+  check('习题 4-1 的 sec-101 锚点保留', ex410 >= 0);
+  const exSeg = algoBody.slice(ex410, ex410 + 5000).replace(/<[^>]+>/g, '');
+  check('习题 4-1 题干在卡片里', /有 n 个结点的完全二叉树/.test(exSeg));
+  check('习题 4-1 解析分区存在',
+    /<h4 class="algo-h algo-ex-title" id="sec-101"[\s\S]*?<div class="algo-ex-ans">/.test(algoBody));
+  check('习题 4-1 解析沉底非题干',
+    (() => {
+      const card = algoBody.slice(ex410, algoBody.indexOf('</div></div>', ex410) + 12);
+      const stem = card.indexOf('class="algo-ex-stem"');
+      const ans = card.indexOf('class="algo-ex-ans"');
+      return stem >= 0 && ans > stem && /【解析】/.test(card.slice(ans));
+    })());
+  check('习题卡样式已定义', /\.algo-ex-card \{[^}]*border-left: 4px solid var\(--primary\)/s.test(cssText)
+    && /\.algo-ex-ans \{[^}]*border-top: 1px dashed/s.test(cssText));
+  check('习题卡不新增 data-blk 锚点', !/class="algo-ex-card"[^>]*data-blk/.test(algoBody));
+
+  console.log('--- 课堂练习代码实现 + 目录三星 ---');
+  check('课堂练习代码卡 = 6', cnt(algoBody, /class="algo-qa-code"/g) === 6, String(cnt(algoBody, /class="algo-qa-code"/g)));
+  check('代码标签 = 6', cnt(algoBody, />代码实现（伪代码）<\/div>/g) === 6);
+  check('叶子结点代码在 4-1 卡内',
+    (() => {
+      const i = algoBody.indexOf('class="algo-qa-badge">例题 4-1<');
+      return i >= 0 && /leaf_count\+\+/.test(algoBody.slice(i, i + 4000));
+    })());
+  check('平衡二叉树代码在代码卡内',
+    /class="algo-qa-code"[\s\S]{0,900}bool isBalanced\(BTNode \*p, int \*height\)/.test(algoBody));
+  check('分析文字进弱化区（不再混在题干）',
+    /class="algo-qa-ex">[\s\S]{0,120}遍历方式选择/.test(algoBody));
+  const nStar = cnt(algoToc, /class="algo-toc-ex">★★★</g);
+  check('目录三星 > 0', nStar > 0, String(nStar));
+  check('课堂练习目录项带三星',
+    /4\.3\.6 课堂练习[\s\S]{0,80}algo-toc-ex/.test(algoToc));
+  check('三星样式已定义', /\.algo-toc-ex \{[^}]*color: #faad14/s.test(cssText));
+
+  console.log(`\n=== 汇总：表格 ${nTbl} / 原文降级 ${nRaw} / 真题卡 ${nReal} / 例题卡 ${nEx} / 习题卡 ${cnt(algoBody, /class="algo-ex-card"/g)} / 段落 ${cnt(algoBody, /class="algo-para"/g)} ===`);
   console.log(failed ? `\n❌ ${failed} 项失败` : '\n✅ 全部通过');
   process.exit(failed ? 1 : 0);
 }

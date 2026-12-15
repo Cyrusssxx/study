@@ -4338,11 +4338,11 @@ h3.algo-h:first-child, h4.algo-h:first-child, h5.algo-h:first-child { margin-top
     line-height: 1.95;
     margin: 6px 0 0;
 }
-/* 题卡分区：题干醒目置顶，例子次之，答案/分析弱化沉底 —— 一眼能找到题目 */
+/* 题卡分区：题干置顶（不加粗整段），分析/例子/答案弱化沉底 —— 一眼能找到题目又不刺眼 */
 .algo-qa-stem {
-    font-size: 1.03rem;
-    font-weight: 600;
-    line-height: 1.85;
+    font-size: 1rem;
+    font-weight: 400;
+    line-height: 1.8;
     color: var(--text);
     margin: 8px 0 0;
 }
@@ -4377,6 +4377,61 @@ h3.algo-h:first-child, h4.algo-h:first-child, h5.algo-h:first-child { margin-top
 }
 .dark .algo-qa-eg .algo-qa-badge { background: #d4a017; color: #1f242c; }
 
+/* 章节习题卡（习题 4-1 这类独立 h4 标题）：题干醒目，解析/答案弱化沉底 */
+h4.algo-ex-title {
+    display: inline-block;
+    margin: 18px 0 0;
+    padding: 4px 12px;
+    border-radius: 6px 6px 0 0;
+    background: var(--primary);
+    color: #fff;
+    font-size: .88rem;
+    font-weight: 700;
+}
+.algo-ex-card {
+    margin: 0 0 16px;
+    padding: 12px 18px 14px;
+    border: 1px solid rgba(74, 144, 217, .28);
+    border-left: 4px solid var(--primary);
+    border-radius: 0 10px 10px 10px;
+    background: rgba(74, 144, 217, .05);
+}
+.algo-ex-stem {
+    font-size: 1.03rem;
+    font-weight: 600;
+    line-height: 1.85;
+    color: var(--text);
+}
+.algo-ex-stem .algo-para { font-size: inherit; line-height: inherit; margin: 6px 0 0; }
+.algo-ex-ans {
+    font-size: .9rem;
+    line-height: 1.8;
+    color: var(--text-light);
+    margin-top: 12px;
+    padding-top: 8px;
+    border-top: 1px dashed var(--border);
+}
+.algo-ex-ans .algo-para,
+.algo-ex-ans .algo-code { font-size: inherit; color: inherit; }
+.algo-ex-ans .algo-key-sentence { background: none; padding: 0; }
+/* 课堂练习补的代码实现：标签 + 讲义同款代码块 */
+.algo-qa-code { margin-top: 10px; }
+.algo-qa-code-label {
+    display: inline-block;
+    margin-bottom: 4px;
+    color: var(--primary);
+    font-size: .78rem;
+    font-weight: 700;
+}
+.algo-qa-code .algo-code {
+    font-size: .84rem;
+    line-height: 1.6;
+}
+.dark .algo-ex-card {
+    background: rgba(74, 144, 217, .1);
+    border-color: rgba(74, 144, 217, .4);
+}
+
 /* 目录：章节标题可点（复用 .notes-toc-ch 视觉，补成可点击块） */
 .algo-toc-ch {
     display: block;
@@ -4393,6 +4448,15 @@ h3.algo-h:first-child, h4.algo-h:first-child, h5.algo-h:first-child { margin-top
 }
 .algo-toc-ch:hover { background: var(--light); color: var(--primary); }
 .algo-toc-ch.active { background: #eef5fd; color: var(--primary); }
+
+/* 含例题的目录项：三星标记（章/节/小节通用） */
+.algo-toc-ex {
+    color: #faad14;
+    font-size: .72em;
+    letter-spacing: -1px;
+    white-space: nowrap;
+}
+.dark .algo-toc-ex { color: #d4a017; }
 
 /* 五级标题在目录里再下压一层（特异性高于 .notes-toc-sub，顺序无关） */
 .notes-toc-sub.algo-toc-l5 {

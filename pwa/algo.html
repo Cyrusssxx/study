@@ -124,6 +124,71 @@
     /* 题卡内分区：题干 / 例子 / 解析。只按行首标签识别，不猜内容、不改文字。 */
     const QA_EX_RE = /^例\s*[:：]/;
     const QA_ANS_RE = /^(?:暴力解|优化解|分析|解析|答案|思路分析|说明|注意|点评|小结)\s*[:：]/;
+    /* 课堂练习的「遍历方式选择 / visit(p) 功能实现」是分析，不是题目：沉到弱化区，避免整段加粗 */
+    const QA_ANALYSIS_RE = /^(?:遍历方式选择|visit\(p\)\s*功能实现|核心思想)\s*[:：]/;
+    /* 章节习题：标题是独立 h4（习题 4-1），不是段落里的行首标记。按标题分组，和上面的题卡互补。 */
+    const EX_TITLE_RE = /^习题\s*\d+\s*[-–—~]\s*\d+/;
+    const EX_ANS_RE = /^【(?:解析|答案|要点|解答|参考答案)】/;
+    /* 课堂练习 4.3.6：讲义只有题目和分析，没有代码实现。按讲义同款伪代码风格补实现，
+       渲染时挂在对应题卡内，不写进 JSON，行级批注锚点不漂移。 */
+    const CLASS_CODE = {
+      '例题 4-1': `int leaf_count = 0;                       // 全局计数器
+
+void visit(BTNode *p)
+{
+    if (p->lchild == NULL && p->rchild == NULL)
+        leaf_count++;                     // 叶子结点计数
+}
+
+void PreOrder(BTNode *p, void (*visit)(BTNode *))
+{
+    if (p == NULL) return;                // 空结点直接返回
+    visit(p);                             // 访问根结点
+    PreOrder(p->lchild, visit);           // 遍历左子树
+    PreOrder(p->rchild, visit);           // 遍历右子树
+}`,
+      '例题 4-2': `int depth(BTNode *p)                      // 返回以 p 为根的子树高度
+{
+    if (p == NULL) return 0;              // 空树高度为 0
+    int L = depth(p->lchild);             // 后序：先算左子树
+    int R = depth(p->rchild);             // 再算右子树
+    return 1 + (L > R ? L : R);           // 当前层 + 较高子树
+}`,
+      '例题 4-3': `bool isComplete(int A[], int n)           // A[0..n-1]，0 表示空位
+{
+    int k = n - 1;
+    while (k >= 0 && A[k] == 0) k--;      // 找最后一个非空结点
+    for (int i = 0; i <= k; i++)
+        if (A[i] == 0) return false;      // 中间出现空洞 → 非完全二叉树
+    return true;
+}`,
+      '例题 4-4': `int pre_value = INT_MIN;                  // 中序前驱值
+
+bool inorderBST(BTNode *p)
+{
+    if (p == NULL) return true;
+    if (!inorderBST(p->lchild)) return false;   // 左子树
+    if (p->data <= pre_value) return false;     // 中序序列必须严格递增
+    pre_value = p->data;                        // visit(p)：更新前驱
+    return inorderBST(p->rchild);               // 右子树
+}`,
+      '例题 4-5': `int forestLeaves(BTNode *forest)          // 孩子兄弟：lchild=孩子，rchild=兄弟
+{
+    if (forest == NULL) return 0;
+    int leaves = (forest->lchild == NULL) ? 1 : 0;   // 无孩子即叶结点
+    return leaves + forestLeaves(forest->lchild)    // 子树森林
+                  + forestLeaves(forest->rchild);   // 兄弟森林
+}`,
+      '例题 4-6': `bool isBalanced(BTNode *p, int *height)   // 返回是否平衡，并回传子树高度
+{
+    if (p == NULL) { *height = 0; return true; }
+    int lh, rh;
+    if (!isBalanced(p->lchild, &lh)) return false;
+    if (!isBalanced(p->rchild, &rh)) return false;
+    *height = 1 + (lh > rh ? lh : rh);
+    return abs(lh - rh) <= 1;             // 左右子树高度差 ≤ 1
+}`
+    };
 
     /* ---------- 正文画重点：关键词行内高亮 + 关键句高亮 ---------- */
     /* 关键词：算法方法论核心词汇（与标题识别词同源；排除「复杂度/做法」以保住测试里的精确段落断言） */
@@ -180,13 +245,19 @@
             const stem = [], ex = [], ans = [];
             for (const l of b.lines) {
                 if (QA_ANS_RE.test(l)) ans.push(l);
-                else if (QA_EX_RE.test(l)) ex.push(l);
+                else if (QA_EX_RE.test(l) || QA_ANALYSIS_RE.test(l)) ex.push(l);
                 else stem.push(l);
             }
+            /* 只在「例题分析」卡补代码；课堂练习开头的题目清单不重复注入 */
+            const hasAnalysis = b.lines.some(l => /遍历方式选择|visit\(p\)\s*功能/.test(l));
+            const code = (hasAnalysis && CLASS_CODE[b.badge])
+                ? `<div class="algo-qa-code"><div class="algo-qa-code-label">代码实现（伪代码）</div><pre class="code-block algo-code">${esc(CLASS_CODE[b.badge])}</pre></div>`
+                : '';
             return `<div class="algo-qa ${cls}"><span class="algo-qa-badge">${esc(b.badge)}</span>` +
                 (stem.length ? `<div class="algo-qa-stem">${fmtPara(stem.join('\n'))}</div>` : '') +
                 (ex.length ? `<div class="algo-qa-ex">${fmtPara(ex.join('\n'))}</div>` : '') +
                 (ans.length ? `<div class="algo-qa-ans">${fmtPara(ans.join('\n'))}</div>` : '') +
+                code +
                 '</div>';
         }).join('');
     }
@@ -269,10 +340,44 @@
         return `<pre class="code-block algo-code">${esc(text)}</pre>`;
     }
 
+    /** 章节习题：h4「习题 4-1」标题 + 后续题干/代码/解析，收进同一张卡。
+        不新增 .algo-qa，块元素顺序不变，行级批注/高亮的 data-blk 不漂移。 */
+    function renderExercise(rest) {
+        let stem = '', ans = '', inAns = false;
+        const pushText = (text) => {
+            const lines = norm(text).split('\n');
+            let buf = [];
+            for (const l of lines) {
+                if (EX_ANS_RE.test(l.trim())) {
+                    if (buf.length) { stem += renderText(buf.join('\n')); buf = []; }
+                    inAns = true;
+                }
+                buf.push(l);
+            }
+            if (buf.length) {
+                if (inAns) ans += renderText(buf.join('\n'));
+                else stem += renderText(buf.join('\n'));
+            }
+        };
+        for (const it of rest) {
+            if (it.t === 'code') {
+                const code = renderCode(norm(it.text));
+                if (inAns) ans += code; else stem += code;
+            } else {
+                pushText(it.text);
+            }
+        }
+        return '<div class="algo-ex-card">'
+            + (stem ? `<div class="algo-ex-stem">${stem}</div>` : '')
+            + (ans ? `<div class="algo-ex-ans">${ans}</div>` : '')
+            + '</div>';
+    }
+
     function renderItems(items) {
         resetSortDemoMounted();
         let html = '';
-        for (const it of items) {
+        for (let idx = 0; idx < items.length; idx++) {
+            const it = items[idx];
             if (it.t === 'h') {
                 const lvl = Math.min(5, Math.max(3, it.lvl || 3));
                 anchorSeq++;
@@ -288,8 +393,22 @@
                 else if (direct === 'optional') { cls += ' algo-h-optional'; clsToc = 'algo-toc-optional'; }
                 else if (isBrute) { cls += ' algo-h-strong'; clsToc = 'algo-toc-strong'; }
                 it._tocClass = clsToc;
+                /* 目录三星：本节（到下一个标题之间）含「例题 X-Y / 【真题】」就打 ★★★ */
+                let nx = idx + 1;
+                while (nx < items.length && items[nx].t !== 'h') nx++;
+                it._hasExample = items.slice(idx + 1, nx).some(x =>
+                    /(?:例题|习题)\s*\d+\s*[-–—~]\s*\d+|【[^】]*真题[^】]*】/.test(x.text || ''));
                 // 显示文本：把开头的 "* " 保留（CSS 已经在 strong/optional 上加 ▶/☆ 标识）
+                const isExercise = EX_TITLE_RE.test(norm(it.text));
+                if (isExercise) cls += ' algo-ex-title';
                 html += `<h${lvl} class="${cls}" id="${id}" data-anchor="${id}">${esc(norm(it.text))}</h${lvl}>`;
+                if (isExercise) {
+                    const rest = [];
+                    let j = idx + 1;
+                    while (j < items.length && items[j].t !== 'h') { rest.push(items[j]); j++; }
+                    html += renderExercise(rest);
+                    idx = j - 1;   // 后续条目已收进卡片，跳过
+                }
             } else if (it.t === 'code') {
                 html += renderCode(norm(it.text));
                 // 排序完整定义代码块下方自动挂载可视化演示（按签名识别算法，唯一命中）
@@ -310,12 +429,14 @@
             anchorSeq++;
             const cid = 'ch-' + anchorSeq;
             const chTocCls = (c.title && /(暴力解|重要|核心|考点|常考)/.test(c.title)) ? ' algo-toc-strong' : '';
-            html += `<a class="algo-toc-ch${chTocCls}" href="#${cid}">${esc(c.title)}</a>`;
+            const chEx = c.items.some(x => /(?:例题|习题)\s*\d+\s*[-–—~]\s*\d+|【[^】]*真题[^】]*】/.test(x.text || ''));
+            html += `<a class="algo-toc-ch${chTocCls}" href="#${cid}">${esc(c.title)}${chEx ? ' <span class="algo-toc-ex">★★★</span>' : ''}</a>`;
             for (const s of c.items.filter(x => x.t === 'h' && x._id)) {
                 const lvl = Math.min(5, Math.max(3, s.lvl || 3));
                 const base = lvl === 3 ? 'notes-toc-sec' : (lvl === 4 ? 'notes-toc-sub' : 'notes-toc-sub algo-toc-l5');
                 const toc = s._tocClass || '';
-                html += `<a class="${base}${toc ? ' ' + toc : ''}" href="#${s._id}">${esc(norm(s.text))}</a>`;
+                const star = s._hasExample ? ' <span class="algo-toc-ex">★★★</span>' : '';
+                html += `<a class="${base}${toc ? ' ' + toc : ''}" href="#${s._id}">${esc(norm(s.text))}${star}</a>`;
             }
         }
         return html;
