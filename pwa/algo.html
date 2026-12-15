@@ -119,8 +119,11 @@
     }
 
     /* 真题 / 例题标识：可位于行首，或在「例：」这类短引导词之后 */
-    const MARKER_RE = /^(?:例[题]?\s*[:：]\s*)?(【[^】]*真题[^】]*】|例题\s*\d+\s*[-–—~]\s*\d+)/;
+    const MARKER_RE = /^(?:例[题]?\s*[:：]\s*)?(【[^】]*真题[^】]*】|例题\s*\d+\s*[-–—~]\s*\d+)\s*[:：]?\s*/;
     const RE_REAL = /^【[^】]*真题[^】]*】/;
+    /* 题卡内分区：题干 / 例子 / 解析。只按行首标签识别，不猜内容、不改文字。 */
+    const QA_EX_RE = /^例\s*[:：]/;
+    const QA_ANS_RE = /^(?:暴力解|优化解|分析|解析|答案|思路分析|说明|注意|点评|小结)\s*[:：]/;
 
     /* ---------- 正文画重点：关键词行内高亮 + 关键句高亮 ---------- */
     /* 关键词：算法方法论核心词汇（与标题识别词同源；排除「复杂度/做法」以保住测试里的精确段落断言） */
@@ -173,8 +176,17 @@
         return out.map(b => {
             if (!b.badge) return `<div class="algo-para">${fmtPara(b.lines.join('\n'))}</div>`;
             const cls = b.isReal ? 'algo-qa-real' : 'algo-qa-eg';
+            // 题干优先展示；例子紧跟题干；答案/分析单独弱化，不再和题目挤成一段。
+            const stem = [], ex = [], ans = [];
+            for (const l of b.lines) {
+                if (QA_ANS_RE.test(l)) ans.push(l);
+                else if (QA_EX_RE.test(l)) ex.push(l);
+                else stem.push(l);
+            }
             return `<div class="algo-qa ${cls}"><span class="algo-qa-badge">${esc(b.badge)}</span>` +
-                (b.lines.length ? `<div class="algo-para">${fmtPara(b.lines.join('\n'))}</div>` : '') +
+                (stem.length ? `<div class="algo-qa-stem">${fmtPara(stem.join('\n'))}</div>` : '') +
+                (ex.length ? `<div class="algo-qa-ex">${fmtPara(ex.join('\n'))}</div>` : '') +
+                (ans.length ? `<div class="algo-qa-ans">${fmtPara(ans.join('\n'))}</div>` : '') +
                 '</div>';
         }).join('');
     }

@@ -4338,6 +4338,32 @@ h3.algo-h:first-child, h4.algo-h:first-child, h5.algo-h:first-child { margin-top
     line-height: 1.95;
     margin: 6px 0 0;
 }
+/* 题卡分区：题干醒目置顶，例子次之，答案/分析弱化沉底 —— 一眼能找到题目 */
+.algo-qa-stem {
+    font-size: 1.03rem;
+    font-weight: 600;
+    line-height: 1.85;
+    color: var(--text);
+    margin: 8px 0 0;
+}
+.algo-qa-ex {
+    font-size: 0.9rem;
+    line-height: 1.8;
+    color: var(--text-light);
+    margin: 6px 0 0 10px;
+    padding-left: 10px;
+    border-left: 2px solid var(--border);
+}
+.algo-qa-ans {
+    font-size: 0.9rem;
+    line-height: 1.8;
+    color: var(--text-light);
+    margin: 10px 0 0;
+    padding-top: 8px;
+    border-top: 1px dashed var(--border);
+}
+.algo-qa-ex .algo-key-sentence,
+.algo-qa-ans .algo-key-sentence { background: none; padding: 0; }
 .algo-qa .algo-code { margin: 10px 0 0; }
 
 .dark .algo-qa-real {

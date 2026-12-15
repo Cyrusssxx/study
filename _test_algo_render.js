@@ -173,6 +173,21 @@ function run() {
     /<div class="algo-para">练习：请在 6 分钟内想出以下例题的直观做法（不考虑复杂度）<\/div>/.test(algoBody)
     && /例题 2-1/.test(algoBody));
 
+  console.log('--- 题卡分区：题干醒目 / 解析沉底 ---');
+  check('题干分区存在', cnt(algoBody, /class="algo-qa-stem"/g) > 0, String(cnt(algoBody, /class="algo-qa-stem"/g)));
+  check('解析分区存在', cnt(algoBody, /class="algo-qa-ans"/g) > 0, String(cnt(algoBody, /class="algo-qa-ans"/g)));
+  check('例子分区存在', cnt(algoBody, /class="algo-qa-ex"/g) > 0, String(cnt(algoBody, /class="algo-qa-ex"/g)));
+  check('题干不残留标记后的冒号', !/class="algo-qa-stem">[：:]/.test(algoBody));
+  check('题干排在解析之前', algoBody.indexOf('class="algo-qa-stem"') < algoBody.indexOf('class="algo-qa-ans"'));
+  check('例题 2-1 题干独立可读', (() => {
+    const i = algoBody.indexOf('<span class="algo-qa-badge">例题 2-1</span>');
+    const seg = algoBody.slice(i, i + 600).replace(/<[^>]+>/g, '');
+    return i >= 0 && /求是否存在值为 x 的元素/.test(seg) && !/^：/.test(seg.split('\n')[1] || '');
+  })());
+  const cssText = fs.readFileSync(path.join(NODE_ROOT, 'pwa/css/style.css'), 'utf8');
+  check('题干字号/字重样式已定义', /\.algo-qa-stem \{[^}]*font-size: 1\.03rem;[^}]*font-weight: 600;/s.test(cssText));
+  check('解析弱化样式已定义', /\.algo-qa-ans \{[^}]*color: var\(--text-light\);[^}]*border-top: 1px dashed/s.test(cssText));
+
   console.log('--- 正文画重点（关键词 / 关键句高亮） ---');
   const nKeySent = cnt(algoBody, /class="algo-key-sentence"/g);
   const nKw = cnt(algoBody, /class="algo-kw"/g);
