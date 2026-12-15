@@ -95,6 +95,10 @@
                 <input type="checkbox" id="showResolved" onchange="loadWrongQuestions()">
                 显示已解决
             </label>
+            <label class="checkbox-label" title="只显示历次模拟考做错过 2 次及以上的题（与题号角标 ×N 同口径）">
+                <input type="checkbox" id="examWrongGe2" onchange="loadWrongQuestions()">
+                模拟考错≥2次
+            </label>
             <button class="btn btn-primary" onclick="startWrongPractice()">开始错题练习</button>
             <button class="btn btn-secondary" onclick="exportWrongList('md')" title="导出当前过滤的错题为 Markdown 文本（含题千/选项/答案/解析）">📄 导出 Markdown</button>
             <button class="btn btn-secondary" onclick="exportWrongList('json')" title="导出当前过滤的错题为 JSON（与学习数据备份同格式，可通过"导入"还原）">💾 导出 JSON</button>
@@ -110,17 +114,21 @@
     <script src="js/lightbox.js"></script>
     <script src="js/backend.js"></script>
     <script>
+    let _exportCache = null;   // 复用最近一次加载结果，避免重复请求（筛选变化时置空）
     async function loadWrongQuestions() {
+        _exportCache = null;   // 筛选条件可能变化，导出缓存随之失效
         const subject = document.getElementById('subjectFilter').value;
         const includeResolved = document.getElementById('showResolved').checked;
         const sort = document.getElementById('sortFilter').value;
         const realOnly = document.getElementById('realOnly').checked;
+        const examWrongGe2 = document.getElementById('examWrongGe2').checked;
 
         const params = new URLSearchParams();
         if (subject) params.set('subject', subject);
         if (includeResolved) params.set('include_resolved', 'true');
         if (sort !== 'recent') params.set('sort', sort);
         if (realOnly) params.set('real_only', 'true');
+        if (examWrongGe2) params.set('min_exam_wrong', '2');
 
         try {
             const resp = await api(`/api/wrong?${params}`);
@@ -160,6 +168,7 @@
                         ${q.is_real_exam ? `<span class="badge-real">${q.exam_year ? q.exam_year + ' ' : ''}统考真题</span>` : ''}
                         ${q.source ? `<span class="quiz-src">${q.source}</span>` : ''}
                         <span class="item-info">错误 ${q.wrong_count} 次</span>
+                        ${(document.getElementById('examWrongGe2').checked && q.exam_wrong_count >= 2) ? `<span class="badge-wrongcnt" title="历次模拟考做错次数">模拟考错 ${q.exam_wrong_count} 次</span>` : ''}
                         ${q.is_resolved ? '<span class="badge-resolved">已解决</span>' : `<span class="badge-streak">还需连对 ${needMore} 次</span>`}
                         <button class="btn btn-sm btn-secondary item-goto" onclick="event.stopPropagation(); location.href='quiz.html?subject=${q.subject}&mode=sequential&goto=${q.question_id}'">去练习 →</button>
                         ${q.section ? `<button class="btn btn-sm btn-secondary item-goto" onclick="event.stopPropagation(); location.href='notes.html?subject=${q.subject}&goto=${encodeURIComponent(q.subsection || q.section)}&q=${encodeURIComponent((q.content||'').slice(0,60))}'" title="查看该知识点笔记（已定位到小节）">看知识点 📖</button>` : ''}
@@ -185,17 +194,19 @@
         }
     }
 
-    // 状态持久化：恢复筛选条件（科目/排序/只看真题/显示已解决）
-    const ps = PS.get({ subject: '', sort: '', realOnly: false, showResolved: false });
+    // 状态持久化：恢复筛选条件（科目/排序/只看真题/显示已解决/模拟考错≥2次）
+    const ps = PS.get({ subject: '', sort: '', realOnly: false, showResolved: false, examWrongGe2: false });
     const setEl = (id, v) => { const el = document.getElementById(id); if (el) el.value = v; };
     const setCk = (id, v) => { const el = document.getElementById(id); if (el) el.checked = !!v; };
     setEl('subjectFilter', ps.subject); setEl('sortFilter', ps.sort);
     setCk('realOnly', ps.realOnly); setCk('showResolved', ps.showResolved);
+    setCk('examWrongGe2', ps.examWrongGe2);
     window.addEventListener('pagehide', () => PS.set({
         subject: document.getElementById('subjectFilter').value,
         sort: document.getElementById('sortFilter').value,
         realOnly: document.getElementById('realOnly').checked,
-        showResolved: document.getElementById('showResolved').checked
+        showResolved: document.getElementById('showResolved').checked,
+        examWrongGe2: document.getElementById('examWrongGe2').checked
     }));
 
     loadWrongQuestions();
@@ -278,7 +289,6 @@
        - Markdown：含题千/选项/答案/解析/章节，可直接打印或转 PDF 复习
        - JSON：与 stats.html 的"导出学习数据"格式同源，含 question 元数据，可通过
          stats.html 的"导入备份文件"还原到原设备（wrong 库里的错题记录字段完整保留） */
-    let _exportCache = null;   // 复用最近一次加载结果，避免重复请求
     function stripHtmlForExport(html) {
         if (!html) return '';
         const div = document.createElement('div');
@@ -297,11 +307,13 @@
         const includeResolved = document.getElementById('showResolved').checked;
         const sort = document.getElementById('sortFilter').value;
         const realOnly = document.getElementById('realOnly').checked;
+        const examWrongGe2 = document.getElementById('examWrongGe2').checked;
         const params = new URLSearchParams();
         if (subject) params.set('subject', subject);
         if (includeResolved) params.set('include_resolved', 'true');
         if (sort !== 'recent') params.set('sort', sort);
         if (realOnly) params.set('real_only', 'true');
+        if (examWrongGe2) params.set('min_exam_wrong', '2');
         const resp = await api('/api/wrong?' + params);
         const data = await resp.json();
         _exportCache = data.wrong_questions || [];

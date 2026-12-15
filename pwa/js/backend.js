@@ -1091,6 +1091,11 @@ async function api(url, opts = {}) {
             const includeResolved = p.get('include_resolved') === 'true';
             const sort = p.get('sort') || 'recent';
             const realOnly = p.get('real_only') === 'true';
+            // 模拟考错次筛选：min_exam_wrong=N 只保留历次模拟考做错 ≥N 次的题。
+            // 口径与 examwrong 题号角标 ×N 一致（exam_wrong_count，未作答也算错）。
+            // 只在需要时读 exams，避免普通错题列表多一次全表扫描。
+            const minExamWrong = Math.max(0, parseInt(p.get('min_exam_wrong') || '0', 10) || 0);
+            const examStats = minExamWrong ? await examWrongHistoryStats() : null;
             let list = (await dbAll('wrong')).filter(w =>
                 (!subject || w.subject === subject) && (includeResolved || !w.is_resolved));
             list.sort(sort === 'count'
@@ -1101,7 +1106,10 @@ async function api(url, opts = {}) {
                 const q = await getQuestionById(w.question_id);
                 if (!q) continue;
                 if (realOnly && !q.is_real_exam) continue;
-                result.push({ ...w, ...q });
+                const es = examStats ? examStats.get(w.question_id) : null;
+                const examWrongCount = es ? (es.exam_wrong_count || 0) : 0;
+                if (minExamWrong && examWrongCount < minExamWrong) continue;
+                result.push({ ...w, ...q, exam_wrong_count: examWrongCount });
             }
             return jsonResp({ wrong_questions: result, total: result.length });
         }
