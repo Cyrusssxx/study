@@ -245,6 +245,16 @@ function run() {
     /4\.3\.6 课堂练习[\s\S]{0,80}algo-toc-ex/.test(algoToc));
   check('三星样式已定义', /\.algo-toc-ex \{[^}]*color: #faad14/s.test(cssText));
 
+  console.log('--- 课堂练习决策总表位置 ---');
+  const guide = algoBody.indexOf('逐一分析每个例题');
+  const decisionTbl = algoBody.indexOf('决策总表', guide);
+  const firstExCard = algoBody.indexOf('class="algo-qa-badge">例题 4-1<', guide);
+  check('决策总表在引导句之后', guide >= 0 && decisionTbl > guide);
+  check('决策总表在例题 4-1 之前', firstExCard > decisionTbl);
+  check('决策总表渲染成 algo-tbl',
+    /决策总表[\s\S]{0,200}<table class="algo-tbl">/.test(algoBody));
+  check('决策总表只出现一次', cnt(algoBody, /决策总表/g) === 1);
+
   console.log(`\n=== 汇总：表格 ${nTbl} / 原文降级 ${nRaw} / 真题卡 ${nReal} / 例题卡 ${nEx} / 习题卡 ${cnt(algoBody, /class="algo-ex-card"/g)} / 段落 ${cnt(algoBody, /class="algo-para"/g)} ===`);
   console.log(failed ? `\n❌ ${failed} 项失败` : '\n✅ 全部通过');
   process.exit(failed ? 1 : 0);
