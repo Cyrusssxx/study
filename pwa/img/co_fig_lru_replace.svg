@@ -1,0 +1,93 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 680 470" width="680" height="470" font-family="-apple-system,BlinkMacSystemFont,'Segoe UI','Microsoft YaHei',sans-serif">
+  <title>2路组相联Cache的LRU替换过程</title>
+  <desc>五步展示2路组相联Cache中LRU位在命中、有空行装入、无空行替换三种情况下的更新，格内标主存块号</desc>
+  <rect x="0" y="0" width="680" height="470" fill="#ffffff"/>
+  <text x="340" y="28" text-anchor="middle" font-size="16" font-weight="700" fill="#4a7ab8">2 路组相联 Cache 的 LRU 替换过程</text>
+  <text x="340" y="49" text-anchor="middle" font-size="12" fill="#64748b">设定：2 组、只看组 0（偶数块竞争）；格内标主存块号 + LRU 位（0 = 最近访问，1 = 最久未访问）</text>
+
+  <rect x="40" y="62" width="600" height="26" fill="#eef3fa" stroke="#cbd5e1" stroke-width="0.5"/>
+  <text x="60" y="75" text-anchor="middle" font-size="11" font-weight="700" fill="#4a7ab8" dominant-baseline="central">步骤</text>
+  <text x="112" y="75" text-anchor="middle" font-size="11" font-weight="700" fill="#4a7ab8" dominant-baseline="central">访问块</text>
+  <text x="160" y="75" text-anchor="middle" font-size="11" font-weight="700" fill="#4a7ab8" dominant-baseline="central">组号</text>
+  <text x="220" y="75" text-anchor="middle" font-size="11" font-weight="700" fill="#4a7ab8" dominant-baseline="central">结果</text>
+  <text x="318" y="75" text-anchor="middle" font-size="11" font-weight="700" fill="#4a7ab8" dominant-baseline="central">路 0</text>
+  <text x="444" y="75" text-anchor="middle" font-size="11" font-weight="700" fill="#4a7ab8" dominant-baseline="central">路 1</text>
+  <text x="572" y="75" text-anchor="middle" font-size="11" font-weight="700" fill="#4a7ab8" dominant-baseline="central">发生了什么</text>
+
+  <text x="60" y="120" text-anchor="middle" font-size="13" fill="#334155" dominant-baseline="central">①</text>
+  <text x="112" y="120" text-anchor="middle" font-size="12" fill="#334155" dominant-baseline="central">块 0</text>
+  <text x="160" y="120" text-anchor="middle" font-size="12" fill="#334155" dominant-baseline="central">0</text>
+  <text x="220" y="120" text-anchor="middle" font-size="11" fill="#b45309" dominant-baseline="central">缺失·空行</text>
+  <rect x="259" y="107" width="118" height="26" rx="5" fill="#fff7ed" stroke="#d97706" stroke-width="0.5"/>
+  <text x="318" y="120" text-anchor="middle" font-size="11" fill="#9a3412" dominant-baseline="central">块0 · LRU 0</text>
+  <rect x="385" y="107" width="118" height="26" rx="5" fill="#f8fafc" stroke="#cbd5e1" stroke-width="0.5"/>
+  <text x="444" y="120" text-anchor="middle" font-size="11" fill="#94a3b8" dominant-baseline="central">空</text>
+  <text x="512" y="120" font-size="11" fill="#475569" dominant-baseline="central">组 0 有空行 → 装入路 0</text>
+  <line x1="40" y1="146" x2="640" y2="146" stroke="#e2e8f0" stroke-width="0.5"/>
+
+  <text x="60" y="164" text-anchor="middle" font-size="13" fill="#334155" dominant-baseline="central">②</text>
+  <text x="112" y="164" text-anchor="middle" font-size="12" fill="#334155" dominant-baseline="central">块 2</text>
+  <text x="160" y="164" text-anchor="middle" font-size="12" fill="#334155" dominant-baseline="central">0</text>
+  <text x="220" y="164" text-anchor="middle" font-size="11" fill="#b45309" dominant-baseline="central">缺失·空行</text>
+  <rect x="259" y="151" width="118" height="26" rx="5" fill="#f8fafc" stroke="#cbd5e1" stroke-width="0.5"/>
+  <text x="318" y="164" text-anchor="middle" font-size="11" fill="#475569" dominant-baseline="central">块0 · LRU 1</text>
+  <rect x="385" y="151" width="118" height="26" rx="5" fill="#fff7ed" stroke="#d97706" stroke-width="0.5"/>
+  <text x="444" y="164" text-anchor="middle" font-size="11" fill="#9a3412" dominant-baseline="central">块2 · LRU 0</text>
+  <text x="512" y="164" font-size="11" fill="#475569" dominant-baseline="central">新行置 0，其他非空 +1</text>
+  <line x1="40" y1="190" x2="640" y2="190" stroke="#e2e8f0" stroke-width="0.5"/>
+
+  <text x="60" y="208" text-anchor="middle" font-size="13" fill="#334155" dominant-baseline="central">③</text>
+  <text x="112" y="208" text-anchor="middle" font-size="12" fill="#334155" dominant-baseline="central">块 0</text>
+  <text x="160" y="208" text-anchor="middle" font-size="12" fill="#334155" dominant-baseline="central">0</text>
+  <text x="220" y="208" text-anchor="middle" font-size="11" fill="#15803d" dominant-baseline="central">命中</text>
+  <rect x="259" y="195" width="118" height="26" rx="5" fill="#f0fdf4" stroke="#16a34a" stroke-width="0.5"/>
+  <text x="318" y="208" text-anchor="middle" font-size="11" fill="#166534" dominant-baseline="central">块0 · LRU 0</text>
+  <rect x="385" y="195" width="118" height="26" rx="5" fill="#f8fafc" stroke="#cbd5e1" stroke-width="0.5"/>
+  <text x="444" y="208" text-anchor="middle" font-size="11" fill="#475569" dominant-baseline="central">块2 · LRU 1</text>
+  <text x="512" y="208" font-size="11" fill="#475569" dominant-baseline="central">命中行清零，其余 +1</text>
+  <line x1="40" y1="234" x2="640" y2="234" stroke="#e2e8f0" stroke-width="0.5"/>
+
+  <text x="60" y="252" text-anchor="middle" font-size="13" fill="#334155" dominant-baseline="central">④</text>
+  <text x="112" y="252" text-anchor="middle" font-size="12" fill="#334155" dominant-baseline="central">块 4</text>
+  <text x="160" y="252" text-anchor="middle" font-size="12" fill="#334155" dominant-baseline="central">0</text>
+  <text x="220" y="252" text-anchor="middle" font-size="11" fill="#b45309" dominant-baseline="central">缺失·替换</text>
+  <rect x="259" y="239" width="118" height="26" rx="5" fill="#f8fafc" stroke="#cbd5e1" stroke-width="0.5"/>
+  <text x="318" y="252" text-anchor="middle" font-size="11" fill="#475569" dominant-baseline="central">块0 · LRU 1</text>
+  <rect x="385" y="239" width="118" height="26" rx="5" fill="#fff7ed" stroke="#d97706" stroke-width="0.5"/>
+  <text x="444" y="252" text-anchor="middle" font-size="11" fill="#9a3412" dominant-baseline="central">块4 · LRU 0</text>
+  <text x="512" y="252" font-size="11" fill="#9a3412" dominant-baseline="central">换 LRU=1 的路 1（块2）</text>
+  <line x1="40" y1="278" x2="640" y2="278" stroke="#e2e8f0" stroke-width="0.5"/>
+
+  <text x="60" y="296" text-anchor="middle" font-size="13" fill="#334155" dominant-baseline="central">⑤</text>
+  <text x="112" y="296" text-anchor="middle" font-size="12" fill="#334155" dominant-baseline="central">块 6</text>
+  <text x="160" y="296" text-anchor="middle" font-size="12" fill="#334155" dominant-baseline="central">0</text>
+  <text x="220" y="296" text-anchor="middle" font-size="11" fill="#b45309" dominant-baseline="central">缺失·替换</text>
+  <rect x="259" y="283" width="118" height="26" rx="5" fill="#fff7ed" stroke="#d97706" stroke-width="0.5"/>
+  <text x="318" y="296" text-anchor="middle" font-size="11" fill="#9a3412" dominant-baseline="central">块6 · LRU 0</text>
+  <rect x="385" y="283" width="118" height="26" rx="5" fill="#f8fafc" stroke="#cbd5e1" stroke-width="0.5"/>
+  <text x="444" y="296" text-anchor="middle" font-size="11" fill="#475569" dominant-baseline="central">块4 · LRU 1</text>
+  <text x="512" y="296" font-size="11" fill="#9a3412" dominant-baseline="central">换 LRU=1 的路 0（块0）</text>
+
+  <rect x="40" y="320" width="193" height="98" rx="8" fill="#f8fafc" stroke="#cbd5e1" stroke-width="0.5"/>
+  <rect x="40" y="320" width="193" height="24" rx="8" fill="#eef3fa"/>
+  <text x="136" y="332" text-anchor="middle" font-size="12" font-weight="700" fill="#4a7ab8" dominant-baseline="central">命中</text>
+  <text x="52" y="362" font-size="11" fill="#334155">命中行 LRU → 0</text>
+  <text x="52" y="382" font-size="11" fill="#334155">其余非空行 +1</text>
+  <text x="52" y="404" font-size="11" fill="#64748b">越久没访问，值越大</text>
+
+  <rect x="243" y="320" width="193" height="98" rx="8" fill="#f8fafc" stroke="#cbd5e1" stroke-width="0.5"/>
+  <rect x="243" y="320" width="193" height="24" rx="8" fill="#f0fdf4"/>
+  <text x="339" y="332" text-anchor="middle" font-size="12" font-weight="700" fill="#15803d" dominant-baseline="central">缺失 · 有空行</text>
+  <text x="255" y="362" font-size="11" fill="#334155">新装入行 LRU → 0</text>
+  <text x="255" y="382" font-size="11" fill="#334155">其他非空行 +1</text>
+  <text x="255" y="404" font-size="11" fill="#64748b">不替换，直接补空位</text>
+
+  <rect x="446" y="320" width="194" height="98" rx="8" fill="#f8fafc" stroke="#cbd5e1" stroke-width="0.5"/>
+  <rect x="446" y="320" width="194" height="24" rx="8" fill="#fff7ed"/>
+  <text x="543" y="332" text-anchor="middle" font-size="12" font-weight="700" fill="#b45309" dominant-baseline="central">缺失 · 组已满</text>
+  <text x="458" y="362" font-size="11" fill="#334155">替换 LRU 最大的行</text>
+  <text x="458" y="382" font-size="11" fill="#334155">新行 → 0，其余 +1</text>
+  <text x="458" y="404" font-size="11" fill="#64748b">换走最久没用的块</text>
+
+  <text x="340" y="443" text-anchor="middle" font-size="11" fill="#64748b">LRU 位位数 = log₂(路数)：2 路 1 位、4 路 2 位；直接映射位置唯一，无需替换算法</text>
+</svg>
