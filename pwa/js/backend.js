@@ -852,6 +852,11 @@ async function api(url, opts = {}) {
                     const q = await getQuestionById(id);
                     if (q) { qs.push(q); listed.add(id); }
                 }
+            } else if (mode === 'cold') {
+                // 166 冲刺题「只看冷门考点」：CO/CN 中该三级小节在 2009-2026 真题出现 <=1 次的题。
+                // cold/cold_freq 由 tools/build_cold_tags.py 打标，只有 cc 题库带该字段，
+                // 其它科题库无标记 → 天然只在 166 页可用（subject=cc）。
+                qs = qs.filter(q => q.cold === true);
             } else if (mode === 'favorite') {
                 qs = qs.filter(q => favSet.has(q.id));
             } else if (mode === 'unfamiliar' || mode === 'dontknow') {

@@ -170,6 +170,10 @@
     const isExamwrongMode = () => MODE === 'examwrong' || MODE === 'examwrong_ge2';
     // 可在练习设置面板内热切换的模式（无需退出页面）
     const SWITCHABLE_MODES = ['sequential', 'favorite', 'unfamiliar', 'examwrong', 'examwrong_ge2', 'real', 'fav_real'];
+    // 冷门考点筛选只在 166 冲刺页可用（其它科题库无 cold 标记）
+    function switchableModes() {
+        return IS_CC ? [SWITCHABLE_MODES[0], 'cold', ...SWITCHABLE_MODES.slice(1)] : SWITCHABLE_MODES;
+    }
     let MODE = _params.get('mode') || '';
     if (MODE === 'dontknow') MODE = 'unfamiliar'; // 兼容旧参数：原"不会模式"合并入"不熟/不会"
     let CHAPTER = _params.get('chapter') || '';
@@ -219,6 +223,7 @@
 
     const modeNames = {
         'sequential': '顺序模式',
+        'cold': '只看冷门考点',
         'random': '随机模式',
         'wrong': '错题模式',
         'favorite': '收藏模式',
@@ -316,12 +321,13 @@
     // ==================== 练习模式热切换（收藏 / 真题 / 收藏+真题 / 顺序） ====================
     function renderModeSwitch() {
         const box = document.getElementById('modeSwitch');
-        box.innerHTML = SWITCHABLE_MODES.map(m =>
+        const modes = switchableModes();
+        box.innerHTML = modes.map(m =>
             `<button class="mode-chip ${m === MODE ? 'active' : ''}" onclick="switchPracticeMode('${m}')" ${m === MODE ? 'disabled' : ''}>${modeNames[m]}</button>`
         ).join('');
         // 当前模式不在可切换列表（如错题/复习模式进入）时给出提示，避免误以为面板失效
         const hint = document.getElementById('modeSwitchHint');
-        if (!SWITCHABLE_MODES.includes(MODE)) {
+        if (!modes.includes(MODE)) {
             hint.textContent = `当前为「${modeNames[MODE] || MODE}」，从下方选择一种模式即可切换；切换后立即刷新题目列表。`;
             hint.style.color = 'var(--accent, #b45309)';
         } else {
@@ -338,11 +344,12 @@
 
     function switchPracticeMode(m) {
         if (m === 'dontknow') m = 'unfamiliar'; // 兼容历史调用：统一转为"不熟/不会"模式
-        if (m === MODE || !SWITCHABLE_MODES.includes(m)) { closeKeybindDialog(); return; }
+        if (m === MODE || !switchableModes().includes(m)) { closeKeybindDialog(); return; }
         // 切模式前冲刷当前题未入库的笔记（防抖保存 pending 时，若等切完再触发会读错 currentIndex）
         flushNoteSave();
         // 记住当前题：切模式后若新题集仍含该题，优先停在原题，避免"切模式跳章节"
         _preserveQid = questions[currentIndex] ? questions[currentIndex].id : null;
+        const prevMode = MODE;
         MODE = m;
         try { localStorage.setItem('quiz_mode_pref_' + SUBJECT, m); } catch (e) { }
         // 同步 URL：刷新/分享保持所选模式；清掉定位参数避免被钉回旧题
@@ -368,6 +375,8 @@
                 a.href = u.pathname + u.search;
             });
         } catch (e) { }
+        // 冷门模式与其它模式章节树口径不同（冷门只列 cold 题），热切换后重载导航
+        if (IS_CC && (m === 'cold' || prevMode === 'cold')) loadChongciChapterTree();
         loadQuizQuestions();
     }
     function closeKeybindDialog() { stopCapture(); document.getElementById('kbOverlay').hidden = true; }
@@ -638,8 +647,8 @@
                 document.getElementById('questionArea').innerHTML = `
                     <div class="empty-state">
                         <h3>暂无题目</h3>
-                        <p>${MODE === 'wrong' ? '恭喜！没有错题需要复习' : MODE === 'exam_wrong' ? '这场试卷没有错题 🎉' : MODE === 'exam_review' ? '本场全对 🎉 可点上方「全部」浏览整卷' : MODE === 'review' ? '今日没有到期的复习题 🎉' : MODE === 'favorite' ? '还没有收藏任何题目' : (MODE === 'unfamiliar' || MODE === 'dontknow') ? '还没有标记"不熟"或"不会"的题目（刷题时点卡片右上角 🟡不熟 或 🔴不会 即可标记）' : MODE === 'fav_real' ? '还没有收藏任何统考真题（先在收藏模式收藏真题，或直接用真题模式）' : MODE === 'code' ? '该科目暂无含代码的题目' : '题库为空'}</p>
-                        <a href="index.html" class="btn btn-primary">返回首页</a>
+                        <p>${MODE === 'cold' ? '该章节没有冷门考点题（CO/CN 真题出现≤1次的考点），可回到全部冷门考点继续刷' : MODE === 'wrong' ? '恭喜！没有错题需要复习' : MODE === 'exam_wrong' ? '这场试卷没有错题 🎉' : MODE === 'exam_review' ? '本场全对 🎉 可点上方「全部」浏览整卷' : MODE === 'review' ? '今日没有到期的复习题 🎉' : MODE === 'favorite' ? '还没有收藏任何题目' : (MODE === 'unfamiliar' || MODE === 'dontknow') ? '还没有标记"不熟"或"不会"的题目（刷题时点卡片右上角 🟡不熟 或 🔴不会 即可标记）' : MODE === 'fav_real' ? '还没有收藏任何统考真题（先在收藏模式收藏真题，或直接用真题模式）' : MODE === 'code' ? '该科目暂无含代码的题目' : '题库为空'}</p>
+                        <a href="${MODE === 'cold' ? 'quiz.html?subject=cc&mode=cold' : 'index.html'}" class="btn btn-primary">${MODE === 'cold' ? '全部冷门考点' : '返回首页'}</a>
                     </div>
                 `;
                 return;
@@ -752,7 +761,8 @@
         }
     }
 
-    // 冲刺题章节树：直接读 chongci.json，按 origin_subject 分四科。
+        // 冲刺题章节树：直接读 chongci.json，按 origin_subject 分四科。
+        // cold 模式只按冷门题构建导航，计数与链接都跟着收窄。
     // 不进 /api/chapters，避免和普通四科题库混在一起；四科章名重名靠 ccsubject 参数区分。
     async function loadChongciChapterTree() {
         try {
@@ -762,6 +772,7 @@
             const ORDER = { ds: 0, co: 1, os: 2, cn: 3 };
             const NAME = { ds: '数据结构', co: '计算机组成原理', os: '操作系统', cn: '计算机网络' };
             for (const q of data.questions || []) {
+                if (MODE === 'cold' && q.cold !== true) continue;   // 冷门模式：导航只列冷门题
                 const origin = q.origin_subject || 'ds';
                 if (!groups[origin]) groups[origin] = { key: 'cc', origin, name: NAME[origin] || origin, total: 0, chapters: [] };
                 const g = groups[origin];
@@ -832,7 +843,7 @@
         let treeHtml = isExamwrong
             ? `<a class="tree-all-link" href="quiz.html?subject=all&mode=${encodeURIComponent(MODE)}">${MODE === 'examwrong_ge2' ? '全部模拟考错≥2次' : '全部模拟考错题'}<span class="tree-count">${poolTotal}题</span></a>`
             : isChongci
-                ? `<a class="tree-all-link" href="quiz.html?subject=cc&mode=${encodeURIComponent(MODE)}">全部冲刺题<span class="tree-count">${poolTotal}题</span></a>`
+                ? `<a class="tree-all-link" href="quiz.html?subject=cc&mode=${encodeURIComponent(MODE)}">${MODE === 'cold' ? '全部冷门考点' : '全部冲刺题'}<span class="tree-count">${poolTotal}题</span></a>`
                 : '';
         for (const [key, sub] of Object.entries(data)) {
             // 冲刺题四科共用导航到 cc 页；key 仅用于分组标识（cc_ds / cc_co…）
