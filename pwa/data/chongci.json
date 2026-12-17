@@ -1259,7 +1259,9 @@
       "section": "1.3 操作系统的运行环境",
       "subsection": "1.3.3 中断和异常的概念",
       "origin_subject": "os",
-      "kp_analysis": "<div class=\"kp-sec\"><b>要点</b>中断嵌套不改变 CPU 模式（答案 A）</div><div class=\"kp-sec\"><b>考点</b>模式切换：陷入（用户→内核）、P 阻塞切 Q（内核→用户）、磁盘中断（用户→内核）、系统调用返回（内核→用户）共 <b>4 次</b>；时钟中断嵌套时已在内核态，进出不改模式。进程切换 <b>2 次</b>：P→Q、Q→P。答案 A。</div><div class=\"kp-sec\"><b>易错点</b><span class=\"kp-trap\">中断嵌套不改变 CPU 模式；唤醒只让 P 就绪不算进程切换；中断处理完返回被中断程序也不算进程切换。</span></div>"
+      "kp_analysis": "<div class=\"kp-sec\"><b>要点</b>中断嵌套不改变 CPU 模式（答案 A）</div><div class=\"kp-sec\"><b>考点</b>模式切换：陷入（用户→内核）、P 阻塞切 Q（内核→用户）、磁盘中断（用户→内核）、系统调用返回（内核→用户）共 <b>4 次</b>；时钟中断嵌套时已在内核态，进出不改模式。进程切换 <b>2 次</b>：P→Q、Q→P。答案 A。</div><div class=\"kp-sec\"><b>易错点</b><span class=\"kp-trap\">中断嵌套不改变 CPU 模式；唤醒只让 P 就绪不算进程切换；中断处理完返回被中断程序也不算进程切换。</span></div>",
+      "cold": false,
+      "cold_freq": 5
     },
     {
       "id": "cc_0067",
@@ -1277,7 +1279,9 @@
       "section": "5.2 设备独立性软件",
       "subsection": "5.2.2 高速缓存与缓冲区",
       "origin_subject": "os",
-      "kp_analysis": "<div class=\"kp-sec\"><b>要点</b>双缓冲只解设备与 CPU 的并行，不解用户工作区的串行（答案 D）</div><div class=\"kp-sec\"><b>考点</b>双缓冲让设备读入（6ms）与 CPU 工作并行；但复制（2ms）与分析（5ms）共用<b>同一个用户工作区</b>必须串行，每块 7ms → 6+4×7=<b>34ms</b>，两个内核缓冲区交替使用可以达到。答案 D。</div><div class=\"kp-sec\"><b>易错点</b><span class=\"kp-trap\">双缓冲只解设备与 CPU 的并行，不解用户工作区的串行；别把设备读 4 块的 24ms 直接与 CPU 时间相加。</span></div>"
+      "kp_analysis": "<div class=\"kp-sec\"><b>要点</b>双缓冲只解设备与 CPU 的并行，不解用户工作区的串行（答案 D）</div><div class=\"kp-sec\"><b>考点</b>双缓冲让设备读入（6ms）与 CPU 工作并行；但复制（2ms）与分析（5ms）共用<b>同一个用户工作区</b>必须串行，每块 7ms → 6+4×7=<b>34ms</b>，两个内核缓冲区交替使用可以达到。答案 D。</div><div class=\"kp-sec\"><b>易错点</b><span class=\"kp-trap\">双缓冲只解设备与 CPU 的并行，不解用户工作区的串行；别把设备读 4 块的 24ms 直接与 CPU 时间相加。</span></div>",
+      "cold": true,
+      "cold_freq": 1
     },
     {
       "id": "cc_0068",
@@ -1295,7 +1299,9 @@
       "section": "5.3 磁盘和固态硬盘",
       "subsection": "5.3.1 磁盘",
       "origin_subject": "os",
-      "kp_analysis": "<div class=\"kp-sec\"><b>要点</b>命中缓存不等于零开销；题目没给出可省去向用户区复制的机制（答案 C）</div><div class=\"kp-sec\"><b>考点</b>磁盘高速缓存命中时数据已在主存，必然省去<b>本次寻道、旋转等待、盘面→主存传送</b>（Ⅰ、Ⅱ、Ⅲ）；从系统缓存复制到用户工作区仍要执行（Ⅳ）。答案 C。</div><div class=\"kp-sec\"><b>易错点</b><span class=\"kp-trap\">命中缓存不等于零开销；题目没给出可省去向用户区复制的机制；磁盘缓存与用户工作区是两层。</span></div>"
+      "kp_analysis": "<div class=\"kp-sec\"><b>要点</b>命中缓存不等于零开销；题目没给出可省去向用户区复制的机制（答案 C）</div><div class=\"kp-sec\"><b>考点</b>磁盘高速缓存命中时数据已在主存，必然省去<b>本次寻道、旋转等待、盘面→主存传送</b>（Ⅰ、Ⅱ、Ⅲ）；从系统缓存复制到用户工作区仍要执行（Ⅳ）。答案 C。</div><div class=\"kp-sec\"><b>易错点</b><span class=\"kp-trap\">命中缓存不等于零开销；题目没给出可省去向用户区复制的机制；磁盘缓存与用户工作区是两层。</span></div>",
+      "cold": true,
+      "cold_freq": 0
     },
     {
       "id": "cc_0069",
@@ -1313,7 +1319,9 @@
       "section": "5.3 磁盘和固态硬盘",
       "subsection": "5.3.1 磁盘",
       "origin_subject": "os",
-      "kp_analysis": "<div class=\"kp-sec\"><b>要点</b>各块在同一磁道，改善的是旋转等待而非寻道（答案 D）</div><div class=\"kp-sec\"><b>考点</b>扇区<b>交替（错位）编号</b>：处理前一块期间下一目标扇区可能已转过磁头，适当间隔使它恰在系统准备好时到达，减少错过后等待近一整圈的旋转延迟。答案 D。</div><div class=\"kp-sec\"><b>易错点</b><span class=\"kp-trap\">各块在同一磁道，改善的是旋转等待而非寻道；不改变盘片转速或单扇区传输时间；磁盘不会为处理而停转。</span></div>"
+      "kp_analysis": "<div class=\"kp-sec\"><b>要点</b>各块在同一磁道，改善的是旋转等待而非寻道（答案 D）</div><div class=\"kp-sec\"><b>考点</b>扇区<b>交替（错位）编号</b>：处理前一块期间下一目标扇区可能已转过磁头，适当间隔使它恰在系统准备好时到达，减少错过后等待近一整圈的旋转延迟。答案 D。</div><div class=\"kp-sec\"><b>易错点</b><span class=\"kp-trap\">各块在同一磁道，改善的是旋转等待而非寻道；不改变盘片转速或单扇区传输时间；磁盘不会为处理而停转。</span></div>",
+      "cold": true,
+      "cold_freq": 0
     },
     {
       "id": "cc_0070",
@@ -1331,7 +1339,9 @@
       "section": "5.3 磁盘和固态硬盘",
       "subsection": "5.3.3 磁盘调度算法",
       "origin_subject": "os",
-      "kp_analysis": "<div class=\"kp-sec\"><b>要点</b>到最远请求就反向是 LOOK 不是 SCAN（答案 D）</div><div class=\"kp-sec\"><b>考点</b>SCAN 必须到端点才反向：50→199 途中在 90 处错过新请求 80，继续到 199 才反向处理 80、20；移动 (199−50)+(199−20)=<b>328</b> 磁道。答案 D。</div><div class=\"kp-sec\"><b>易错点</b><span class=\"kp-trap\">到最远请求就反向是 LOOK 不是 SCAN；新请求在磁头身后只能等反向时处理；别按 60→100 的局部区间算。</span></div>"
+      "kp_analysis": "<div class=\"kp-sec\"><b>要点</b>到最远请求就反向是 LOOK 不是 SCAN（答案 D）</div><div class=\"kp-sec\"><b>考点</b>SCAN 必须到端点才反向：50→199 途中在 90 处错过新请求 80，继续到 199 才反向处理 80、20；移动 (199−50)+(199−20)=<b>328</b> 磁道。答案 D。</div><div class=\"kp-sec\"><b>易错点</b><span class=\"kp-trap\">到最远请求就反向是 LOOK 不是 SCAN；新请求在磁头身后只能等反向时处理；别按 60→100 的局部区间算。</span></div>",
+      "cold": false,
+      "cold_freq": 7
     },
     {
       "id": "cc_0071",
@@ -1349,7 +1359,9 @@
       "section": "4.3 文件系统的实现",
       "subsection": "4.3.2 文件存储空间管理",
       "origin_subject": "os",
-      "kp_analysis": "<div class=\"kp-sec\"><b>要点</b>空闲块总数足够不代表存在足够大的连续空闲区（答案 C）</div><div class=\"kp-sec\"><b>考点</b>位示图每位只记录盘块<b>空闲/已分配</b>，便于找相邻空闲块，但不记录该块属于哪个文件、也不记录文件内部块序。答案 C。</div><div class=\"kp-sec\"><b>易错点</b><span class=\"kp-trap\">空闲块总数足够不代表存在足够大的连续空闲区；位示图是空闲空间管理，与连续/链接/索引分配是不同层次。</span></div>"
+      "kp_analysis": "<div class=\"kp-sec\"><b>要点</b>空闲块总数足够不代表存在足够大的连续空闲区（答案 C）</div><div class=\"kp-sec\"><b>考点</b>位示图每位只记录盘块<b>空闲/已分配</b>，便于找相邻空闲块，但不记录该块属于哪个文件、也不记录文件内部块序。答案 C。</div><div class=\"kp-sec\"><b>易错点</b><span class=\"kp-trap\">空闲块总数足够不代表存在足够大的连续空闲区；位示图是空闲空间管理，与连续/链接/索引分配是不同层次。</span></div>",
+      "cold": false,
+      "cold_freq": 5
     },
     {
       "id": "cc_0072",
@@ -1367,7 +1379,9 @@
       "section": "4.2 目录与文件",
       "subsection": "4.2.6 文件的物理结构",
       "origin_subject": "os",
-      "kp_analysis": "<div class=\"kp-sec\"><b>要点</b>FAT 在内存不表示文件数据在内存（答案 B）</div><div class=\"kp-sec\"><b>考点</b>FAT 以<b>物理块号</b>为下标、表项存后继块号；FAT 全在内存时沿链即可定位目标块，无需逐个读入前面的数据块。逻辑块号不能直接当 FAT 下标；FAT 还能用特殊表项标识空闲块。答案 B。</div><div class=\"kp-sec\"><b>易错点</b><span class=\"kp-trap\">FAT 在内存不表示文件数据在内存；表项不是按逻辑块序排列；FAT 兼具空闲空间管理功能，D 说\"不能判断空闲\"是错的。</span></div>"
+      "kp_analysis": "<div class=\"kp-sec\"><b>要点</b>FAT 在内存不表示文件数据在内存（答案 B）</div><div class=\"kp-sec\"><b>考点</b>FAT 以<b>物理块号</b>为下标、表项存后继块号；FAT 全在内存时沿链即可定位目标块，无需逐个读入前面的数据块。逻辑块号不能直接当 FAT 下标；FAT 还能用特殊表项标识空闲块。答案 B。</div><div class=\"kp-sec\"><b>易错点</b><span class=\"kp-trap\">FAT 在内存不表示文件数据在内存；表项不是按逻辑块序排列；FAT 兼具空闲空间管理功能，D 说\"不能判断空闲\"是错的。</span></div>",
+      "cold": true,
+      "cold_freq": 1
     },
     {
       "id": "cc_0073",
@@ -1385,7 +1399,9 @@
       "section": "4.2 目录与文件",
       "subsection": "4.2.2 文件控制块和索引节点",
       "origin_subject": "os",
-      "kp_analysis": "<div class=\"kp-sec\"><b>要点</b>找到目录项不等于属性已在内存（答案 C）</div><div class=\"kp-sec\"><b>考点</b>目录项只留文件名 + 索引节点号后，每盘块可容纳更多目录项 → 按名查找减少读盘；访问权限、数据块地址在索引节点中，若未缓存仍须读盘。答案 C。</div><div class=\"kp-sec\"><b>易错点</b><span class=\"kp-trap\">找到目录项不等于属性已在内存；不能由文件名直接算数据块号；没有目录项就无法按名查找。</span></div>"
+      "kp_analysis": "<div class=\"kp-sec\"><b>要点</b>找到目录项不等于属性已在内存（答案 C）</div><div class=\"kp-sec\"><b>考点</b>目录项只留文件名 + 索引节点号后，每盘块可容纳更多目录项 → 按名查找减少读盘；访问权限、数据块地址在索引节点中，若未缓存仍须读盘。答案 C。</div><div class=\"kp-sec\"><b>易错点</b><span class=\"kp-trap\">找到目录项不等于属性已在内存；不能由文件名直接算数据块号；没有目录项就无法按名查找。</span></div>",
+      "cold": false,
+      "cold_freq": 14
     },
     {
       "id": "cc_0074",
@@ -1403,7 +1419,9 @@
       "section": "4.2 目录与文件",
       "subsection": "4.2.8 文件共享",
       "origin_subject": "os",
-      "kp_analysis": "<div class=\"kp-sec\"><b>要点</b>符号链接不增加目标硬链接计数，也不能阻止回收（答案 C）</div><div class=\"kp-sec\"><b>考点</b>Ⅰ硬链接 = 多个目录项指向同一索引节点，新增不复制数据、链接计数 +1（对）；Ⅱ符号链接是独立文件存路径、不计入硬链接计数，链接数归零即可回收（错）；Ⅲ路径不变不保证始终指向同一索引节点（对）；Ⅳ硬链接共享数据，追加后彼此可见（对）。答案 C。</div><div class=\"kp-sec\"><b>易错点</b><span class=\"kp-trap\">符号链接不增加目标硬链接计数，也不能阻止回收；目标删除后同路径可重建其他文件；题设\"未被进程打开\"排除了延迟回收。</span></div>"
+      "kp_analysis": "<div class=\"kp-sec\"><b>要点</b>符号链接不增加目标硬链接计数，也不能阻止回收（答案 C）</div><div class=\"kp-sec\"><b>考点</b>Ⅰ硬链接 = 多个目录项指向同一索引节点，新增不复制数据、链接计数 +1（对）；Ⅱ符号链接是独立文件存路径、不计入硬链接计数，链接数归零即可回收（错）；Ⅲ路径不变不保证始终指向同一索引节点（对）；Ⅳ硬链接共享数据，追加后彼此可见（对）。答案 C。</div><div class=\"kp-sec\"><b>易错点</b><span class=\"kp-trap\">符号链接不增加目标硬链接计数，也不能阻止回收；目标删除后同路径可重建其他文件；题设\"未被进程打开\"排除了延迟回收。</span></div>",
+      "cold": true,
+      "cold_freq": 1
     },
     {
       "id": "cc_0075",
@@ -1421,7 +1439,9 @@
       "section": "4.2 目录与文件",
       "subsection": "4.2.6 文件的物理结构",
       "origin_subject": "os",
-      "kp_analysis": "<div class=\"kp-sec\"><b>要点</b>索引块也占 270 块配额；二次间接要两级索引块（答案 B）</div><div class=\"kp-sec\"><b>考点</b>每索引块 1024/4=256 项；4 直接 + 一次间接 256 = 260 数据块，加 1 个一次间接索引块共 261 块；余 270−261=9 块，二次间接至少需 2 个索引块 → 7 数据块。合计 267 块 = <b>267KB</b>。答案 B。</div><div class=\"kp-sec\"><b>易错点</b><span class=\"kp-trap\">索引块也占 270 块配额；二次间接要两级索引块；268 个数据块 + 3 个索引块 = 271 &gt; 270，放不下。</span></div>"
+      "kp_analysis": "<div class=\"kp-sec\"><b>要点</b>索引块也占 270 块配额；二次间接要两级索引块（答案 B）</div><div class=\"kp-sec\"><b>考点</b>每索引块 1024/4=256 项；4 直接 + 一次间接 256 = 260 数据块，加 1 个一次间接索引块共 261 块；余 270−261=9 块，二次间接至少需 2 个索引块 → 7 数据块。合计 267 块 = <b>267KB</b>。答案 B。</div><div class=\"kp-sec\"><b>易错点</b><span class=\"kp-trap\">索引块也占 270 块配额；二次间接要两级索引块；268 个数据块 + 3 个索引块 = 271 &gt; 270，放不下。</span></div>",
+      "cold": true,
+      "cold_freq": 1
     },
     {
       "id": "cc_0076",
@@ -1439,7 +1459,9 @@
       "section": "3.2 虚拟内存管理",
       "subsection": "3.2.8 虚拟存储器性能影响因素",
       "origin_subject": "os",
-      "kp_analysis": "<div class=\"kp-sec\"><b>要点</b>数量相同不代表集合相同；工作集是统计概念、驻留集是分配结果（答案 B）</div><div class=\"kp-sec\"><b>考点</b>Ⅰ工作集由时间窗口内访问页面决定，扩大窗口只是统计范围变化 ≠ 分配页框（对）；Ⅱ驻留集页数≥工作集页数不代表包含相同页面，后续访问也可能转向新页（错）；Ⅲ工作集总需求超过可用页框时降低多道度可缓解抖动（对）。答案 B。</div><div class=\"kp-sec\"><b>易错点</b><span class=\"kp-trap\">数量相同不代表集合相同；工作集是统计概念、驻留集是分配结果；抖动根源是页框不足而非算法本身。</span></div>"
+      "kp_analysis": "<div class=\"kp-sec\"><b>要点</b>数量相同不代表集合相同；工作集是统计概念、驻留集是分配结果（答案 B）</div><div class=\"kp-sec\"><b>考点</b>Ⅰ工作集由时间窗口内访问页面决定，扩大窗口只是统计范围变化 ≠ 分配页框（对）；Ⅱ驻留集页数≥工作集页数不代表包含相同页面，后续访问也可能转向新页（错）；Ⅲ工作集总需求超过可用页框时降低多道度可缓解抖动（对）。答案 B。</div><div class=\"kp-sec\"><b>易错点</b><span class=\"kp-trap\">数量相同不代表集合相同；工作集是统计概念、驻留集是分配结果；抖动根源是页框不足而非算法本身。</span></div>",
+      "cold": false,
+      "cold_freq": 3
     },
     {
       "id": "cc_0077",
@@ -1457,7 +1479,9 @@
       "section": "3.2 虚拟内存管理",
       "subsection": "3.2.2 请求分页管理方式",
       "origin_subject": "os",
-      "kp_analysis": "<div class=\"kp-sec\"><b>要点</b>共享不要求虚页号相同；读共享页不需复制（答案 D）</div><div class=\"kp-sec\"><b>考点</b>P 虚页 3 与 Q 虚页 5 映射同一页框 → 同偏移 20H 是同一物理单元，P 写入后 Q 可读到<b>新值</b>，无需复制；Q 页表只读，写该处违反权限；页面已在内存不属缺页。答案 D。</div><div class=\"kp-sec\"><b>易错点</b><span class=\"kp-trap\">共享不要求虚页号相同；读共享页不需复制；权限检查与页面是否在内存是两件事。</span></div>"
+      "kp_analysis": "<div class=\"kp-sec\"><b>要点</b>共享不要求虚页号相同；读共享页不需复制（答案 D）</div><div class=\"kp-sec\"><b>考点</b>P 虚页 3 与 Q 虚页 5 映射同一页框 → 同偏移 20H 是同一物理单元，P 写入后 Q 可读到<b>新值</b>，无需复制；Q 页表只读，写该处违反权限；页面已在内存不属缺页。答案 D。</div><div class=\"kp-sec\"><b>易错点</b><span class=\"kp-trap\">共享不要求虚页号相同；读共享页不需复制；权限检查与页面是否在内存是两件事。</span></div>",
+      "cold": false,
+      "cold_freq": 4
     },
     {
       "id": "cc_0078",
@@ -1475,7 +1499,9 @@
       "section": "3.2 虚拟内存管理",
       "subsection": "3.2.4 页面置换算法",
       "origin_subject": "os",
-      "kp_analysis": "<div class=\"kp-sec\"><b>要点</b>命中不改指针；上轮被清零又未再访问的页仍是 0（答案 A）</div><div class=\"kp-sec\"><b>考点</b>简单 CLOCK 初态 1(0)、2(1)、3(1)，指针指 2。访问 4 缺页：扫 2、3 清 0，换出 <b>1</b>，装 4 置 1，指针回 2；访问 3 命中置 1 不动指针；访问 5 缺页：2 的访问位仍为 0 → 换出 <b>2</b>。答案 A。</div><div class=\"kp-sec\"><b>易错点</b><span class=\"kp-trap\">命中不改指针；上轮被清零又未再访问的页仍是 0；指针停在换出页的下一格。</span></div>"
+      "kp_analysis": "<div class=\"kp-sec\"><b>要点</b>命中不改指针；上轮被清零又未再访问的页仍是 0（答案 A）</div><div class=\"kp-sec\"><b>考点</b>简单 CLOCK 初态 1(0)、2(1)、3(1)，指针指 2。访问 4 缺页：扫 2、3 清 0，换出 <b>1</b>，装 4 置 1，指针回 2；访问 3 命中置 1 不动指针；访问 5 缺页：2 的访问位仍为 0 → 换出 <b>2</b>。答案 A。</div><div class=\"kp-sec\"><b>易错点</b><span class=\"kp-trap\">命中不改指针；上轮被清零又未再访问的页仍是 0；指针停在换出页的下一格。</span></div>",
+      "cold": false,
+      "cold_freq": 8
     },
     {
       "id": "cc_0079",
@@ -1493,7 +1519,9 @@
       "section": "3.2 虚拟内存管理",
       "subsection": "3.2.4 页面置换算法",
       "origin_subject": "os",
-      "kp_analysis": "<div class=\"kp-sec\"><b>要点</b>栈性质只对 LRU 成立，FIFO 有 Belady 异常（答案 A）</div><div class=\"kp-sec\"><b>考点</b>Ⅰ LRU 具<b>栈性质</b>，同一序列从空页框起增加页框不会增缺页（对）；Ⅱ LRU 与 FIFO 优劣依赖具体序列，不能推广（错）；Ⅲ FIFO 命中不改调入次序、LRU 命中要更新使用次序（对）。答案 A。</div><div class=\"kp-sec\"><b>易错点</b><span class=\"kp-trap\">栈性质只对 LRU 成立，FIFO 有 Belady 异常；\"某序列更优\"推不出\"所有序列更优\"。</span></div>"
+      "kp_analysis": "<div class=\"kp-sec\"><b>要点</b>栈性质只对 LRU 成立，FIFO 有 Belady 异常（答案 A）</div><div class=\"kp-sec\"><b>考点</b>Ⅰ LRU 具<b>栈性质</b>，同一序列从空页框起增加页框不会增缺页（对）；Ⅱ LRU 与 FIFO 优劣依赖具体序列，不能推广（错）；Ⅲ FIFO 命中不改调入次序、LRU 命中要更新使用次序（对）。答案 A。</div><div class=\"kp-sec\"><b>易错点</b><span class=\"kp-trap\">栈性质只对 LRU 成立，FIFO 有 Belady 异常；\"某序列更优\"推不出\"所有序列更优\"。</span></div>",
+      "cold": false,
+      "cold_freq": 8
     },
     {
       "id": "cc_0080",
@@ -1511,7 +1539,9 @@
       "section": "3.2 虚拟内存管理",
       "subsection": "3.2.2 请求分页管理方式",
       "origin_subject": "os",
-      "kp_analysis": "<div class=\"kp-sec\"><b>要点</b>TLB 未命中不等于缺页；TLB 只是缓存，不决定页面驻留（答案 C）</div><div class=\"kp-sec\"><b>考点</b>Ⅰ TLB 缓存最终映射及访问控制，命中且合法可直接成物理地址，无需逐级查两级页表（对）；Ⅱ 淘汰 TLB 表项 ≠ 换出数据页（错）；Ⅲ TLB 容量有限，页表和数据页都在内存仍可能 TLB 未命中，此时查页表即可（对）。答案 C。</div><div class=\"kp-sec\"><b>易错点</b><span class=\"kp-trap\">TLB 未命中不等于缺页；TLB 只是缓存，不决定页面驻留；别把\"查页表\"和\"磁盘调入\"混为一谈。</span></div>"
+      "kp_analysis": "<div class=\"kp-sec\"><b>要点</b>TLB 未命中不等于缺页；TLB 只是缓存，不决定页面驻留（答案 C）</div><div class=\"kp-sec\"><b>考点</b>Ⅰ TLB 缓存最终映射及访问控制，命中且合法可直接成物理地址，无需逐级查两级页表（对）；Ⅱ 淘汰 TLB 表项 ≠ 换出数据页（错）；Ⅲ TLB 容量有限，页表和数据页都在内存仍可能 TLB 未命中，此时查页表即可（对）。答案 C。</div><div class=\"kp-sec\"><b>易错点</b><span class=\"kp-trap\">TLB 未命中不等于缺页；TLB 只是缓存，不决定页面驻留；别把\"查页表\"和\"磁盘调入\"混为一谈。</span></div>",
+      "cold": false,
+      "cold_freq": 4
     },
     {
       "id": "cc_0081",
@@ -1529,7 +1559,9 @@
       "section": "3.1 内存管理概念",
       "subsection": "3.1.3 基本分页存储管理",
       "origin_subject": "os",
-      "kp_analysis": "<div class=\"kp-sec\"><b>要点</b>跨 4MB 边界要多算一张二级页表（答案 B）</div><div class=\"kp-sec\"><b>考点</b>一二级页表占一个 4KB 页框、每项 4B → 1024 项映射 4MB。区间 003FF000~00401FFF 跨 00400000 → 页目录 0、1 两张；7FFFF000~80000FFF 跨 80000000 → 目录 511、512 两张。4 张二级 + 1 张一级 = 5×4KB=<b>20KB</b>。答案 B。</div><div class=\"kp-sec\"><b>易错点</b><span class=\"kp-trap\">跨 4MB 边界要多算一张二级页表；一级页表始终占 1 页；统计页表空间不含数据页。</span></div>"
+      "kp_analysis": "<div class=\"kp-sec\"><b>要点</b>跨 4MB 边界要多算一张二级页表（答案 B）</div><div class=\"kp-sec\"><b>考点</b>一二级页表占一个 4KB 页框、每项 4B → 1024 项映射 4MB。区间 003FF000~00401FFF 跨 00400000 → 页目录 0、1 两张；7FFFF000~80000FFF 跨 80000000 → 目录 511、512 两张。4 张二级 + 1 张一级 = 5×4KB=<b>20KB</b>。答案 B。</div><div class=\"kp-sec\"><b>易错点</b><span class=\"kp-trap\">跨 4MB 边界要多算一张二级页表；一级页表始终占 1 页；统计页表空间不含数据页。</span></div>",
+      "cold": false,
+      "cold_freq": 5
     },
     {
       "id": "cc_0082",
@@ -1547,7 +1579,9 @@
       "section": "2.5 死锁",
       "subsection": "2.5.2 死锁预防",
       "origin_subject": "os",
-      "kp_analysis": "<div class=\"kp-sec\"><b>要点</b>该策略仍允许互斥、请求并保持、不可剥夺（答案 C）</div><div class=\"kp-sec\"><b>考点</b>资源有序分配：申请编号必须大于已持有的最大编号 → 等待关系中资源编号严格递增，不可能首尾相接成环 → 破坏<b>循环等待</b>。答案 C。</div><div class=\"kp-sec\"><b>易错点</b><span class=\"kp-trap\">该策略仍允许互斥、请求并保持、不可剥夺；别选\"请求并保持\"——进程依然可以持有资源再申请。</span></div>"
+      "kp_analysis": "<div class=\"kp-sec\"><b>要点</b>该策略仍允许互斥、请求并保持、不可剥夺（答案 C）</div><div class=\"kp-sec\"><b>考点</b>资源有序分配：申请编号必须大于已持有的最大编号 → 等待关系中资源编号严格递增，不可能首尾相接成环 → 破坏<b>循环等待</b>。答案 C。</div><div class=\"kp-sec\"><b>易错点</b><span class=\"kp-trap\">该策略仍允许互斥、请求并保持、不可剥夺；别选\"请求并保持\"——进程依然可以持有资源再申请。</span></div>",
+      "cold": true,
+      "cold_freq": 0
     },
     {
       "id": "cc_0083",
@@ -1565,7 +1599,9 @@
       "section": "2.5 死锁",
       "subsection": "2.5.3 死锁避免",
       "origin_subject": "os",
-      "kp_analysis": "<div class=\"kp-sec\"><b>要点</b>只看\"申请≤可用且≤尚需\"；必须找得到安全序列（答案 D）</div><div class=\"kp-sec\"><b>考点</b>银行家算法须试分配后做<b>安全性检查</b>：P3 申请(1,0)后 avail=(0,1)，P3 尚需(0,1)可完成并释放(2,1) → avail=(2,2)，P1、P2 依次完成，安全。其余三项试分配后没有任何进程能首先完成。答案 D。</div><div class=\"kp-sec\"><b>易错点</b><span class=\"kp-trap\">不能只看\"申请≤可用且≤尚需\"；必须找得到安全序列；试分配后可用量与被占资源要同步更新。</span></div>"
+      "kp_analysis": "<div class=\"kp-sec\"><b>要点</b>只看\"申请≤可用且≤尚需\"；必须找得到安全序列（答案 D）</div><div class=\"kp-sec\"><b>考点</b>银行家算法须试分配后做<b>安全性检查</b>：P3 申请(1,0)后 avail=(0,1)，P3 尚需(0,1)可完成并释放(2,1) → avail=(2,2)，P1、P2 依次完成，安全。其余三项试分配后没有任何进程能首先完成。答案 D。</div><div class=\"kp-sec\"><b>易错点</b><span class=\"kp-trap\">不能只看\"申请≤可用且≤尚需\"；必须找得到安全序列；试分配后可用量与被占资源要同步更新。</span></div>",
+      "cold": false,
+      "cold_freq": 7
     },
     {
       "id": "cc_0084",
@@ -1583,7 +1619,9 @@
       "section": "2.5 死锁",
       "subsection": "2.5.3 死锁避免",
       "origin_subject": "os",
-      "kp_analysis": "<div class=\"kp-sec\"><b>要点</b>银行家不是\"可用够就批\"；要靠别人先完成释放资源（答案 C）</div><div class=\"kp-sec\"><b>考点</b>已分 2+2+3=7，可用 3，剩余需求 P5、Q2、R3。批准 P 1 个后可用 2 → Q 完成释放 2 → avail=4 → P 完成释放 3 → avail=7 → R 完成，安全序列 Q,P,R；批准 2 或 3 后可用仅 1/0，无人能完成。最大 <b>1</b>。答案 C。</div><div class=\"kp-sec\"><b>易错点</b><span class=\"kp-trap\">银行家不是\"可用够就批\"；要靠别人先完成释放资源；P 拿到 1 个后自己仍需 4 个，不能靠自己解锁。</span></div>"
+      "kp_analysis": "<div class=\"kp-sec\"><b>要点</b>银行家不是\"可用够就批\"；要靠别人先完成释放资源（答案 C）</div><div class=\"kp-sec\"><b>考点</b>已分 2+2+3=7，可用 3，剩余需求 P5、Q2、R3。批准 P 1 个后可用 2 → Q 完成释放 2 → avail=4 → P 完成释放 3 → avail=7 → R 完成，安全序列 Q,P,R；批准 2 或 3 后可用仅 1/0，无人能完成。最大 <b>1</b>。答案 C。</div><div class=\"kp-sec\"><b>易错点</b><span class=\"kp-trap\">银行家不是\"可用够就批\"；要靠别人先完成释放资源；P 拿到 1 个后自己仍需 4 个，不能靠自己解锁。</span></div>",
+      "cold": false,
+      "cold_freq": 7
     },
     {
       "id": "cc_0085",
@@ -1601,7 +1639,9 @@
       "section": "2.3 同步与互斥",
       "subsection": "2.3.6 管程",
       "origin_subject": "os",
-      "kp_analysis": "<div class=\"kp-sec\"><b>要点</b>条件变量不是整型信号量（不做减 1 判定）（答案 C）</div><div class=\"kp-sec\"><b>考点</b>管程条件变量 wait：进程进入该条件变量的等待队列并<b>释放管程占用</b>，这样其他进程才能进入管程放入产品、改变等待条件。答案 C。</div><div class=\"kp-sec\"><b>易错点</b><span class=\"kp-trap\">条件变量不是整型信号量（不做减 1 判定）；wait 不会自己往缓冲区放数据；阻塞后仍独占管程会造成死锁。</span></div>"
+      "kp_analysis": "<div class=\"kp-sec\"><b>要点</b>条件变量不是整型信号量（不做减 1 判定）（答案 C）</div><div class=\"kp-sec\"><b>考点</b>管程条件变量 wait：进程进入该条件变量的等待队列并<b>释放管程占用</b>，这样其他进程才能进入管程放入产品、改变等待条件。答案 C。</div><div class=\"kp-sec\"><b>易错点</b><span class=\"kp-trap\">条件变量不是整型信号量（不做减 1 判定）；wait 不会自己往缓冲区放数据；阻塞后仍独占管程会造成死锁。</span></div>",
+      "cold": false,
+      "cold_freq": 2
     },
     {
       "id": "cc_0086",
@@ -1619,7 +1659,9 @@
       "section": "2.5 死锁",
       "subsection": "2.5.1 死锁的概念",
       "origin_subject": "os",
-      "kp_analysis": "<div class=\"kp-sec\"><b>要点</b>达最大需求的进程不会再申请设备（答案 B）</div><div class=\"kp-sec\"><b>考点</b>6 台设备、有空闲立即分配、三进程均阻塞 → 6 台<b>全部分配</b>；且各自已占 &lt; 最大需求（否则不会再申请）。A 只占 5 台有空闲矛盾；C 中 P=3、D 中 R=3 已达最大。B 占 2+3+1=6 且都未达最大。答案 B。</div><div class=\"kp-sec\"><b>易错点</b><span class=\"kp-trap\">达最大需求的进程不会再申请设备；阻塞意味着无空闲；总量必须恰好等于 6。</span></div>"
+      "kp_analysis": "<div class=\"kp-sec\"><b>要点</b>达最大需求的进程不会再申请设备（答案 B）</div><div class=\"kp-sec\"><b>考点</b>6 台设备、有空闲立即分配、三进程均阻塞 → 6 台<b>全部分配</b>；且各自已占 &lt; 最大需求（否则不会再申请）。A 只占 5 台有空闲矛盾；C 中 P=3、D 中 R=3 已达最大。B 占 2+3+1=6 且都未达最大。答案 B。</div><div class=\"kp-sec\"><b>易错点</b><span class=\"kp-trap\">达最大需求的进程不会再申请设备；阻塞意味着无空闲；总量必须恰好等于 6。</span></div>",
+      "cold": true,
+      "cold_freq": 0
     },
     {
       "id": "cc_0087",
@@ -1637,7 +1679,9 @@
       "section": "2.3 同步与互斥",
       "subsection": "2.3.5 经典同步问题",
       "origin_subject": "os",
-      "kp_analysis": "<div class=\"kp-sec\"><b>要点</b>许可证被两个消费者分占是死锁根源（答案 C）</div><div class=\"kp-sec\"><b>考点</b>批量取产品的同步陷阱：两次 P(full) 不是原子的，两个消费者可各取一个许可后互相等第二个而死锁（Ⅰ对）；把 P(mutex) 提前会持锁等 full、生产者进不来（Ⅱ错）；另设消费者互斥量使\"两次 P(full)+取走\"原子化，生产者不申请它（Ⅲ对）。答案 C。</div><div class=\"kp-sec\"><b>易错点</b><span class=\"kp-trap\">许可证被两个消费者分占是死锁根源；持 mutex 等待比原方案更糟；新增互斥量若生产者也申请就同样死锁。</span></div>"
+      "kp_analysis": "<div class=\"kp-sec\"><b>要点</b>许可证被两个消费者分占是死锁根源（答案 C）</div><div class=\"kp-sec\"><b>考点</b>批量取产品的同步陷阱：两次 P(full) 不是原子的，两个消费者可各取一个许可后互相等第二个而死锁（Ⅰ对）；把 P(mutex) 提前会持锁等 full、生产者进不来（Ⅱ错）；另设消费者互斥量使\"两次 P(full)+取走\"原子化，生产者不申请它（Ⅲ对）。答案 C。</div><div class=\"kp-sec\"><b>易错点</b><span class=\"kp-trap\">许可证被两个消费者分占是死锁根源；持 mutex 等待比原方案更糟；新增互斥量若生产者也申请就同样死锁。</span></div>",
+      "cold": true,
+      "cold_freq": 0
     },
     {
       "id": "cc_0088",
@@ -1655,7 +1699,9 @@
       "section": "2.2 CPU调度",
       "subsection": "2.2.3 调度的目标",
       "origin_subject": "os",
-      "kp_analysis": "<div class=\"kp-sec\"><b>要点</b>动态优先级 ≠ 抢占式；阻塞态须先等事件发生进入就绪态（答案 B）</div><div class=\"kp-sec\"><b>考点</b>Ⅰ老化（aging）逐步提高久等进程优先级，缓解饥饿（对）；Ⅱ优先级动态变化与抢占与否是<b>两个独立维度</b>，非抢占式也能调整就绪队列优先级（错）；Ⅲ阻塞进程不具备运行条件，优先级再高也不能仅凭优先级获 CPU（对）。答案 B。</div><div class=\"kp-sec\"><b>易错点</b><span class=\"kp-trap\">动态优先级 ≠ 抢占式；阻塞态须先等事件发生进入就绪态；别把\"优先级高\"当成万能通行证。</span></div>"
+      "kp_analysis": "<div class=\"kp-sec\"><b>要点</b>动态优先级 ≠ 抢占式；阻塞态须先等事件发生进入就绪态（答案 B）</div><div class=\"kp-sec\"><b>考点</b>Ⅰ老化（aging）逐步提高久等进程优先级，缓解饥饿（对）；Ⅱ优先级动态变化与抢占与否是<b>两个独立维度</b>，非抢占式也能调整就绪队列优先级（错）；Ⅲ阻塞进程不具备运行条件，优先级再高也不能仅凭优先级获 CPU（对）。答案 B。</div><div class=\"kp-sec\"><b>易错点</b><span class=\"kp-trap\">动态优先级 ≠ 抢占式；阻塞态须先等事件发生进入就绪态；别把\"优先级高\"当成万能通行证。</span></div>",
+      "cold": true,
+      "cold_freq": 0
     },
     {
       "id": "cc_0089",
@@ -1673,7 +1719,9 @@
       "section": "2.2 CPU调度",
       "subsection": "2.2.5 CPU调度算法",
       "origin_subject": "os",
-      "kp_analysis": "<div class=\"kp-sec\"><b>要点</b>非抢占式也要在每个调度点重新计算（答案 D）</div><div class=\"kp-sec\"><b>考点</b>HRRN 响应比 =(等待+服务)/服务：12ms 时 P1=18/6=3、P2=8/2=4、P3=5/1=5 → 先 P3；13ms 重算 P1=19/6、P2=9/2 → P2，最后 P1。顺序 <b>P3、P2、P1</b>。答案 D。</div><div class=\"kp-sec\"><b>易错点</b><span class=\"kp-trap\">非抢占式也要在每个调度点重新计算；别用一次计算定全程；等待时间从到达时刻算到当前调度时刻。</span></div>"
+      "kp_analysis": "<div class=\"kp-sec\"><b>要点</b>非抢占式也要在每个调度点重新计算（答案 D）</div><div class=\"kp-sec\"><b>考点</b>HRRN 响应比 =(等待+服务)/服务：12ms 时 P1=18/6=3、P2=8/2=4、P3=5/1=5 → 先 P3；13ms 重算 P1=19/6、P2=9/2 → P2，最后 P1。顺序 <b>P3、P2、P1</b>。答案 D。</div><div class=\"kp-sec\"><b>易错点</b><span class=\"kp-trap\">非抢占式也要在每个调度点重新计算；别用一次计算定全程；等待时间从到达时刻算到当前调度时刻。</span></div>",
+      "cold": false,
+      "cold_freq": 15
     },
     {
       "id": "cc_0090",
@@ -1691,7 +1739,9 @@
       "section": "2.2 CPU调度",
       "subsection": "2.2.5 CPU调度算法",
       "origin_subject": "os",
-      "kp_analysis": "<div class=\"kp-sec\"><b>要点</b>同时到达的入队先后会改变结果（题目已明确）（答案 C）</div><div class=\"kp-sec\"><b>考点</b>RR 时间片 4ms，同时事件先新进程入队再把当前进程入队 → 就绪队列 P2、P3、P1；执行 P1(0–4)→P2(4–8)→P3(8–10)→P1(10–14)→P2(14–15)→P1(15–16)；等待时间 7、9、4ms，平均 <b>20/3 ms</b>。答案 C。</div><div class=\"kp-sec\"><b>易错点</b><span class=\"kp-trap\">同时到达的入队先后会改变结果（题目已明确）；等待 = 完成时刻 − 到达时刻 − CPU 时间；最后一次 P1 只跑 1ms。</span></div>"
+      "kp_analysis": "<div class=\"kp-sec\"><b>要点</b>同时到达的入队先后会改变结果（题目已明确）（答案 C）</div><div class=\"kp-sec\"><b>考点</b>RR 时间片 4ms，同时事件先新进程入队再把当前进程入队 → 就绪队列 P2、P3、P1；执行 P1(0–4)→P2(4–8)→P3(8–10)→P1(10–14)→P2(14–15)→P1(15–16)；等待时间 7、9、4ms，平均 <b>20/3 ms</b>。答案 C。</div><div class=\"kp-sec\"><b>易错点</b><span class=\"kp-trap\">同时到达的入队先后会改变结果（题目已明确）；等待 = 完成时刻 − 到达时刻 − CPU 时间；最后一次 P1 只跑 1ms。</span></div>",
+      "cold": false,
+      "cold_freq": 15
     },
     {
       "id": "cc_0091",
@@ -1709,7 +1759,9 @@
       "section": "2.1 进程与线程简介",
       "subsection": "2.1.7 线程和多线程模型",
       "origin_subject": "os",
-      "kp_analysis": "<div class=\"kp-sec\"><b>要点</b>多对一才不能跨 CPU 并行（答案 A）</div><div class=\"kp-sec\"><b>考点</b>多对多模型：多个用户级线程由多个内核级线程承载，可在不同 CPU 上并行，且同进程线程仍<b>共享地址空间</b>；实际并行度受 CPU 数与内核线程数限制；一个内核线程阻塞不牵连其他内核线程。答案 A。</div><div class=\"kp-sec\"><b>易错点</b><span class=\"kp-trap\">多对一才不能跨 CPU 并行；用户级线程不拥有独立地址空间；增加用户线程数不等于增加内核线程数。</span></div>"
+      "kp_analysis": "<div class=\"kp-sec\"><b>要点</b>多对一才不能跨 CPU 并行（答案 A）</div><div class=\"kp-sec\"><b>考点</b>多对多模型：多个用户级线程由多个内核级线程承载，可在不同 CPU 上并行，且同进程线程仍<b>共享地址空间</b>；实际并行度受 CPU 数与内核线程数限制；一个内核线程阻塞不牵连其他内核线程。答案 A。</div><div class=\"kp-sec\"><b>易错点</b><span class=\"kp-trap\">多对一才不能跨 CPU 并行；用户级线程不拥有独立地址空间；增加用户线程数不等于增加内核线程数。</span></div>",
+      "cold": false,
+      "cold_freq": 4
     },
     {
       "id": "cc_0092",
@@ -1727,7 +1779,9 @@
       "section": "1.3 操作系统的运行环境",
       "subsection": "1.3.3 中断和异常的概念",
       "origin_subject": "os",
-      "kp_analysis": "<div class=\"kp-sec\"><b>要点</b>一律返回下一条：缺页时访存指令尚未完成必须重做（答案 D）</div><div class=\"kp-sec\"><b>考点</b>故障类异常（缺页）处理完返回<b>原指令地址</b>重执行 → 1000H；自陷类（系统调用陷入指令）完成后从<b>下一条</b>继续 → 1004H+4B=1008H。答案 D。</div><div class=\"kp-sec\"><b>易错点</b><span class=\"kp-trap\">别一律返回下一条：缺页时访存指令尚未完成必须重做；系统调用是主动陷入不需要重做。</span></div>"
+      "kp_analysis": "<div class=\"kp-sec\"><b>要点</b>一律返回下一条：缺页时访存指令尚未完成必须重做（答案 D）</div><div class=\"kp-sec\"><b>考点</b>故障类异常（缺页）处理完返回<b>原指令地址</b>重执行 → 1000H；自陷类（系统调用陷入指令）完成后从<b>下一条</b>继续 → 1004H+4B=1008H。答案 D。</div><div class=\"kp-sec\"><b>易错点</b><span class=\"kp-trap\">别一律返回下一条：缺页时访存指令尚未完成必须重做；系统调用是主动陷入不需要重做。</span></div>",
+      "cold": false,
+      "cold_freq": 5
     },
     {
       "id": "cc_0093",
@@ -1745,7 +1799,9 @@
       "section": "1.3 操作系统的运行环境",
       "subsection": "1.3.4 系统调用",
       "origin_subject": "os",
-      "kp_analysis": "<div class=\"kp-sec\"><b>要点</b>不阻塞不等于不进内核；进内核也不必先切走别的进程（答案 B）</div><div class=\"kp-sec\"><b>考点</b>库函数可在用户态完成，第一次查用户缓冲区命中<b>不陷入</b>；第二次执行 read 需陷入内核，但数据已在内核缓冲区不阻塞，内核完成服务后直接返回该进程，<b>进内核 ≠ 进程切换</b>。答案 B。</div><div class=\"kp-sec\"><b>易错点</b><span class=\"kp-trap\">不阻塞不等于不进内核；进内核也不必先切走别的进程；库函数与系统调用是两个层次。</span></div>"
+      "kp_analysis": "<div class=\"kp-sec\"><b>要点</b>不阻塞不等于不进内核；进内核也不必先切走别的进程（答案 B）</div><div class=\"kp-sec\"><b>考点</b>库函数可在用户态完成，第一次查用户缓冲区命中<b>不陷入</b>；第二次执行 read 需陷入内核，但数据已在内核缓冲区不阻塞，内核完成服务后直接返回该进程，<b>进内核 ≠ 进程切换</b>。答案 B。</div><div class=\"kp-sec\"><b>易错点</b><span class=\"kp-trap\">不阻塞不等于不进内核；进内核也不必先切走别的进程；库函数与系统调用是两个层次。</span></div>",
+      "cold": false,
+      "cold_freq": 5
     },
     {
       "id": "cc_0094",
@@ -2611,7 +2667,9 @@
       "section": "5.2 设备独立性软件",
       "subsection": "5.2.3 设备分配与回收",
       "origin_subject": "os",
-      "kp_analysis": "<div class=\"kp-sec\"><b>要点</b>A 把两者说反；安全分配不要求所有进程一起等（答案 B）</div><div class=\"kp-sec\"><b>考点</b><b>安全分配</b>：进程发出 I/O 请求后等待完成、期间不再申请设备，其他进程仍可运行；<b>不安全分配</b>：发出 I/O 后继续执行并可再申请设备，提高并行度但可能形成循环等待，需防范死锁。答案 B。</div><div class=\"kp-sec\"><b>易错点</b><span class=\"kp-trap\">A 把两者说反；安全分配不要求所有进程一起等；不安全只是\"不能保证无死锁\"，不是两进程必死锁。</span></div>"
+      "kp_analysis": "<div class=\"kp-sec\"><b>要点</b>A 把两者说反；安全分配不要求所有进程一起等（答案 B）</div><div class=\"kp-sec\"><b>考点</b><b>安全分配</b>：进程发出 I/O 请求后等待完成、期间不再申请设备，其他进程仍可运行；<b>不安全分配</b>：发出 I/O 后继续执行并可再申请设备，提高并行度但可能形成循环等待，需防范死锁。答案 B。</div><div class=\"kp-sec\"><b>易错点</b><span class=\"kp-trap\">A 把两者说反；安全分配不要求所有进程一起等；不安全只是\"不能保证无死锁\"，不是两进程必死锁。</span></div>",
+      "cold": true,
+      "cold_freq": 1
     },
     {
       "id": "cc_0139",
@@ -2629,7 +2687,9 @@
       "section": "5.2 设备独立性软件",
       "subsection": "5.2.2 高速缓存与缓冲区",
       "origin_subject": "os",
-      "kp_analysis": "<div class=\"kp-sec\"><b>要点</b>把\"输入队列\"当永久身份；取完输入数据的缓冲区里并没有待输出数据（答案 D）</div><div class=\"kp-sec\"><b>考点</b>缓冲池队列反映<b>当前状态</b>而非永久分类：缓冲区归还空缓冲队列后可再分配作输入或输出；输入数据取走后应归还空队列，不能直接当待输出缓冲区；同一缓冲区不能同时挂两个队列。答案 D。</div><div class=\"kp-sec\"><b>易错点</b><span class=\"kp-trap\">别把\"输入队列\"当永久身份；取完输入数据的缓冲区里并没有待输出数据；同时挂两队列会相互覆盖。</span></div>"
+      "kp_analysis": "<div class=\"kp-sec\"><b>要点</b>把\"输入队列\"当永久身份；取完输入数据的缓冲区里并没有待输出数据（答案 D）</div><div class=\"kp-sec\"><b>考点</b>缓冲池队列反映<b>当前状态</b>而非永久分类：缓冲区归还空缓冲队列后可再分配作输入或输出；输入数据取走后应归还空队列，不能直接当待输出缓冲区；同一缓冲区不能同时挂两个队列。答案 D。</div><div class=\"kp-sec\"><b>易错点</b><span class=\"kp-trap\">别把\"输入队列\"当永久身份；取完输入数据的缓冲区里并没有待输出数据；同时挂两队列会相互覆盖。</span></div>",
+      "cold": true,
+      "cold_freq": 1
     },
     {
       "id": "cc_0140",
@@ -2647,7 +2707,9 @@
       "section": "2.1 进程与线程简介",
       "subsection": "2.1.6 进程的通信",
       "origin_subject": "os",
-      "kp_analysis": "<div class=\"kp-sec\"><b>要点</b>屏蔽不会让进程阻塞；内核不强制在本次返回前处理（答案 C）</div><div class=\"kp-sec\"><b>考点</b>屏蔽信号 = 暂缓递送，<b>不是丢弃</b>：s 到达后内核记待处理；从内核返回用户态时只有未屏蔽的待处理信号才递送；题设 s 仍屏蔽且系统调用不阻塞 → P 返回用户态继续执行，s 保持待处理。答案 C。</div><div class=\"kp-sec\"><b>易错点</b><span class=\"kp-trap\">屏蔽不会让进程阻塞；内核不强制在本次返回前处理；内核已记录不需重新发送。</span></div>"
+      "kp_analysis": "<div class=\"kp-sec\"><b>要点</b>屏蔽不会让进程阻塞；内核不强制在本次返回前处理（答案 C）</div><div class=\"kp-sec\"><b>考点</b>屏蔽信号 = 暂缓递送，<b>不是丢弃</b>：s 到达后内核记待处理；从内核返回用户态时只有未屏蔽的待处理信号才递送；题设 s 仍屏蔽且系统调用不阻塞 → P 返回用户态继续执行，s 保持待处理。答案 C。</div><div class=\"kp-sec\"><b>易错点</b><span class=\"kp-trap\">屏蔽不会让进程阻塞；内核不强制在本次返回前处理；内核已记录不需重新发送。</span></div>",
+      "cold": true,
+      "cold_freq": 1
     },
     {
       "id": "cc_0141",
@@ -2665,7 +2727,9 @@
       "section": "2.1 进程与线程简介",
       "subsection": "2.1.6 进程的通信",
       "origin_subject": "os",
-      "kp_analysis": "<div class=\"kp-sec\"><b>要点</b>直接传递必须指定接收进程，无法解耦接收者更换（答案 B）</div><div class=\"kp-sec\"><b>考点</b><b>间接消息传递</b>以信箱为通信对象，发送方指定信箱而非接收进程；接替服务的进程只要能访问同一信箱即可收消息，发送方无须改填进程标识。答案 B。</div><div class=\"kp-sec\"><b>易错点</b><span class=\"kp-trap\">直接传递必须指定接收进程，无法解耦接收者更换；开放私有地址空间不是消息传递机制。</span></div>"
+      "kp_analysis": "<div class=\"kp-sec\"><b>要点</b>直接传递必须指定接收进程，无法解耦接收者更换（答案 B）</div><div class=\"kp-sec\"><b>考点</b><b>间接消息传递</b>以信箱为通信对象，发送方指定信箱而非接收进程；接替服务的进程只要能访问同一信箱即可收消息，发送方无须改填进程标识。答案 B。</div><div class=\"kp-sec\"><b>易错点</b><span class=\"kp-trap\">直接传递必须指定接收进程，无法解耦接收者更换；开放私有地址空间不是消息传递机制。</span></div>",
+      "cold": true,
+      "cold_freq": 1
     },
     {
       "id": "cc_0142",
@@ -2683,7 +2747,9 @@
       "section": "4.3 文件系统的实现",
       "subsection": "4.3.2 文件存储空间管理",
       "origin_subject": "os",
-      "kp_analysis": "<div class=\"kp-sec\"><b>要点</b>承载索引信息的块不是永久保留（答案 B）</div><div class=\"kp-sec\"><b>考点</b>成组链接法：下一组空闲块号保存在当前组的某个<b>空闲块</b>中，该块本身仍可分配；分配到它时必须先把下一组信息读入内存再交给文件使用，否则丢失后续管理信息。答案 B。</div><div class=\"kp-sec\"><b>易错点</b><span class=\"kp-trap\">承载索引信息的块不是永久保留；不需把所有组号常驻内存；块号表示空闲而非已占用。</span></div>"
+      "kp_analysis": "<div class=\"kp-sec\"><b>要点</b>承载索引信息的块不是永久保留（答案 B）</div><div class=\"kp-sec\"><b>考点</b>成组链接法：下一组空闲块号保存在当前组的某个<b>空闲块</b>中，该块本身仍可分配；分配到它时必须先把下一组信息读入内存再交给文件使用，否则丢失后续管理信息。答案 B。</div><div class=\"kp-sec\"><b>易错点</b><span class=\"kp-trap\">承载索引信息的块不是永久保留；不需把所有组号常驻内存；块号表示空闲而非已占用。</span></div>",
+      "cold": false,
+      "cold_freq": 5
     },
     {
       "id": "cc_0143",
@@ -2701,7 +2767,9 @@
       "section": "5.3 磁盘和固态硬盘",
       "subsection": "5.3.2 磁盘的管理",
       "origin_subject": "os",
-      "kp_analysis": "<div class=\"kp-sec\"><b>要点</b>改空闲标志不能修复物理损坏；启用备用不代表不再有新坏块（答案 D）</div><div class=\"kp-sec\"><b>考点</b>备用扇区：控制器把坏扇区的访问<b>重定位</b>到预留备用扇区，并未恢复原坏扇区的物理能力，原坏块仍应避免使用；使用中仍会产生新坏块，坏块表要持续维护。答案 D。</div><div class=\"kp-sec\"><b>易错点</b><span class=\"kp-trap\">改空闲标志不能修复物理损坏；启用备用不代表不再有新坏块；备用扇区是预留的，不需故障后删文件临时获得。</span></div>"
+      "kp_analysis": "<div class=\"kp-sec\"><b>要点</b>改空闲标志不能修复物理损坏；启用备用不代表不再有新坏块（答案 D）</div><div class=\"kp-sec\"><b>考点</b>备用扇区：控制器把坏扇区的访问<b>重定位</b>到预留备用扇区，并未恢复原坏扇区的物理能力，原坏块仍应避免使用；使用中仍会产生新坏块，坏块表要持续维护。答案 D。</div><div class=\"kp-sec\"><b>易错点</b><span class=\"kp-trap\">改空闲标志不能修复物理损坏；启用备用不代表不再有新坏块；备用扇区是预留的，不需故障后删文件临时获得。</span></div>",
+      "cold": true,
+      "cold_freq": 1
     },
     {
       "id": "cc_0144",
@@ -2719,7 +2787,9 @@
       "section": "2.2 CPU调度",
       "subsection": "2.2.1 调度的概念",
       "origin_subject": "os",
-      "kp_analysis": "<div class=\"kp-sec\"><b>要点</b>就绪挂起不能直接上 CPU；换出 ≠ 撤销（答案 C）</div><div class=\"kp-sec\"><b>考点</b>就绪挂起 = 等待事件已满足但进程仍在<b>外存</b>，须由中级调度换入内存进就绪队列后才能参加 CPU 调度；换出是挂起不是撤销，PCB 保留；阻塞挂起事件发生后转为就绪挂起，不自动换入。答案 C。</div><div class=\"kp-sec\"><b>易错点</b><span class=\"kp-trap\">就绪挂起不能直接上 CPU；换出 ≠ 撤销；事件发生不等于解除挂起。</span></div>"
+      "kp_analysis": "<div class=\"kp-sec\"><b>要点</b>就绪挂起不能直接上 CPU；换出 ≠ 撤销（答案 C）</div><div class=\"kp-sec\"><b>考点</b>就绪挂起 = 等待事件已满足但进程仍在<b>外存</b>，须由中级调度换入内存进就绪队列后才能参加 CPU 调度；换出是挂起不是撤销，PCB 保留；阻塞挂起事件发生后转为就绪挂起，不自动换入。答案 C。</div><div class=\"kp-sec\"><b>易错点</b><span class=\"kp-trap\">就绪挂起不能直接上 CPU；换出 ≠ 撤销；事件发生不等于解除挂起。</span></div>",
+      "cold": true,
+      "cold_freq": 0
     },
     {
       "id": "cc_0145",
@@ -2737,7 +2807,9 @@
       "section": "2.2 CPU调度",
       "subsection": "2.2.6 多处理机调度",
       "origin_subject": "os",
-      "kp_analysis": "<div class=\"kp-sec\"><b>要点</b>软亲和不是强制绑定；主动取走是拉迁移、主动推出才是推迁移（答案 B）</div><div class=\"kp-sec\"><b>考点</b>P 只允许 CPU0 运行 = <b>硬亲和性</b>，CPU1 不能选；Q 对 CPU0 是<b>软亲和性</b>，尽量保留但负载平衡时可迁移；空闲 CPU1 主动从别处取走进程 = <b>拉迁移</b>。答案 B。</div><div class=\"kp-sec\"><b>易错点</b><span class=\"kp-trap\">软亲和不是强制绑定；主动取走是拉迁移、主动推出才是推迁移；硬亲和进程不能被偷走。</span></div>"
+      "kp_analysis": "<div class=\"kp-sec\"><b>要点</b>软亲和不是强制绑定；主动取走是拉迁移、主动推出才是推迁移（答案 B）</div><div class=\"kp-sec\"><b>考点</b>P 只允许 CPU0 运行 = <b>硬亲和性</b>，CPU1 不能选；Q 对 CPU0 是<b>软亲和性</b>，尽量保留但负载平衡时可迁移；空闲 CPU1 主动从别处取走进程 = <b>拉迁移</b>。答案 B。</div><div class=\"kp-sec\"><b>易错点</b><span class=\"kp-trap\">软亲和不是强制绑定；主动取走是拉迁移、主动推出才是推迁移；硬亲和进程不能被偷走。</span></div>",
+      "cold": true,
+      "cold_freq": 1
     },
     {
       "id": "cc_0146",
@@ -2755,7 +2827,9 @@
       "section": "3.1 内存管理概念",
       "subsection": "3.1.1 内存管理的基本原理和要求",
       "origin_subject": "os",
-      "kp_analysis": "<div class=\"kp-sec\"><b>要点</b>静态链接在运行前完成、装入时动态链接在装入阶段完成，都不能按本次调用情况决定（答案 C）</div><div class=\"kp-sec\"><b>考点</b><b>运行时动态链接</b>把模块的装入和链接推迟到实际调用该模块时，本次未调用的模块不装入不链接。答案 C。</div><div class=\"kp-sec\"><b>易错点</b><span class=\"kp-trap\">静态链接在运行前完成、装入时动态链接在装入阶段完成，都不能按本次调用情况决定；绝对装入只解决地址不解决链接。</span></div>"
+      "kp_analysis": "<div class=\"kp-sec\"><b>要点</b>静态链接在运行前完成、装入时动态链接在装入阶段完成，都不能按本次调用情况决定（答案 C）</div><div class=\"kp-sec\"><b>考点</b><b>运行时动态链接</b>把模块的装入和链接推迟到实际调用该模块时，本次未调用的模块不装入不链接。答案 C。</div><div class=\"kp-sec\"><b>易错点</b><span class=\"kp-trap\">静态链接在运行前完成、装入时动态链接在装入阶段完成，都不能按本次调用情况决定；绝对装入只解决地址不解决链接。</span></div>",
+      "cold": false,
+      "cold_freq": 2
     },
     {
       "id": "cc_0147",
@@ -2773,7 +2847,9 @@
       "section": "2.5 死锁",
       "subsection": "2.5.4 死锁检测与解除",
       "origin_subject": "os",
-      "kp_analysis": "<div class=\"kp-sec\"><b>要点</b>这里用当前请求量而非最大需求量（后者是银行家算法）（答案 B）</div><div class=\"kp-sec\"><b>考点</b>死锁检测：已分配总量 (3,2) 恰等于系统资源 → avail=(0,0)；P0、P3 请求 (0,0) 可先完成，释放后 avail=(1,1)；P1 请求 (0,2)、P2 请求 (2,0) 仍不满足且互占对方所需 → 仅 <b>P1、P2</b> 死锁。答案 B。</div><div class=\"kp-sec\"><b>易错点</b><span class=\"kp-trap\">这里用<b>当前请求量</b>而非最大需求量（后者是银行家算法）；化简要逐步释放；P0、P3 先完成是关键一步。</span></div>"
+      "kp_analysis": "<div class=\"kp-sec\"><b>要点</b>这里用当前请求量而非最大需求量（后者是银行家算法）（答案 B）</div><div class=\"kp-sec\"><b>考点</b>死锁检测：已分配总量 (3,2) 恰等于系统资源 → avail=(0,0)；P0、P3 请求 (0,0) 可先完成，释放后 avail=(1,1)；P1 请求 (0,2)、P2 请求 (2,0) 仍不满足且互占对方所需 → 仅 <b>P1、P2</b> 死锁。答案 B。</div><div class=\"kp-sec\"><b>易错点</b><span class=\"kp-trap\">这里用<b>当前请求量</b>而非最大需求量（后者是银行家算法）；化简要逐步释放；P0、P3 先完成是关键一步。</span></div>",
+      "cold": false,
+      "cold_freq": 5
     },
     {
       "id": "cc_0148",
@@ -2791,7 +2867,9 @@
       "section": "2.3 同步与互斥",
       "subsection": "2.3.6 管程",
       "origin_subject": "os",
-      "kp_analysis": "<div class=\"kp-sec\"><b>要点</b>signal 不累积；条件变量没有整数计数（答案 C）</div><div class=\"kp-sec\"><b>考点</b>条件变量只用于等待/通知，<b>不保存可累积的资源许可</b>，可用资源数量由共享变量另记；signal 无等待者时不保留给以后 wait（与 V 不同）；wait 会释放管程占用，语义不同于 P。答案 C。</div><div class=\"kp-sec\"><b>易错点</b><span class=\"kp-trap\">signal 不累积；条件变量没有整数计数；不能把 wait/signal 简单改名成 P/V 就认为等价。</span></div>"
+      "kp_analysis": "<div class=\"kp-sec\"><b>要点</b>signal 不累积；条件变量没有整数计数（答案 C）</div><div class=\"kp-sec\"><b>考点</b>条件变量只用于等待/通知，<b>不保存可累积的资源许可</b>，可用资源数量由共享变量另记；signal 无等待者时不保留给以后 wait（与 V 不同）；wait 会释放管程占用，语义不同于 P。答案 C。</div><div class=\"kp-sec\"><b>易错点</b><span class=\"kp-trap\">signal 不累积；条件变量没有整数计数；不能把 wait/signal 简单改名成 P/V 就认为等价。</span></div>",
+      "cold": false,
+      "cold_freq": 2
     },
     {
       "id": "cc_0149",
@@ -2809,7 +2887,9 @@
       "section": "2.1 进程与线程简介",
       "subsection": "2.1.6 进程的通信",
       "origin_subject": "os",
-      "kp_analysis": "<div class=\"kp-sec\"><b>要点</b>普通信号不排队、同类合并；屏蔽期间到达仍被记录（答案 D）</div><div class=\"kp-sec\"><b>考点</b>每类信号一个待处理位：只能表示该类是否待处理，<b>不能累计次数</b>（Ⅰ错）；屏蔽只影响递送，已到达信号可待处理且同时被屏蔽（Ⅱ对）；位向量不保存到达先后顺序（Ⅲ对）。答案 D。</div><div class=\"kp-sec\"><b>易错点</b><span class=\"kp-trap\">普通信号不排队、同类合并；屏蔽期间到达仍被记录；待处理位向量没有时序信息。</span></div>"
+      "kp_analysis": "<div class=\"kp-sec\"><b>要点</b>普通信号不排队、同类合并；屏蔽期间到达仍被记录（答案 D）</div><div class=\"kp-sec\"><b>考点</b>每类信号一个待处理位：只能表示该类是否待处理，<b>不能累计次数</b>（Ⅰ错）；屏蔽只影响递送，已到达信号可待处理且同时被屏蔽（Ⅱ对）；位向量不保存到达先后顺序（Ⅲ对）。答案 D。</div><div class=\"kp-sec\"><b>易错点</b><span class=\"kp-trap\">普通信号不排队、同类合并；屏蔽期间到达仍被记录；待处理位向量没有时序信息。</span></div>",
+      "cold": true,
+      "cold_freq": 1
     },
     {
       "id": "cc_0150",
@@ -2827,7 +2907,9 @@
       "section": "1.4 操作系统结构",
       "subsection": "1.4 操作系统结构",
       "origin_subject": "os",
-      "kp_analysis": "<div class=\"kp-sec\"><b>要点</b>应用可定制使用方式但不能决定其他进程的访问权限（答案 B）</div><div class=\"kp-sec\"><b>考点</b>外核（exokernel）把<b>资源保护与资源使用方式分离</b>：外核负责底层资源的安全分配与访问检查，用户态库在获授权范围内自行决定文件等抽象的组织方式。答案 B。</div><div class=\"kp-sec\"><b>易错点</b><span class=\"kp-trap\">应用可定制使用方式但不能决定其他进程的访问权限；不要求所有应用使用同一种文件系统；外核并非完全不管。</span></div>"
+      "kp_analysis": "<div class=\"kp-sec\"><b>要点</b>应用可定制使用方式但不能决定其他进程的访问权限（答案 B）</div><div class=\"kp-sec\"><b>考点</b>外核（exokernel）把<b>资源保护与资源使用方式分离</b>：外核负责底层资源的安全分配与访问检查，用户态库在获授权范围内自行决定文件等抽象的组织方式。答案 B。</div><div class=\"kp-sec\"><b>易错点</b><span class=\"kp-trap\">应用可定制使用方式但不能决定其他进程的访问权限；不要求所有应用使用同一种文件系统；外核并非完全不管。</span></div>",
+      "cold": true,
+      "cold_freq": 1
     },
     {
       "id": "cc_0151",
@@ -3266,7 +3348,9 @@
       "subsection": "1.2.2 批处理阶段（操作系统开始出现）",
       "origin_subject": "os",
       "kp_analysis": "<div class=\"kp-sec\"><b>要点</b>记住：单道批处理＝监督程序＋自动过渡，缓解人机矛盾（答案 B）</div><div class=\"kp-sec\"><b>考点</b>各阶段目标要一一对应：<b>单道批处理</b>解决人机矛盾；<b>多道批处理</b>用多道程序＋中断实现 CPU 与 I/O 并行，提高利用率和吞吐量；<b>分时</b>追求交互与公平；<b>实时</b>追求截止期内的及时响应与可靠。</div><div class=\"kp-sec\"><b>易错点</b><span class=\"kp-trap\">别把“分时”安到多道批处理头上；“提高利用率”也不是分时系统的主要目标。</span></div>",
-      "source": "木子老师·OS选择题必刷"
+      "source": "木子老师·OS选择题必刷",
+      "cold": false,
+      "cold_freq": 4
     },
     {
       "id": "cc_0173",
@@ -3285,7 +3369,9 @@
       "subsection": "1.3.2 处理机的双重工作模式",
       "origin_subject": "os",
       "kp_analysis": "<div class=\"kp-sec\"><b>要点</b>记住：trap 是用户态能直接执行的非特权指令（答案 A）</div><div class=\"kp-sec\"><b>考点</b>辨析标志：<b>访管指令 / 陷入指令</b>是用户程序请求内核服务的“入口”，本身不是特权指令；凡是改 PSW、改定时器、改界限/基址寄存器、清内存、停机等，均为<b>特权指令</b>。</div><div class=\"kp-sec\"><b>易错点</b><span class=\"kp-trap\">“请求系统服务”不等于“在用户态完成服务”；trap 只负责陷入，真正动作在核心态。</span></div>",
-      "source": "木子老师·OS选择题必刷"
+      "source": "木子老师·OS选择题必刷",
+      "cold": false,
+      "cold_freq": 5
     },
     {
       "id": "cc_0174",
@@ -3304,7 +3390,9 @@
       "subsection": "1.3.1 操作系统内核",
       "origin_subject": "os",
       "kp_analysis": "<div class=\"kp-sec\"><b>要点</b>记住：分层只能调紧邻下层，跨层调用是错的（答案 B）（答案 B）</div><div class=\"kp-sec\"><b>考点</b>四种结构辨析：<b>宏内核</b>＝服务在核心态、快但庞大；<b>分层</b>＝逐层单向依赖、清晰但低效；<b>微内核</b>＝只留基础功能、可靠性高；<b>外核</b>＝保护与管理分离，内核管安全分配、应用管资源使用。</div><div class=\"kp-sec\"><b>易错点</b><span class=\"kp-trap\">“允许任意跨层调用所以灵活高效”是把分层的缺点说成优点。</span></div>",
-      "source": "木子老师·OS选择题必刷"
+      "source": "木子老师·OS选择题必刷",
+      "cold": false,
+      "cold_freq": 5
     },
     {
       "id": "cc_0175",
@@ -3323,7 +3411,9 @@
       "subsection": "2.1.2 进程的组成",
       "origin_subject": "os",
       "kp_analysis": "<div class=\"kp-sec\"><b>要点</b>记住：进程实体＝程序段＋数据段＋PCB（答案 A）</div><div class=\"kp-sec\"><b>考点</b>进程与线程的分工：<b>进程是资源分配基本单位</b>，<b>线程是调度基本单位</b>；同进程线程共享地址空间/文件，私有 PC、栈、寄存器；信号量既能互斥也能同步。</div><div class=\"kp-sec\"><b>易错点</b><span class=\"kp-trap\">“引入线程后进程不再是资源分配单位”是常见反向陷阱。</span></div>",
-      "source": "木子老师·OS选择题必刷"
+      "source": "木子老师·OS选择题必刷",
+      "cold": true,
+      "cold_freq": 0
     },
     {
       "id": "cc_0176",
@@ -3342,7 +3432,9 @@
       "subsection": "2.1.4 进程的状态与转换",
       "origin_subject": "os",
       "kp_analysis": "<div class=\"kp-sec\"><b>要点</b>记住：唤醒只到就绪队列，不上 CPU（答案 B）</div><div class=\"kp-sec\"><b>考点</b>状态转换链条：阻塞态 --唤醒--> 就绪态 --调度--> 运行态；运行态 --时间片到/被抢占--> 就绪态；运行态 --等待事件--> 阻塞态。唤醒是“具备运行资格”，不是“获得处理机”。</div><div class=\"kp-sec\"><b>易错点</b><span class=\"kp-trap\">别把唤醒等同于抢占调度，也别认为唤醒会把优先级升到最高。</span></div>",
-      "source": "木子老师·OS选择题必刷"
+      "source": "木子老师·OS选择题必刷",
+      "cold": false,
+      "cold_freq": 6
     },
     {
       "id": "cc_0177",
@@ -3361,7 +3453,9 @@
       "subsection": "2.2.1 调度的概念",
       "origin_subject": "os",
       "kp_analysis": "<div class=\"kp-sec\"><b>要点</b>记住：低优先级新进程入队不会抢占当前进程（答案 D）</div><div class=\"kp-sec\"><b>考点</b>引发调度的典型事件：时间片到、进程终止、进程阻塞、更高优先级进程就绪（抢占式）。判断关键看<b>新进程是否比当前进程更该运行</b>。</div><div class=\"kp-sec\"><b>易错点</b><span class=\"kp-trap\">“就绪队列有人来了”不等于要调度；非抢占式下即便来了更高优先级进程也要等当前进程主动让出。</span></div>",
-      "source": "木子老师·OS选择题必刷"
+      "source": "木子老师·OS选择题必刷",
+      "cold": true,
+      "cold_freq": 0
     },
     {
       "id": "cc_0178",
@@ -3380,7 +3474,9 @@
       "subsection": "2.3.2 实现临界区互斥的基本方法",
       "origin_subject": "os",
       "kp_analysis": "<div class=\"kp-sec\"><b>要点</b>记住：轮换法满足互斥和有限等待，但不满足空闲让进（答案 B）</div><div class=\"kp-sec\"><b>考点</b>turn 法用<b>强制轮流</b>换取互斥：进入条件只有 “turn == 自身编号”，因此互斥成立、有限等待成立；缺点是一方退出后临街区可能被闲置，无法“有空即进”。</div><div class=\"kp-sec\"><b>易错点</b><span class=\"kp-trap\">别把轮换法误判为“满足空闲让进”；它也不是 Peterson 算法，后者用 flag[] + turn 同时修好空闲让进。</span></div>",
-      "source": "木子老师·OS选择题必刷"
+      "source": "木子老师·OS选择题必刷",
+      "cold": false,
+      "cold_freq": 8
     },
     {
       "id": "cc_0179",
@@ -3399,7 +3495,9 @@
       "subsection": "2.2.5 CPU调度算法",
       "origin_subject": "os",
       "kp_analysis": "<div class=\"kp-sec\"><b>要点</b>记住：P2 从到达到完成共等 40 ms（答案 D）</div><div class=\"kp-sec\"><b>考点</b>MFQ 三规则：<b>新进程入最高队列</b>、<b>时间片用完降级</b>、<b>低层队列 FCFS</b>；同队列内按优先级挑。等待时间要逐段累加“别人占用的时间”，不是只算自己被切换的次数。</div><div class=\"kp-sec\"><b>易错点</b><span class=\"kp-trap\">易错在漏算 P2 在 Q1 被 P3、P1 挤占的两段；也不能把 P2 自己在 Q0/Q1 的运行时间算进等待时间。</span></div>",
-      "source": "木子老师·OS选择题必刷"
+      "source": "木子老师·OS选择题必刷",
+      "cold": false,
+      "cold_freq": 15
     },
     {
       "id": "cc_0180",
@@ -3418,7 +3516,9 @@
       "subsection": "2.1.6 进程的通信",
       "origin_subject": "os",
       "kp_analysis": "<div class=\"kp-sec\"><b>要点</b>记住：信号只传编号，且可发给自己（答案 C）</div><div class=\"kp-sec\"><b>考点</b>信号机制四要点：信息量小（仅编号）；处理时机是<b>核心态返回用户态</b>；可发送给其他进程或自身；阻塞信号被暂存而非丢弃。</div><div class=\"kp-sec\"><b>易错点</b><span class=\"kp-trap\">“立即中断当前指令”是中断的特征，不是信号的处理时机。</span></div>",
-      "source": "木子老师·OS选择题必刷"
+      "source": "木子老师·OS选择题必刷",
+      "cold": true,
+      "cold_freq": 1
     },
     {
       "id": "cc_0181",
@@ -3437,7 +3537,9 @@
       "subsection": "2.2.4 进程切换",
       "origin_subject": "os",
       "kp_analysis": "<div class=\"kp-sec\"><b>要点</b>记住：调度负责选，上 CPU 还要恢复上下文（答案 D）</div><div class=\"kp-sec\"><b>考点</b>区分两个动作：<b>调度</b>＝从就绪队列选一个进程；<b>上下文切换</b>＝保存当前现场＋恢复新进程现场。时钟中断不是唯一的重新调度诱因。</div><div class=\"kp-sec\"><b>易错点</b><span class=\"kp-trap\">别把调度程序直接等同于上下文切换代码；也别把“引发调度”限定为当前进程阻塞。</span></div>",
-      "source": "木子老师·OS选择题必刷"
+      "source": "木子老师·OS选择题必刷",
+      "cold": false,
+      "cold_freq": 2
     },
     {
       "id": "cc_0182",
@@ -3456,7 +3558,9 @@
       "subsection": "3.1.4 基本分段存储管理",
       "origin_subject": "os",
       "kp_analysis": "<div class=\"kp-sec\"><b>要点</b>记住：未越界但越权 → 保护中断（答案 B）</div><div class=\"kp-sec\"><b>考点</b>分段地址检查顺序：<b>先查段号/段内偏移是否越界</b>（越界中断），<b>再查存取权限</b>（保护中断），最后才判断段是否在内存（缺段中断）。本题偏移合法、权限非法。</div><div class=\"kp-sec\"><b>易错点</b><span class=\"kp-trap\">“只读段执行 STORE”不是越界，也不是缺段；别一见 STORE 就选越界。</span></div>",
-      "source": "木子老师·OS选择题必刷"
+      "source": "木子老师·OS选择题必刷",
+      "cold": false,
+      "cold_freq": 2
     },
     {
       "id": "cc_0183",
@@ -3475,7 +3579,9 @@
       "subsection": "3.2.4 页面置换算法",
       "origin_subject": "os",
       "kp_analysis": "<div class=\"kp-sec\"><b>要点</b>记住：FIFO 9 次、LRU 10 次，LRU 不一定更少（答案 A）</div><div class=\"kp-sec\"><b>考点</b>逐步模拟时把页框状态写全：<b>FIFO 按进入先后淘汰</b>，<b>LRU 按最近使用时间淘汰</b>。本序列中 FIFO 因较早换出的页被再次访问而少缺一次，是 Belady 异常的具体体现。</div><div class=\"kp-sec\"><b>易错点</b><span class=\"kp-trap\">别默认“LRU 一定优于 FIFO”；也别把前 3 次冷启动缺页漏算。</span></div>",
-      "source": "木子老师·OS选择题必刷"
+      "source": "木子老师·OS选择题必刷",
+      "cold": false,
+      "cold_freq": 8
     },
     {
       "id": "cc_0184",
@@ -3494,7 +3600,9 @@
       "subsection": "3.2.9 地址翻译的示例",
       "origin_subject": "os",
       "kp_analysis": "<div class=\"kp-sec\"><b>要点</b>记住：EAT = 0.9×100 + 0.1×200 = 110 ns（答案 B）</div><div class=\"kp-sec\"><b>考点</b>带 TLB 的有效访存时间公式：<b>EAT = h×(TLB时间+内存时间) + (1−h)×(TLB时间+页表访存+目标访存)</b>。本题 TLB 时间可忽略，所以命中一次访存、未命中两次访存。</div><div class=\"kp-sec\"><b>易错点</b><span class=\"kp-trap\">未命中时别忘了“查页表”和“取数据”是两次独立内存访问，不能只算 100 ns。</span></div>",
-      "source": "木子老师·OS选择题必刷"
+      "source": "木子老师·OS选择题必刷",
+      "cold": true,
+      "cold_freq": 0
     },
     {
       "id": "cc_0185",
@@ -3513,7 +3621,9 @@
       "subsection": "3.2.2 请求分页管理方式",
       "origin_subject": "os",
       "kp_analysis": "<div class=\"kp-sec\"><b>要点</b>记住：权限检查发生在地址变换阶段，不是缺页处理（答案 D）</div><div class=\"kp-sec\"><b>考点</b>流程顺序：<b>地址变换（查段/页界限与权限）→ 查页表存在位 → 缺页则保护现场、选牺牲页、必要时写回、调入新页、改页表 → 返回原指令重执行</b>。</div><div class=\"kp-sec\"><b>易错点</b><span class=\"kp-trap\">“杀死进程”容易让人误以为是缺页流程，但越界/越权早在地址变换时就被拦截。</span></div>",
-      "source": "木子老师·OS选择题必刷"
+      "source": "木子老师·OS选择题必刷",
+      "cold": false,
+      "cold_freq": 4
     },
     {
       "id": "cc_0186",
@@ -3532,7 +3642,9 @@
       "subsection": "3.1.2 连续分配管理方式",
       "origin_subject": "os",
       "kp_analysis": "<div class=\"kp-sec\"><b>要点</b>记住：挑最大空闲区 = 最坏适应（答案 C）</div><div class=\"kp-sec\"><b>考点</b>四种动态分区算法对照：<b>首次适应</b>＝链首第一个够用；<b>循环首次</b>＝上次位置继续；<b>最佳适应</b>＝最小够用块；<b>最坏适应</b>＝最大空闲块，剩余块大但大块很快被消耗。</div><div class=\"kp-sec\"><b>易错点</b><span class=\"kp-trap\">“减少小碎片”容易误选最佳适应；最佳适应是挑最小块，产生的碎片才更小更多。</span></div>",
-      "source": "木子老师·OS选择题必刷"
+      "source": "木子老师·OS选择题必刷",
+      "cold": false,
+      "cold_freq": 4
     },
     {
       "id": "cc_0187",
@@ -3551,7 +3663,9 @@
       "subsection": "3.1.3 基本分页存储管理",
       "origin_subject": "os",
       "kp_analysis": "<div class=\"kp-sec\"><b>要点</b>记住：外层 10 位、内层 10 位，偏移 12 位（答案 A）</div><div class=\"kp-sec\"><b>考点</b>两级页表位数推导：先算<b>页内偏移位数</b>，再用地址总位数减去它得页号总位数；根据“一页能放多少页表项”确定内层位数，剩下的给外层。地址结构为 外层页号 | 内层页号 | 页内偏移。</div><div class=\"kp-sec\"><b>易错点</b><span class=\"kp-trap\">别把 20 位页号整体当成外层页号；也别用字长 32 位直接除页表项大小。</span></div>",
-      "source": "木子老师·OS选择题必刷"
+      "source": "木子老师·OS选择题必刷",
+      "cold": false,
+      "cold_freq": 5
     },
     {
       "id": "cc_0188",
@@ -3570,7 +3684,9 @@
       "subsection": "4.2.6 文件的物理结构",
       "origin_subject": "os",
       "kp_analysis": "<div class=\"kp-sec\"><b>要点</b>记住：单索引块文件上限 = 1024×4 KB = 4 MB（答案 B）</div><div class=\"kp-sec\"><b>考点</b>索引分配容量公式：<b>单索引块可寻址上限 = (块大小 ÷ 块号大小) × 块大小</b>。混合索引还需把直接地址项计入，本题明确“不考虑混合索引”。</div><div class=\"kp-sec\"><b>易错点</b><span class=\"kp-trap\">注意区分 1024 个“块号”与 1024 KB；别把块号数直接当文件字节数。</span></div>",
-      "source": "木子老师·OS选择题必刷"
+      "source": "木子老师·OS选择题必刷",
+      "cold": true,
+      "cold_freq": 1
     },
     {
       "id": "cc_0189",
@@ -3589,7 +3705,9 @@
       "subsection": "3.2.8 虚拟存储器性能影响因素",
       "origin_subject": "os",
       "kp_analysis": "<div class=\"kp-sec\"><b>要点</b>记住：行优先 64 次，列优先 8192 次（答案 B）</div><div class=\"kp-sec\"><b>考点</b>数组缺页次数取决于<b>访问顺序与页内布局的一致程度</b>：先算每页装几个元素，再看相邻被访问元素是否同页。本题一行 128 个元素只占半页，列访问每两步必跨页。</div><div class=\"kp-sec\"><b>易错点</b><span class=\"kp-trap\">别把列优先的 16384 个元素误算成 4096 次缺页；两个元素才触发一次换页是 8192。</span></div>",
-      "source": "木子老师·OS选择题必刷"
+      "source": "木子老师·OS选择题必刷",
+      "cold": false,
+      "cold_freq": 3
     },
     {
       "id": "cc_0190",
@@ -3608,7 +3726,9 @@
       "subsection": "4.3.2 文件存储空间管理",
       "origin_subject": "os",
       "kp_analysis": "<div class=\"kp-sec\"><b>要点</b>记住：块号 = 字号×32 + 位号 = 98（答案 B）</div><div class=\"kp-sec\"><b>考点</b>位示图换算公式：<b>块号 = 字号 × 字长 + 位号</b>（前提是块号从 0 开始、最低位为位 0）。先把十六进制内容转成二进制，找到置 1 的位号。</div><div class=\"kp-sec\"><b>易错点</b><span class=\"kp-trap\">0x4 的位号是 2 不是 4；也别忘了字号 3 要乘 32。</span></div>",
-      "source": "木子老师·OS选择题必刷"
+      "source": "木子老师·OS选择题必刷",
+      "cold": false,
+      "cold_freq": 5
     },
     {
       "id": "cc_0191",
@@ -3627,7 +3747,9 @@
       "subsection": "4.2.7 文件的操作",
       "origin_subject": "os",
       "kp_analysis": "<div class=\"kp-sec\"><b>要点</b>记住：open = FCB 入内存 + 返回文件描述符（答案 A）</div><div class=\"kp-sec\"><b>考点</b>文件操作分工：<b>create</b> 建目录项、<b>open</b> 把 FCB 调入内存并返回 fd、<b>read/write</b> 按 fd 传数据、<b>close</b> 撤销内存中的联系并回收 fd。</div><div class=\"kp-sec\"><b>易错点</b><span class=\"kp-trap\">open 不会把文件全部数据读入内存；那是 read 的事。</span></div>",
-      "source": "木子老师·OS选择题必刷"
+      "source": "木子老师·OS选择题必刷",
+      "cold": false,
+      "cold_freq": 4
     },
     {
       "id": "cc_0192",
@@ -3646,7 +3768,9 @@
       "subsection": "4.2.6 文件的物理结构",
       "origin_subject": "os",
       "kp_analysis": "<div class=\"kp-sec\"><b>要点</b>记住：第 5000 块需读二级索引块＋一级索引块，共 2 次（答案 C）</div><div class=\"kp-sec\"><b>考点</b>混合索引定位步骤：先算各层覆盖的块号区间，再判断目标落在哪一层；<b>直接 0 次、一级间接 1 次、二级间接 2 次、三级间接 3 次</b>索引块访问。</div><div class=\"kp-sec\"><b>易错点</b><span class=\"kp-trap\">inode 已在内存就不要再算 inode 访问；题目说“不计数据块”也不要把最后那次数据块读算进去。</span></div>",
-      "source": "木子老师·OS选择题必刷"
+      "source": "木子老师·OS选择题必刷",
+      "cold": true,
+      "cold_freq": 1
     },
     {
       "id": "cc_0193",
@@ -3665,7 +3789,9 @@
       "subsection": "4.3.2 文件存储空间管理",
       "origin_subject": "os",
       "kp_analysis": "<div class=\"kp-sec\"><b>要点</b>记住：成组链接法只有当前一组在内存（答案 D）</div><div class=\"kp-sec\"><b>考点</b>成组链接法把空闲盘块分组，用每组的“链接块”记录下一组块号与数量；<b>超级块只保存当前组的栈</b>，内存开销固定且很小，适合大型文件系统。</div><div class=\"kp-sec\"><b>易错点</b><span class=\"kp-trap\">别把“每组都要维护内存链表”说成优点或事实，这正是位示图的内存负担特征。</span></div>",
-      "source": "木子老师·OS选择题必刷"
+      "source": "木子老师·OS选择题必刷",
+      "cold": false,
+      "cold_freq": 5
     },
     {
       "id": "cc_0194",
@@ -3684,7 +3810,9 @@
       "subsection": "4.1.3 文件的逻辑结构",
       "origin_subject": "os",
       "kp_analysis": "<div class=\"kp-sec\"><b>要点</b>记住：两级索引查找：上层 → 一级 → 数据，共 3 次（答案 B）</div><div class=\"kp-sec\"><b>考点</b>索引顺序文件的多级索引层数由<b>索引项数逐级压缩</b>决定：先算数据块数，再按每索引块 100 项逐层向上，直到顶层索引块数为 1；访问次数 = 索引层数 + 1 次数据块。</div><div class=\"kp-sec\"><b>易错点</b><span class=\"kp-trap\">别把索引表的上层索引也重复展开成 100 次访问；内存无缓存时每读一层都要计一次磁盘 I/O。</span></div>",
-      "source": "木子老师·OS选择题必刷"
+      "source": "木子老师·OS选择题必刷",
+      "cold": true,
+      "cold_freq": 0
     },
     {
       "id": "cc_0195",
@@ -3703,7 +3831,9 @@
       "subsection": "4.2.2 文件控制块和索引节点",
       "origin_subject": "os",
       "kp_analysis": "<div class=\"kp-sec\"><b>要点</b>记住：路径名在目录项，不在 inode（答案 C）</div><div class=\"kp-sec\"><b>考点</b>inode 与目录项分工：<b>inode</b>＝文件元数据＋数据块地址，不含文件名/路径；<b>目录项</b>＝文件名（或路径分量）到 inode 号的映射。硬链接增目录项、增链接计数。</div><div class=\"kp-sec\"><b>易错点</b><span class=\"kp-trap\">别把“链接计数在 inode 里”误推成“路径名也在 inode 里”。</span></div>",
-      "source": "木子老师·OS选择题必刷"
+      "source": "木子老师·OS选择题必刷",
+      "cold": false,
+      "cold_freq": 14
     },
     {
       "id": "cc_0196",
@@ -3722,7 +3852,9 @@
       "subsection": "4.2.8 文件共享",
       "origin_subject": "os",
       "kp_analysis": "<div class=\"kp-sec\"><b>要点</b>记住：硬链接计数归零即回收数据，符号链接不算数（答案 B）</div><div class=\"kp-sec\"><b>考点</b>链接计数规则：<b>硬链接</b>增加 inode 链接计数、与原件平等；<b>符号链接</b>只是存路径，不增加计数。计数为 0 时回收数据块，此时符号链接变为悬空链接。</div><div class=\"kp-sec\"><b>易错点</b><span class=\"kp-trap\">别以为符号链接存在就能保住文件数据；也别认为删 B 会因 C 存在而失败。</span></div>",
-      "source": "木子老师·OS选择题必刷"
+      "source": "木子老师·OS选择题必刷",
+      "cold": true,
+      "cold_freq": 1
     },
     {
       "id": "cc_0197",
@@ -3741,7 +3873,9 @@
       "subsection": "3.2.7 内存映射文件",
       "origin_subject": "os",
       "kp_analysis": "<div class=\"kp-sec\"><b>要点</b>记住：mmap 后用指针访问，不再 read/write（答案 B）</div><div class=\"kp-sec\"><b>考点</b>内存映射文件要点：建立的是<b>虚拟地址到文件的映射</b>，页面按需调入；指针读写即文件读写；可跨进程共享通信；脏页回写由系统在适当时机完成，不是立即写盘。</div><div class=\"kp-sec\"><b>易错点</b><span class=\"kp-trap\">别把 mmap 理解成“一次性把文件读进内存”，也别认为改动会立刻落盘。</span></div>",
-      "source": "木子老师·OS选择题必刷"
+      "source": "木子老师·OS选择题必刷",
+      "cold": true,
+      "cold_freq": 1
     },
     {
       "id": "cc_0198",
@@ -3760,7 +3894,9 @@
       "subsection": "5.1.2 I/O控制方式",
       "origin_subject": "os",
       "kp_analysis": "<div class=\"kp-sec\"><b>要点</b>记住：DMA 256 μs，中断驱动约 2.1 s（答案 A）</div><div class=\"kp-sec\"><b>考点</b>中断频率决定 CPU 开销：<b>DMA 只在整块传完时中断一次</b>，中断驱动每传一个字/字节就中断一次。先按数据总量算中断次数，再乘单次中断处理开销。</div><div class=\"kp-sec\"><b>易错点</b><span class=\"kp-trap\">别把 DMA 的 128 次中断再乘 8 KB，也别把 1 MB 当成 1000×1000 字节导致数量级偏差。</span></div>",
-      "source": "木子老师·OS选择题必刷"
+      "source": "木子老师·OS选择题必刷",
+      "cold": true,
+      "cold_freq": 0
     },
     {
       "id": "cc_0199",
@@ -3779,7 +3915,9 @@
       "subsection": "5.3.1 磁盘",
       "origin_subject": "os",
       "kp_analysis": "<div class=\"kp-sec\"><b>要点</b>记住：服务顺序 1→3→5，共 7.5 ms（答案 A）</div><div class=\"kp-sec\"><b>考点</b>旋转调度看<b>当前扇区位置</b>而非请求到达顺序：每次挑沿旋转方向最先遇到的扇区。先算每扇区时间（一转时间÷扇区数），再数总共转过几个扇区。</div><div class=\"kp-sec\"><b>易错点</b><span class=\"kp-trap\">别按请求给出的 1→5→3 顺序算；也别漏掉从扇区 0 到扇区 1 的初始旋转。</span></div>",
-      "source": "木子老师·OS选择题必刷"
+      "source": "木子老师·OS选择题必刷",
+      "cold": true,
+      "cold_freq": 0
     },
     {
       "id": "cc_0200",
@@ -3798,7 +3936,9 @@
       "subsection": "5.2.2 高速缓存与缓冲区",
       "origin_subject": "os",
       "kp_analysis": "<div class=\"kp-sec\"><b>要点</b>记住：输入完成 → 输入缓冲挂入输入队列（答案 B）</div><div class=\"kp-sec\"><b>考点</b>缓冲池四种操作：<b>收容输入</b>（空缓冲→输入队列）、<b>提取输入</b>（输入队列→空缓冲）、<b>收容输出</b>（空缓冲→输出队列）、<b>提取输出</b>（输出队列→设备/磁盘）。</div><div class=\"kp-sec\"><b>易错点</b><span class=\"kp-trap\">别把设备输入完成误认为可以直接把缓冲块交给进程，缓冲块仍要留在池中排队。</span></div>",
-      "source": "木子老师·OS选择题必刷"
+      "source": "木子老师·OS选择题必刷",
+      "cold": true,
+      "cold_freq": 1
     },
     {
       "id": "cc_0201",
@@ -3817,7 +3957,9 @@
       "subsection": "5.3.3 磁盘调度算法",
       "origin_subject": "os",
       "kp_analysis": "<div class=\"kp-sec\"><b>要点</b>记住：SSTF 顺序 90→120→140→180→55→10，共 270（答案 D）</div><div class=\"kp-sec\"><b>考点</b>SSTF 每步取<b>距当前磁道最近</b>的请求，可能导致两端请求饥饿；当前移动方向只在 SCAN/LOOK 中起作用，别混用。逐段求绝对差再求和。</div><div class=\"kp-sec\"><b>易错点</b><span class=\"kp-trap\">“移动方向向增大”是干扰条件；若按 SCAN 算会得到不同结果，注意题干指定的是 SSTF。</span></div>",
-      "source": "木子老师·OS选择题必刷"
+      "source": "木子老师·OS选择题必刷",
+      "cold": false,
+      "cold_freq": 7
     },
     {
       "id": "cc_0202",
@@ -4516,7 +4658,9 @@
       "subsection": "2.1.7 线程和多线程模型",
       "origin_subject": "os",
       "kp_analysis": "<div class=\"kp-sec\"><b>要点</b>记住：线程映射、阻塞与最大并行度（答案 C）</div><div class=\"kp-sec\"><b>考点</b>本题考查该考点下的条件辨析与计算：在题设模型下：</div><div class=\"kp-sec\"><b>易错点</b><span class=\"kp-trap\">注意题干限定条件，先按定义或公式核对，再排除与结论相近的表述。</span></div>",
-      "source": "里昂408·冲刺预测"
+      "source": "里昂408·冲刺预测",
+      "cold": false,
+      "cold_freq": 4
     },
     {
       "id": "cc_0237",
@@ -4535,7 +4679,9 @@
       "subsection": "1.3.1 操作系统内核",
       "origin_subject": "os",
       "kp_analysis": "<div class=\"kp-sec\"><b>要点</b>记住：外核的资源保护与管理策略（答案 B）</div><div class=\"kp-sec\"><b>考点</b>本题考查该考点下的条件辨析与计算：I、Ⅲ正确。外核负责物理资源的保护、隔离和复用，将较高层管理功能交给应用或库OS。A、B可以</div><div class=\"kp-sec\"><b>易错点</b><span class=\"kp-trap\">注意题干限定条件，先按定义或公式核对，再排除与结论相近的表述。</span></div>",
-      "source": "里昂408·冲刺预测"
+      "source": "里昂408·冲刺预测",
+      "cold": false,
+      "cold_freq": 5
     },
     {
       "id": "cc_0238",
@@ -4554,7 +4700,9 @@
       "subsection": "2.2.5 CPU调度算法",
       "origin_subject": "os",
       "kp_analysis": "<div class=\"kp-sec\"><b>要点</b>记住：面向用户的公平分享调度（答案 C）</div><div class=\"kp-sec\"><b>考点</b>本题考查该考点下的条件辨析与计算：用户甲、乙各得1/2CPU时间。甲现有6个进程，每个获得(1/2)/6=1/12；乙只有1个进程，仍得1/2。若按</div><div class=\"kp-sec\"><b>易错点</b><span class=\"kp-trap\">注意题干限定条件，先按定义或公式核对，再排除与结论相近的表述。</span></div>",
-      "source": "里昂408·冲刺预测"
+      "source": "里昂408·冲刺预测",
+      "cold": false,
+      "cold_freq": 15
     },
     {
       "id": "cc_0239",
@@ -4573,7 +4721,9 @@
       "subsection": "3.2.3 页框分配",
       "origin_subject": "os",
       "kp_analysis": "<div class=\"kp-sec\"><b>要点</b>记住：可变分配、局部置换与LRU算法（答案 C）</div><div class=\"kp-sec\"><b>考点</b>本题考查该考点下的条件辨析与计算：下表中，驻留页均按从最久未访问到最近访问排列。</div><div class=\"kp-sec\"><b>易错点</b><span class=\"kp-trap\">【注意】多实例资源的死锁检测资源分配图有环时，仍要检查哪些进程的当前请求可以满足。假设这</span></div>",
-      "source": "里昂408·冲刺预测"
+      "source": "里昂408·冲刺预测",
+      "cold": false,
+      "cold_freq": 3
     },
     {
       "id": "cc_0240",
@@ -4592,7 +4742,9 @@
       "subsection": "2.3.6 管程",
       "origin_subject": "os",
       "kp_analysis": "<div class=\"kp-sec\"><b>要点</b>记住：管程条件变量与等待条件（答案 B）</div><div class=\"kp-sec\"><b>考点</b>本题考查该考点下的条件辨析与计算：执行步骤</div><div class=\"kp-sec\"><b>易错点</b><span class=\"kp-trap\">注意题干限定条件，先按定义或公式核对，再排除与结论相近的表述。</span></div>",
-      "source": "里昂408·冲刺预测"
+      "source": "里昂408·冲刺预测",
+      "cold": false,
+      "cold_freq": 2
     },
     {
       "id": "cc_0241",
@@ -4611,7 +4763,9 @@
       "subsection": "3.2.2 请求分页管理方式",
       "origin_subject": "os",
       "kp_analysis": "<div class=\"kp-sec\"><b>要点</b>记住：请求分页系统中页面的调人来源（答案 C）</div><div class=\"kp-sec\"><b>考点</b>本题考查该考点下的条件辨析与计算：先看这一页的最新内容在哪儿：文件区、对换区，还是内存里？①运行前已备好对换区副本，首次访</div><div class=\"kp-sec\"><b>易错点</b><span class=\"kp-trap\">注意题干限定条件，先按定义或公式核对，再排除与结论相近的表述。</span></div>",
-      "source": "里昂408·冲刺预测"
+      "source": "里昂408·冲刺预测",
+      "cold": false,
+      "cold_freq": 4
     },
     {
       "id": "cc_0242",
@@ -4630,7 +4784,9 @@
       "subsection": "4.1.3 文件的逻辑结构",
       "origin_subject": "os",
       "kp_analysis": "<div class=\"kp-sec\"><b>要点</b>记住：文件的逻辑结构与存取方式（答案 C）</div><div class=\"kp-sec\"><b>考点</b>本题考查该考点下的条件辨析与计算：索引顺序文件可以按组建索引。查找时先定位记录组，再在组内顺序查找，因此C错误。A中，若每条记</div><div class=\"kp-sec\"><b>易错点</b><span class=\"kp-trap\">注意题干限定条件，先按定义或公式核对，再排除与结论相近的表述。</span></div>",
-      "source": "里昂408·冲刺预测"
+      "source": "里昂408·冲刺预测",
+      "cold": true,
+      "cold_freq": 0
     },
     {
       "id": "cc_0243",
@@ -4649,7 +4805,9 @@
       "subsection": "4.2.7 文件的操作",
       "origin_subject": "os",
       "kp_analysis": "<div class=\"kp-sec\"><b>要点</b>记住：打开文件表、硬链接与文件读写（答案 C）</div><div class=\"kp-sec\"><b>考点</b>本题考查该考点下的条件辨析与计算：打开后的关系如下。这里采用408真题中按文件记录属性和打开计数的系统打开文件表模型。</div><div class=\"kp-sec\"><b>易错点</b><span class=\"kp-trap\">注意题干限定条件，先按定义或公式核对，再排除与结论相近的表述。</span></div>",
-      "source": "里昂408·冲刺预测"
+      "source": "里昂408·冲刺预测",
+      "cold": false,
+      "cold_freq": 4
     },
     {
       "id": "cc_0244",
@@ -4668,7 +4826,9 @@
       "subsection": "4.3.4 文件系统挂载（mounting）",
       "origin_subject": "os",
       "kp_analysis": "<div class=\"kp-sec\"><b>要点</b>记住：文件系统的挂载（答案 B）</div><div class=\"kp-sec\"><b>考点</b>本题考查该考点下的条件辨析与计算：挂载期间，D原有的内容被暂时遮蔽，卸载后重新可见。F也可以是远程文件系统，因此通过本地目录</div><div class=\"kp-sec\"><b>易错点</b><span class=\"kp-trap\">注意题干限定条件，先按定义或公式核对，再排除与结论相近的表述。</span></div>",
-      "source": "里昂408·冲刺预测"
+      "source": "里昂408·冲刺预测",
+      "cold": true,
+      "cold_freq": 0
     },
     {
       "id": "cc_0245",
@@ -4687,7 +4847,9 @@
       "subsection": "5.1.3 I/O软件层次结构",
       "origin_subject": "os",
       "kp_analysis": "<div class=\"kp-sec\"><b>要点</b>记住：I/0软件层次的实际职责（答案 B）</div><div class=\"kp-sec\"><b>考点</b>本题考查该考点下的条件辨析与计算：格式化是用户层库功能；逻辑设备映射与设备分配由设备无关软件承担；寄存器设置等依赖具体硬件，</div><div class=\"kp-sec\"><b>易错点</b><span class=\"kp-trap\">注意题干限定条件，先按定义或公式核对，再排除与结论相近的表述。</span></div>",
-      "source": "里昂408·冲刺预测"
+      "source": "里昂408·冲刺预测",
+      "cold": false,
+      "cold_freq": 3
     },
     {
       "id": "cc_0246",
@@ -4706,7 +4868,9 @@
       "subsection": "5.2.3 设备分配与回收",
       "origin_subject": "os",
       "kp_analysis": "<div class=\"kp-sec\"><b>要点</b>记住：独占设备的分配过程（答案 B）</div><div class=\"kp-sec\"><b>考点</b>本题考查该考点下的条件辨析与计算：系统先分配进程申请的设备，再分配与该设备相连的控制器，最后分配与该控制器相连的通道。</div><div class=\"kp-sec\"><b>易错点</b><span class=\"kp-trap\">注意题干限定条件，先按定义或公式核对，再排除与结论相近的表述。</span></div>",
-      "source": "里昂408·冲刺预测"
+      "source": "里昂408·冲刺预测",
+      "cold": true,
+      "cold_freq": 1
     },
     {
       "id": "cc_0247",

@@ -170,7 +170,7 @@
     const isExamwrongMode = () => MODE === 'examwrong' || MODE === 'examwrong_ge2';
     // 可在练习设置面板内热切换的模式（无需退出页面）
     const SWITCHABLE_MODES = ['sequential', 'favorite', 'unfamiliar', 'examwrong', 'examwrong_ge2', 'real', 'fav_real'];
-    // 冷门考点筛选只在 166 冲刺页可用（其它科题库无 cold 标记）
+    // 冷门考点筛选只在 166 冲刺页可用（四科中仅 CO/CN/OS 冲刺题带 cold 标记）
     function switchableModes() {
         return IS_CC ? [SWITCHABLE_MODES[0], 'cold', ...SWITCHABLE_MODES.slice(1)] : SWITCHABLE_MODES;
     }

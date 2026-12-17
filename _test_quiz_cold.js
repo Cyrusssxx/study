@@ -1,6 +1,6 @@
 // 166 冲刺题「只看冷门考点」模式回归测试
 //
-// 需求：收集 CO/CN 真题出现<=1次（含从未考过）的冷门考点，支持在 166 里筛选。
+// 需求：收集 CO/CN/OS 真题出现<=1次（含从未考过）的冷门考点，支持在 166 里筛选。
 // 口径：三级小节在 2009-2026 真题选择题出现次数 <=1（tools/build_cold_tags.py 打标）。
 // 落点：chongci.json 的 cold/cold_freq 字段 + backend questions 路由 mode=cold
 //       + quiz.html 练习设置弹窗 cold 开关（仅 IS_CC 显示）。
@@ -22,18 +22,21 @@ function check(name, got, want) {
 }
 
 console.log('--- 一、打标数据 ---');
+const TAGGED = ['co', 'cn', 'os'];
 const cold = CC.questions.filter(q => q.cold === true);
 const coCold = cold.filter(q => q.origin_subject === 'co');
 const cnCold = cold.filter(q => q.origin_subject === 'cn');
-check('冷门题共 56 题', cold.length, 56);
+const osCold = cold.filter(q => q.origin_subject === 'os');
+check('冷门题共 90 题', cold.length, 90);
 check('CO 冷门 28 题', coCold.length, 28);
 check('CN 冷门 28 题', cnCold.length, 28);
-check('冷门全为 CO/CN', cold.every(q => ['co', 'cn'].includes(q.origin_subject)), true);
-check('非 CO/CN 无 cold 字段', CC.questions.filter(q => !['co', 'cn'].includes(q.origin_subject)).every(q => q.cold === undefined), true);
+check('OS 冷门 34 题', osCold.length, 34);
+check('冷门全为 CO/CN/OS', cold.every(q => TAGGED.includes(q.origin_subject)), true);
+check('非 CO/CN/OS 无 cold 字段', CC.questions.filter(q => !TAGGED.includes(q.origin_subject)).every(q => q.cold === undefined), true);
 check('cold_freq 均为 0 或 1', cold.every(q => q.cold_freq === 0 || q.cold_freq === 1), true);
-check('非冷门 CO/CN 均 cold=false', CC.questions.filter(q => ['co', 'cn'].includes(q.origin_subject) && q.cold !== true).every(q => q.cold === false), true);
+check('非冷门 CO/CN/OS 均 cold=false', CC.questions.filter(q => TAGGED.includes(q.origin_subject) && q.cold !== true).every(q => q.cold === false), true);
 check('cold_freq 与 cold 一致（freq<=1 即 cold）',
-  CC.questions.filter(q => ['co', 'cn'].includes(q.origin_subject)).every(q => q.cold === (q.cold_freq <= 1)), true);
+  CC.questions.filter(q => TAGGED.includes(q.origin_subject)).every(q => q.cold === (q.cold_freq <= 1)), true);
 
 console.log('--- 二、后端 mode=cold ---');
 check('questions 路由有 cold 分支', /\}\s*else if \(mode === 'cold'\)[\s\S]{0,300}q\.cold === true/.test(BACKEND_SRC), true);
