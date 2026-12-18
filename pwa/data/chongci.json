@@ -4154,7 +4154,7 @@
     {
       "id": "cc_0212",
       "number": 212,
-      "content": "<p>用双亲数组parent[O...7表示并查集。根结点的数组值为集合元素个数的相反数，非根结点的数组</p>\n<p>值为其双亲下标。初始状态如下：</p>\n<p>下标</p>\n<p>-4</p>\n<p>-3</p>\n<p>-1</p>\n<p>parent</p>\n<p>Find(x)返回根下标，并将本次查找路径上的所有非根结点直接连到根。Union(x,y)先分别执行</p>\n<p>Find(x)、Find(y)，再按集合大小合并，将较小集合的根接到较大集合的根，并更新根中的负数。</p>\n<p>依次执行Union(2,6)、Find(6)后，parent[0]、parent[5]、parent[6]的值依次是（</p>\n<p><img class=\"fig-img\" src=\"data/dati_figs/liang408/lian_ds_q11_union.png\" alt=\"原题图表\" style=\"max-width:100%;height:auto;display:block;margin:12px 0\"></p>",
+      "content": "<p>用双亲数组parent[0..7]表示并查集。根结点的数组值为集合元素个数的相反数，非根结点的数组值为其双亲下标。初始状态如下：</p><table class=\"q-table\"><thead><tr><th>下标</th><th>0</th><th>1</th><th>2</th><th>3</th><th>4</th><th>5</th><th>6</th><th>7</th></tr></thead><tbody><tr><td>parent</td><td>-4</td><td>0</td><td>1</td><td>0</td><td>-3</td><td>4</td><td>5</td><td>-1</td></tr></tbody></table><p>Find(x)返回根下标，并将本次查找路径上的所有非根结点直接连到根。Union(x,y)先分别执行Find(x)、Find(y)，再按集合大小合并，将较小集合的根接到较大集合的根，并更新根中的负数。依次执行Union(2,6)、Find(6)后，parent[0]、parent[5]、parent[6]的值依次是（　）。</p><p><img class=\"fig-img\" src=\"data/dati_figs/liang408/lian_ds_q11_union.png\" alt=\"原题图表\" style=\"max-width:100%;height:auto;display:block;margin:12px 0\"></p>",
       "options": {
         "A": "-7,0,0",
         "B": "-7,4, 4",
@@ -4476,7 +4476,7 @@
     {
       "id": "cc_0228",
       "number": 228,
-      "content": "<p>某计算机按字节编址，采用段页式虚拟存储管理方式，虚拟地址和物理地址均为16 位，虚拟地址</p>\n<p>格式如下：</p>\n<p>段号</p>\n<p>段内页号</p>\n<p>页内偏移</p>\n<p>系统按段统一设置读写权限。段表和各段的页表均已驻留主存，页表项大小为4B。段表的部分内</p>\n<p>容如下，段长以字节为单位：</p>\n<p>段号</p>\n<p>页表起始物理地址</p>\n<p>段长</p>\n<p>访问权限</p>\n<p>可读写</p>\n<p>只读</p>\n<p>第1段的页表内容如下：</p>\n<p>段内页号</p>\n<p>页框号</p>\n<p>存在位</p>\n<p>段内页号</p>\n<p>页框号</p>\n<p>存在位</p>\n<p>系统采用请求调页策略，不进行页面预取。CPU读取虚拟地址54B6H中的一个字节。若发生缺</p>\n<p>页，则将所缺页面装人空闲页框2DH，更新相关信息后重新执行该指令。</p>\n<p>下列叙述中，正确的是（）。</p>\n<p>I．该地址对应的页表项物理地址为1814H，缺页处理完成后，目标数据的物理地址为B4B6H</p>\n<p>Ⅱ．第1段按段统一实施只读保护，因此第5页缺失时，必须将该段中尚未驻留的第1页和第5</p>\n<p>页全部调人主存</p>\n<p>Ⅲ．若CPU随后向虚拟地址 40B6H写人数据，由于对应页面已经驻留主存，因此该写操作可以</p>\n<p>正常完成</p>\n<p>IV．本次读取只需调人第5页；第1页继续留在外存，并不影响对第1段实施统一的只读保护</p>\n<p><img class=\"fig-img\" src=\"data/dati_figs/liang408/lian_co_q27_tables.png\" alt=\"原题图表\" style=\"max-width:100%;height:auto;display:block;margin:12px 0\"></p>",
+      "content": "<p>某计算机按字节编址，采用段页式虚拟存储管理方式，虚拟地址和物理地址均为16位，虚拟地址格式如下：</p><table class=\"q-table\"><thead><tr><th>段号</th><th>段内页号</th><th>页内偏移</th></tr></thead><tbody><tr><td>2位</td><td>4位</td><td>10位</td></tr></tbody></table><p>系统按段统一设置读写权限。段表和各段的页表均已驻留主存，页表项大小为4B。段表的部分内容如下，段长以字节为单位：</p><table class=\"q-table\"><thead><tr><th>段号</th><th>页表起始物理地址</th><th>段长</th><th>访问权限</th></tr></thead><tbody><tr><td>0</td><td>1000H</td><td>1000H</td><td>可读写</td></tr><tr><td>1</td><td>1800H</td><td>1800H</td><td>只读</td></tr></tbody></table><p>第1段的页表内容如下：</p><table class=\"q-table\"><thead><tr><th>段内页号</th><th>页框号</th><th>存在位</th></tr></thead><tbody><tr><td>0</td><td>08H</td><td>1</td></tr><tr><td>1</td><td>—</td><td>0</td></tr><tr><td>2</td><td>12H</td><td>1</td></tr><tr><td>3</td><td>20H</td><td>1</td></tr></tbody></table><p>系统采用请求调页策略，不进行页面预取。CPU读取虚拟地址54B6H中的一个字节。若发生缺页，则将所缺页面装入空闲页框2DH，更新相关信息后重新执行该指令。下列叙述中，正确的是（）。</p><p>I．该地址对应的页表项物理地址为1814H，缺页处理完成后，目标数据的物理地址为B4B6H<br>Ⅱ．第1段按段统一实施只读保护，因此第5页缺失时，必须将该段中尚未驻留的第1页和第5页全部调入主存<br>Ⅲ．若CPU随后向虚拟地址40B6H写入数据，由于对应页面已经驻留主存，因此该写操作可以正常完成<br>IV．本次读取只需调入第5页；第1页继续留在外存，并不影响对第1段实施统一的只读保护</p><p><img class=\"fig-img\" src=\"data/dati_figs/liang408/lian_co_q27_tables.png\" alt=\"原题图表\" style=\"max-width:100%;height:auto;display:block;margin:12px 0\"></p>",
       "options": {
         "A": "仅I、Ⅱ",
         "B": "仅I、IⅣ",
@@ -4518,7 +4518,7 @@
     {
       "id": "cc_0230",
       "number": 230,
-      "content": "<p>某处理器采用IF、ID、EX、MEM、WB五段流水线，各段均占一个时钟周期。条件分支指令在</p>\n<p>MEM段结束时确定是否转移及目标地址，采用“预测不转移”策略，不采用延迟分支。</p>\n<p>各指令的执行过程如下，I~I为分支指令B的顺序后继指令。</p>\n<p>第1周期</p>\n<p>第2周期</p>\n<p>第3周期</p>\n<p>第4周期</p>\n<p>第5周期</p>\n<p>指令</p>\n<p>Io: add</p>\n<p>IF</p>\n<p>MEM</p>\n<p>WB</p>\n<p>ID</p>\n<p>EX</p>\n<p>B：条件分支</p>\n<p>IF</p>\n<p>ID</p>\n<p>EX</p>\n<p>MEM</p>\n<p>IF</p>\n<p>ID</p>\n<p>EX</p>\n<p>I1: add</p>\n<p>IF</p>\n<p>ID</p>\n<p>I2:store</p>\n<p>I3:sub</p>\n<p>IF</p>\n<p>第5周期末发现B实际应转移，处理器在下一周期开始从正确目标地址取指。假定不存在其他冒</p>\n<p>险、异常和中断，寄存器和主存的写人分别发生在WB段和MEM段。下列说法中，正确的是（</p>\n<p>I.I可以正常完成，无须因B的预测失败而撤销</p>\n<p>Ⅱ．只需修改PC，I~I可继续执行并正常写人结果</p>\n<p>Ⅲ．取消I～I时，将其寄存器写使能和存储器写使能置为0，可防止它们修改寄存器或主存</p>\n<p>IV.。相对于能够及时从正确路径取指的情况，本次预测失败造成3个时钟周期的分支损失</p>\n<p><img class=\"fig-img\" src=\"data/dati_figs/liang408/lian_co_q29_pipeline.png\" alt=\"原题图表\" style=\"max-width:100%;height:auto;display:block;margin:12px 0\"></p>",
+      "content": "<p>某处理器采用IF、ID、EX、MEM、WB五段流水线，各段均占一个时钟周期。条件分支指令在MEM段结束时确定是否转移及目标地址，采用“预测不转移”策略，不采用延迟分支。各指令的执行过程如下，I₀~I₃为分支指令B的顺序后继指令。</p><p>第1周期、第2周期、第3周期、第4周期、第5周期；指令：I₀:add、B：条件分支、I1:add、I2:store、I3:sub；各段：IF、ID、EX、MEM、WB（详见原图）。</p><p>第5周期末发现B实际应转移，处理器在下一周期开始从正确目标地址取指。假定不存在其他冒险、异常和中断，寄存器和主存的写入分别发生在WB段和MEM段。下列说法中，正确的是（）。</p><p>I.I₀可以正常完成，无须因B的预测失败而撤销<br>Ⅱ．只需修改PC，I₁~I₃可继续执行并正常写入结果<br>Ⅲ．取消I₁~I₃时，将其寄存器写使能和存储器写使能置为0，可防止它们修改寄存器或主存<br>IV．相对于能够及时从正确路径取指的情况，本次预测失败造成3个时钟周期的分支损失</p><p><img class=\"fig-img\" src=\"data/dati_figs/liang408/lian_co_q29_pipeline.png\" alt=\"原题图表\" style=\"max-width:100%;height:auto;display:block;margin:12px 0\"></p>",
       "options": {
         "A": "仅I、Ⅱ",
         "B": "仅I、Ⅲ",
@@ -4602,7 +4602,7 @@
     {
       "id": "cc_0234",
       "number": 234,
-      "content": "<p>某计算机的I/O接口通过地址线、数据线和控制线与CPU相连，数据线宽度为32位。接口中的部分</p>\n<p>端口规定如下：</p>\n<p>端口地址</p>\n<p>CPU读操作</p>\n<p>CPU写操作</p>\n<p>读取输人数据寄存器</p>\n<p>写入输出数据寄存器</p>\n<p>FFOOH</p>\n<p>读取状态寄存器</p>\n<p>FF04H</p>\n<p>写人控制寄存器</p>\n<p>CPU向FF04H写人命令字00000001H，用于启动设备；随后读取FF04H，检查设备状态。下列说法</p>\n<p>中，正确的是（</p>\n<p>）。</p>\n<p>I．写人启动命令时，端口地址FF04H通过地址线传送</p>\n<p>Ⅱ．命令字用于控制设备，因此00000001H应通过控制线传送</p>\n<p>Ⅲ．读取设备状态时，状态寄存器的内容通过数据线传送给CPU</p>\n<p>IV：接口可结合端口地址与读写控制信号，区分对状态寄存器和控制寄存器的访问</p>\n<p><img class=\"fig-img\" src=\"data/dati_figs/liang408/lian_co_q33_ioport.png\" alt=\"原题图表\" style=\"max-width:100%;height:auto;display:block;margin:12px 0\"></p>",
+      "content": "<p>某计算机的I/O接口通过地址线、数据线和控制线与CPU相连，数据线宽度为32位。接口中的部分端口规定如下：</p><table class=\"q-table\"><thead><tr><th>端口地址</th><th>CPU读操作</th><th>CPU写操作</th></tr></thead><tbody><tr><td>FF00H</td><td>读取输入数据寄存器</td><td>写入输出数据寄存器</td></tr><tr><td>FF04H</td><td>读取状态寄存器</td><td>写入控制寄存器</td></tr></tbody></table><p>CPU向FF04H写入命令字00000001H，用于启动设备；随后读取FF04H，检查设备状态。下列说法中，正确的是（）。</p><p>I．写入启动命令时，端口地址FF04H通过地址线传送<br>Ⅱ．命令字用于控制设备，因此00000001H应通过控制线传送<br>Ⅲ．读取设备状态时，状态寄存器的内容通过数据线传送给CPU<br>IV：接口可结合端口地址与读写控制信号，区分对状态寄存器和控制寄存器的访问</p><p><img class=\"fig-img\" src=\"data/dati_figs/liang408/lian_co_q33_ioport.png\" alt=\"原题图表\" style=\"max-width:100%;height:auto;display:block;margin:12px 0\"></p>",
       "options": {
         "A": "仅I、Ⅱ",
         "B": "仅I、ⅢIV",
@@ -4623,7 +4623,7 @@
     {
       "id": "cc_0235",
       "number": 235,
-      "content": "<p>某同步总线的数据线宽度为64位，时钟频率为200MHz，在数据传送阶段，每个时钟周期传送一</p>\n<p>次64位数据。该总线支持32B和128B两种长度的突发传送。每次传送均依次经历以下过程，各过程不</p>\n<p>重叠：</p>\n<p>过程</p>\n<p>占用时间</p>\n<p>发送地址和读命令</p>\n<p>等待数据准备</p>\n<p>连续传送全部数据</p>\n<p>每周期传送64位</p>\n<p>事务间空闲</p>\n<p>设主存能满足上述传送时序，无其他总线竞争。平均有效数据传输率按连续重复上述完整过程计</p>\n<p>算，包含事务间空闲时间，且1GB=109B。下列说法中，正确的是（</p>\n<p>I．该总线的峰值数据传输率为1.6GB/s</p>\n<p>Ⅱ．采用32B突发传送时，平均有效数据传输率为0.8GB/s</p>\n<p>Ⅲ．采用128B突发传送时，平均有效数据传输率为1.28GB/s</p>\n<p>IV.由32B改为128B突发传送后，总线的峰值数据传输率也随之提高</p>\n<p><img class=\"fig-img\" src=\"data/dati_figs/liang408/lian_co_q34_burst.png\" alt=\"原题图表\" style=\"max-width:100%;height:auto;display:block;margin:12px 0\"></p>",
+      "content": "<p>某同步总线的数据线宽度为64位，时钟频率为200MHz，在数据传送阶段，每个时钟周期传送一次64位数据。该总线支持32B和128B两种长度的突发传送。每次传送均依次经历以下过程，各过程不重叠：发送地址和读命令 → 等待数据准备 → 连续传送全部数据（每周期传送64位） → 事务间空闲（详见原图）。</p><p>设主存能满足上述传送时序，无其他总线竞争。平均有效数据传输率按连续重复上述完整过程计算，包含事务间空闲时间，且1GB=10⁹B。下列说法中，正确的是（）。</p><p>I．该总线的峰值数据传输率为1.6GB/s<br>Ⅱ．采用32B突发传送时，平均有效数据传输率为0.8GB/s<br>Ⅲ．采用128B突发传送时，平均有效数据传输率为1.28GB/s<br>IV.由32B改为128B突发传送后，总线的峰值数据传输率也随之提高</p><p><img class=\"fig-img\" src=\"data/dati_figs/liang408/lian_co_q34_burst.png\" alt=\"原题图表\" style=\"max-width:100%;height:auto;display:block;margin:12px 0\"></p>",
       "options": {
         "A": "仅I、Ⅱ",
         "B": "仅Ⅱ、Ⅲ",
@@ -5232,7 +5232,7 @@
     {
       "id": "cc_0264",
       "number": 264,
-      "content": "<p>某单位的域名空间如下图所示。原先整个abc.com域由同一区管理，后来将y.abc.com及其下属域名</p>\n<p>划为独立的区，由另一台权限域名服务器管理。</p>\n<p>abc.com</p>\n<p>y.abc.com</p>\n<p>x.abc.com</p>\n<p>b.y.abc.com</p>\n<p>a.x.abc.com</p>\n<p>下列说法中，正确的是（）。</p>\n<p>I．划分后，b.y.abc.com仍属于abc.com域</p>\n<p>Ⅱ．划分后，abc.com区与y.abc.com区的权限服务器必须分别保存上述全部主机的地址记录</p>\n<p>Ⅲ.域名服务器实际管辖的范围以区为单位，一个域可以划分为多个区</p>\n<p>IV．此次划分要求y.abc.com下的主机迁移到另一个IP子网</p>\n<p><img class=\"fig-img\" src=\"data/dati_figs/liang408/lian_cn_q62_dns_tree.png\" alt=\"原题图表\" style=\"max-width:100%;height:auto;display:block;margin:12px 0\"></p>",
+      "content": "<p>某单位的域名空间如下图所示。原先整个abc.com域由同一区管理，后来将y.abc.com及其下属域名划为独立的区，由另一台权限域名服务器管理。</p><p><img class=\"fig-img\" src=\"data/dati_figs/liang408/lian_cn_q62_dns_tree.png\" alt=\"原题图表\" style=\"max-width:100%;height:auto;display:block;margin:12px 0\"></p><p>下列说法中，正确的是（）。</p><p>I．划分后，b.y.abc.com仍属于abc.com域<br>Ⅱ．划分后，abc.com区与y.abc.com区的权限服务器必须分别保存上述全部主机的地址记录<br>Ⅲ.域名服务器实际管辖的范围以区为单位，一个域可以划分为多个区<br>IV．此次划分要求y.abc.com下的主机迁移到另一个IP子网</p>",
       "options": {
         "A": "仅I、Ⅱ",
         "B": "仅Ⅱ、IV",

@@ -12,9 +12,9 @@ function check(name, got, want) {
 const byNum = n => qs.find(q => q.number === n);
 const stripTables = s => s.replace(/<table[\s\S]*?<\/table>/g, '');
 
-// 14 张表格必须存在、行列完整
-const tableNums = [5, 10, 12, 36, 45, 83, 89, 90, 101, 114, 116, 122, 147, 161];
-check('表格题数量', qs.filter(q => /<table class="q-table">/.test(q.content)).length, 14);
+// 17 张表格必须存在、行列完整（212/228/234 为里昂冲刺题 OCR 表格碎片重组）
+const tableNums = [5, 10, 12, 36, 45, 83, 89, 90, 101, 114, 116, 122, 147, 161, 212, 228, 234];
+check('表格题数量', qs.filter(q => /<table class="q-table">/.test(q.content)).length, 17);
 check('表格题题号', qs.filter(q => /<table class="q-table">/.test(q.content)).map(q => q.number).sort((a, b) => a - b), tableNums);
 check('表格结构完整', qs.every(q => {
     const s = q.content;
