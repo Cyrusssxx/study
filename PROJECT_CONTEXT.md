@@ -29,6 +29,9 @@ git commit -m "..." && git push origin main
 ```
 
 **提交前必做**：跑相关测试 + `build_sw.py`。版本号不更新 = 用户看不到更新。
+（`pre-commit` 会自动跑 `tools/precommit_checks.py` 静态快检 + 重建版本哈希并 stage，见 §7.4。）
+
+**最近改动总结写法**：本仓库按日期分文件（如 `最近改动总结_20261230.md`），不要找或新建单一固定名的 `最近改动总结.md`。
 
 ---
 
@@ -229,7 +232,10 @@ examDueWrongIds()         // 收藏池的「到期错题」层（满 7 天才进
 ### 7.1 换行符（最容易翻车）
 - Windows 上**禁止**用 Python 文本模式 `open(p, 'w')` 写 JS/CSS——会 LF→CRLF，
   破坏按 `\n` 匹配的正则测试。用 Edit 工具或 `open(p, 'w', encoding='utf-8', newline='\n')`。
-- 改完检查：`python -c "print(open(f,'rb').read().count(b'\r\n'))"` 应为 0。
+- **已入 pre-commit 自动拦截**：`tools/precommit_checks.py` 会查本次暂存 JS/CSS 的**工作区文件**是否含 CRLF
+  （`sw.js` 豁免）。注意仓库 `eol=lf` 会在 `git add` 时把 CRLF 归一成 LF，查暂存 blob 查不出，必须查工作区。
+- 钩子同时拦截：新增 `.bak` 文件、JSON 语法错误、JSON 缩进/尾换行与 HEAD 不一致。改完自查仍可用
+  `python -c "print(open(f,'rb').read().count(b'\r\n'))"` 应为 0。
 
 ### 7.2 Bash heredoc 吃反斜杠
 往 JS 里写含 `\s` / `\.` 的正则会变成 `/s` / `/.`。用无反斜杠写法（`[.]` 代 `\.`、`[{]` 代 `\{`），
@@ -239,8 +245,8 @@ examDueWrongIds()         // 收藏池的「到期错题」层（满 7 天才进
 笔记批注有三套类名（`.note-input .hl-*` / `.line-anno-text .hl-*` / `.note-hl-*`），
 只改 CSS 不 grep JS 会漏。
 
-### 7.4 测试基线
-55 个 `_test_*.js`。改动后至少跑相关的那几个：
+### 7.4 测试基线与 UI 自证
+178 个 `_test_*.js`（2026-12-30 实测；以目录实际为准，不要记死数字）。改动后至少跑相关的那几个：
 
 | 改动范围 | 必跑 |
 |---|---|
@@ -251,6 +257,18 @@ examDueWrongIds()         // 收藏池的「到期错题」层（满 7 天才进
 | 演示 | `_test_algo_demo.js` `_test_algo_render.js` |
 
 **已知坏件**：`_test_algo_hl.js` 因 jsdom 选择器库崩溃，非回归，可忽略。
+
+**UI / 布局 / 交互改动交付前自证**（jsdom 测不出真实排版）：
+
+```bash
+D:/python/python.exe tools/ui_selfcheck.py --paths quiz.html index.html
+# 可选：--viewports 1440x900 390x844  --expect "quiz.html::#questionCard"  --strict-errors
+```
+
+- 自动查横向溢出、HTTP 状态、指定元素是否存在，截图与 `report.json` 存 `archive/ui_selfcheck/<时间戳>/`。
+- 失败（横向溢出/缺元素/非零退出码）先自己修；**并把截图用 Read/ViewImage 看一遍再交付给用户**。
+- 这只是减少低级返工，**不替代用户用内置浏览器预览效果**（用户 2026-12-04 规则不变）。
+- 既有现象（非回归）：`quiz.html` 在 390 窄屏有 6px 横向溢出（顶部导航「大题专项」被裁一点）。
 
 ---
 
@@ -326,6 +344,7 @@ examDueWrongIds()         // 收藏池的「到期错题」层（满 7 天才进
 
 - [ ] 跑一遍 `_test_data_integrity.js`（数据没被改坏）
 - [ ] 跑 `_test_exam_pool.js`（池子规则没被改坏）
-- [ ] 改过 `pwa/` 后跑 `python tools/build_sw.py`
+- [ ] 改过 `pwa/` 后跑 `python tools/build_sw.py`（pre-commit 也会自动跑，冲突以钩子为准）
+- [ ] UI 改动交付前跑 `D:/python/python.exe tools/ui_selfcheck.py --paths <相关页>` 并看截图
 - [ ] `git add` 用显式文件名，不用通配符
 - [ ] 改 zhenti / 演示 / 池子前，先看第 5、6 节的"三处同步"提示
